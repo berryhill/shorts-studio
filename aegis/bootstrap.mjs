@@ -51,6 +51,7 @@ Options:
   --allow-fallback               Allow hybrid specs to render live UI when raw clips are absent
   --lease-minutes <1..60>        Queue process lease duration in minutes (default: 15)
   --submit-only                  Submit --run items to Execution Queue without calling queue process
+  --inspect <item1,item2>        Inspect existing Queue item(s) and print durable nodes/steps/errors
   --dry-run                      Verify auth, runtimes, and agents without mutating Aegis state
   --help                         Show this help`);
 }
@@ -279,40 +280,73 @@ function parseRunTargets(runArg) {
     });
 }
 
-function summarizeQueueView(view, product, video) {
-  const nodes = (view?.graph_nodes || []).map((n) => ({
-    node_id: n.node_id || n.graph_node_id,
-    state: n.state || n.status,
-    outcome: n.outcome || n.disposition?.outcome,
+function summarizeQueueView(view, product = null, video = null) {
+  const opSteps = view?.operation_steps || {};
+  const nodes = (view?.graph_nodes || []).map((n) => {
+    const nodeId = n?.admission?.execution?.graph_node_id || n?.node_id || null;
+    const attemptId = n?.admission?.attempt?.attempt_id || null;
+    const steps = (attemptId && opSteps[attemptId]) || [];
+    return {
+      node_id: nodeId,
+      attempt_id: attemptId,
+      state: n?.disposition?.state || null,
+      reason_code: n?.disposition?.reason_code || null,
+      receipt_count: (n?.receipts || []).length,
+      steps: steps.map((s) => ({
+        step_id: s.step_id,
+        visit: s.visit,
+        terminal: s.terminal,
+        failure_code: s.failure_code || undefined,
+        observations: s.observations || undefined,
+      })),
+    };
+  });
+  const dbgNodes = (view?.debugger?.nodes || []).map((dn) => ({
+    node_id: dn.node_id,
+    state: dn.state,
+    reason_code: dn.reason_code || dn.disposition_reason || undefined,
+    failure_code: dn.failure_code || undefined,
   }));
-  const outDir = path.join(process.env.SHORTS_OUT_DIR || '/home/silas/Videos/shorts', product, video);
-  const receiptPath = path.join(outDir, 'qc-receipt.json');
-  const mp4Path = path.join(outDir, 'final.mp4');
-  let qcReceipt = null;
-  if (fs.existsSync(receiptPath)) {
-    try {
-      qcReceipt = readJson(receiptPath);
-    } catch {
-      qcReceipt = null;
-    }
-  }
-  return {
+  const base = {
     product,
     video,
     queue_item_id: view?.item?.item_id,
     projection_state: view?.projection?.state,
-    disposition: view?.disposition?.outcome || view?.disposition?.state || null,
+    disposition_state: view?.disposition?.state || null,
+    disposition_reason_code: view?.disposition?.reason_code || null,
+    debugger_reason: view?.debugger?.disposition_reason || null,
     graph_nodes: nodes,
-    output_dir: outDir,
-    final_mp4_exists: fs.existsSync(mp4Path),
-    qc_receipt_present: Boolean(qcReceipt),
-    qc_dimensions: qcReceipt ? `${qcReceipt.width}x${qcReceipt.height}` : null,
-    qc_fps: qcReceipt?.fps ?? null,
-    qc_duration_sec: qcReceipt?.duration_sec ?? null,
-    qc_size_bytes: qcReceipt?.size_bytes ?? null,
-    qc_black_frame_ratio: qcReceipt?.black_frame_ratio ?? null,
-    qc_final_mp4_sha256: qcReceipt?.final_mp4_sha256 ?? null,
+    debugger_nodes: dbgNodes.length ? dbgNodes : undefined,
+    unmapped_operation_steps:
+      Object.keys(opSteps).length > 0 && nodes.every((n) => (n.steps || []).length === 0)
+        ? opSteps
+        : undefined,
   };
+  if (product && video) {
+    const outDir = path.join(process.env.SHORTS_OUT_DIR || '/home/silas/Videos/shorts', product, video);
+    const receiptPath = path.join(outDir, 'qc-receipt.json');
+    const mp4Path = path.join(outDir, 'final.mp4');
+    let qcReceipt = null;
+    if (fs.existsSync(receiptPath)) {
+      try {
+        qcReceipt = readJson(receiptPath);
+      } catch {
+        qcReceipt = null;
+      }
+    }
+    Object.assign(base, {
+      output_dir: outDir,
+      final_mp4_exists: fs.existsSync(mp4Path),
+      qc_receipt_present: Boolean(qcReceipt),
+      qc_dimensions: qcReceipt ? `${qcReceipt.width}x${qcReceipt.height}` : null,
+      qc_fps: qcReceipt?.fps ?? null,
+      qc_duration_sec: qcReceipt?.duration_sec ?? null,
+      qc_size_bytes: qcReceipt?.size_bytes ?? null,
+      qc_black_frame_ratio: qcReceipt?.black_frame_ratio ?? null,
+      qc_final_mp4_sha256: qcReceipt?.final_mp4_sha256 ?? null,
+    });
+  }
+  return base;
 }
 
 function main() {
@@ -356,6 +390,17 @@ function main() {
   }
 
   const aegisJson = makeAegisRunner({ aegisBin, configPath, target });
+
+  if (args.inspect) {
+    const ids = String(args.inspect)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const reports = ids.map((id) => summarizeQueueView(aegisJson(['queue', 'show', id]).data));
+    console.log(JSON.stringify(reports.length === 1 ? reports[0] : reports, null, 2));
+    return;
+  }
+
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'shorts-aegis-bootstrap-'));
 
   try {
@@ -656,7 +701,7 @@ function main() {
         const view = aegisJson(['queue', 'show', itemId]).data;
         const summary = summarizeQueueView(view, product, video);
         console.error(
-          `      done ${product}:${video}: projection=${summary.projection_state} disposition=${summary.disposition} mp4=${summary.qc_dimensions || 'missing'} (${summary.qc_duration_sec ?? '?'}s)`,
+          `      done ${product}:${video}: projection=${summary.projection_state} disposition=${summary.disposition_state} (${summary.disposition_reason_code || 'ok'}) mp4=${summary.qc_dimensions || 'missing'} (${summary.qc_duration_sec ?? '?'}s)`,
         );
         runs.push(summary);
       }
