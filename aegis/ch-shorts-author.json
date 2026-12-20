@@ -39,23 +39,15 @@
             "decision.local",
             "value.inspect"
           ],
-          "tools": [
-            "read",
-            "edit"
-          ],
-          "toolsets": [
-            "repo",
-            "tests"
-          ]
+          "tools": [],
+          "toolsets": []
         },
         "workspace_policy": "ephemeral-worktree-only",
         "scopes": {
           "memory": [
             "ephemeral-none"
           ],
-          "credentials": [
-            "github/repository-read"
-          ]
+          "credentials": []
         },
         "session": {
           "maximum_lifetime_seconds": 1800,

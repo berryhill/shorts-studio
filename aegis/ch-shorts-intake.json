@@ -32,22 +32,15 @@
             "repo.check",
             "repo.check.exec:node"
           ],
-          "tools": [
-            "read"
-          ],
-          "toolsets": [
-            "repo",
-            "tests"
-          ]
+          "tools": [],
+          "toolsets": []
         },
         "workspace_policy": "read-only-snapshot",
         "scopes": {
           "memory": [
             "ephemeral-none"
           ],
-          "credentials": [
-            "github/repository-read"
-          ]
+          "credentials": []
         },
         "session": {
           "maximum_lifetime_seconds": 1800,
