@@ -65,30 +65,50 @@ function writeTmpJson(tmpDir, name, data) {
   return out;
 }
 
-function makeAegisRunner({ aegisBin, configPath, target }) {
+const SLEEP_BUF = new Int32Array(new SharedArrayBuffer(4));
+function sleepMs(ms) {
+  if (ms > 0) Atomics.wait(SLEEP_BUF, 0, 0, ms);
+}
+
+function makeAegisRunner({ aegisBin, configPath, target, paceMs = 450 }) {
   const baseArgs = ['--config', configPath, '--target', target];
-  return function aegisJson(subArgs, { allowFail = false, timeoutMs = 120_000 } = {}) {
-    const res = spawnSync(aegisBin, [...baseArgs, ...subArgs], {
-      encoding: 'utf8',
-      timeout: timeoutMs,
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    if (res.error) {
-      if (allowFail) return { ok: false, status: -1, stderr: res.error.message, stdout: '' };
-      throw new Error(`aegis ${subArgs.join(' ')} failed to spawn: ${res.error.message}`);
+  let lastCallAt = 0;
+  return function aegisJson(subArgs, { allowFail = false, timeoutMs = 120_000, maxRetries429 = 5 } = {}) {
+    for (let attempt = 0; attempt <= maxRetries429; attempt++) {
+      const wait = lastCallAt + paceMs - Date.now();
+      if (wait > 0) sleepMs(wait);
+      lastCallAt = Date.now();
+
+      const res = spawnSync(aegisBin, [...baseArgs, ...subArgs], {
+        encoding: 'utf8',
+        timeout: timeoutMs,
+        maxBuffer: 16 * 1024 * 1024,
+      });
+      if (res.error) {
+        if (allowFail) return { ok: false, status: -1, stderr: res.error.message, stdout: '' };
+        throw new Error(`aegis ${subArgs.join(' ')} failed to spawn: ${res.error.message}`);
+      }
+      const stdout = (res.stdout || '').trim();
+      const stderr = (res.stderr || '').trim();
+      if (res.status !== 0) {
+        const is429 = /\bHTTP 429\b|\b429\b.*Too Many Requests/i.test(stderr + '\n' + stdout);
+        if (is429 && attempt < maxRetries429) {
+          const backoffMs = 1500 * (attempt + 1);
+          console.error(`      [rate-limit 429] backing off ${backoffMs}ms before retrying: aegis ${subArgs.slice(0, 3).join(' ')}`);
+          sleepMs(backoffMs);
+          continue;
+        }
+        if (allowFail) return { ok: false, status: res.status, stdout, stderr };
+        throw new Error(`aegis ${subArgs.join(' ')} exited ${res.status}:\n${stderr || stdout}`);
+      }
+      try {
+        return { ok: true, status: 0, data: stdout ? JSON.parse(stdout) : null, stdout, stderr };
+      } catch (err) {
+        if (allowFail) return { ok: false, status: 0, stdout, stderr: err.message };
+        throw new Error(`aegis ${subArgs.join(' ')} returned non-JSON output:\n${stdout}`);
+      }
     }
-    const stdout = (res.stdout || '').trim();
-    const stderr = (res.stderr || '').trim();
-    if (res.status !== 0) {
-      if (allowFail) return { ok: false, status: res.status, stdout, stderr };
-      throw new Error(`aegis ${subArgs.join(' ')} exited ${res.status}:\n${stderr || stdout}`);
-    }
-    try {
-      return { ok: true, status: 0, data: stdout ? JSON.parse(stdout) : null, stdout, stderr };
-    } catch (err) {
-      if (allowFail) return { ok: false, status: 0, stdout, stderr: err.message };
-      throw new Error(`aegis ${subArgs.join(' ')} returned non-JSON output:\n${stdout}`);
-    }
+    throw new Error(`aegis ${subArgs.join(' ')} exhausted 429 retries`);
   };
 }
 
