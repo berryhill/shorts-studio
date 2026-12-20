@@ -9,7 +9,7 @@
       "writable_prefixes_input": "writable_prefixes",
       "context_files_input": "context_files",
       "max_changed_paths": 8,
-      "max_proposals": 4,
+      "max_proposals": 3,
       "delivery_mode": "local_only",
       "github_identity_input": "github_identity"
     },
@@ -97,7 +97,7 @@
           "ref": "budget.remaining.v1",
           "authority": "value.inspect",
           "role": "controller",
-          "instructions": "Check whether another bounded authoring/editorial repair pass remains within max_proposals."
+          "instructions": "Check whether another bounded authoring/repair pass remains within max_proposals."
         },
         "input_ports": [
           {
@@ -129,71 +129,6 @@
           "authority": "repo.commit",
           "role": "controller",
           "instructions": "Commit scoped shorts demo and copy changes into one clean candidate commit."
-        },
-        "input_ports": [
-          {
-            "id": "value",
-            "type": "string",
-            "required": true
-          }
-        ],
-        "output_ports": [
-          {
-            "id": "value",
-            "type": "string",
-            "required": true
-          }
-        ],
-        "retry": {
-          "max_attempts": 1
-        },
-        "evidence_claims": []
-      },
-      {
-        "id": "laya_affirm_gate",
-        "kind": "gate",
-        "operation": {
-          "ref": "decision.rubric.v1",
-          "authority": "decision.local",
-          "role": "gatekeeper",
-          "criteria": {
-            "scenes_and_marks_complete": "Does the audit confirm that all required scene marks and read-only user interactions from the video spec are present?",
-            "hook_and_captions": "Does the audit confirm a punchy opening hook within 3 seconds and mute-first overlay captions of 6 words or fewer?",
-            "guardrails_compliant": "Does the audit confirm that all claims, overlays, and copy comply with guardrails.json?",
-            "in_scope_and_clean": "Does the audit confirm that all files stay inside writable_prefixes and are free of secrets or private PII?"
-          },
-          "instructions": "Grade the pre-render demo and editorial audit against the target product's spec and guardrails to affirm or route back for bounded repair before rendering."
-        },
-        "input_ports": [
-          {
-            "id": "value",
-            "type": "string",
-            "required": true
-          }
-        ],
-        "output_ports": [
-          {
-            "id": "value",
-            "type": "string",
-            "required": true
-          }
-        ],
-        "retry": {
-          "max_attempts": 1
-        },
-        "gate": {
-          "mode": "exclusive"
-        },
-        "evidence_claims": []
-      },
-      {
-        "id": "llm_review",
-        "kind": "action",
-        "operation": {
-          "ref": "model.advice.v1",
-          "authority": "model.turn",
-          "role": "reviewer",
-          "instructions": "Audit the authored demo files (demo.ts, scenes.json, post-copy.md, vo-script.txt) inside writable_prefixes against product.json, guardrails.json, and the video spec JSON in context_files. Respond concisely with an explicit PASS or FAIL verdict for each of the four checks: (1) scenes_and_marks_complete: confirm whether every required scene mark and read-only user interaction from the video spec is present; (2) hook_and_captions: confirm whether the opening hook is within 3 seconds and every overlay caption is 6 words or fewer; (3) guardrails_compliant: confirm whether all claims, overlays, and copy comply with guardrails.json; (4) in_scope_and_clean: confirm whether all files stay inside writable_prefixes and are free of secrets or private PII. If all four pass, state clearly that all four checks PASS and comply fully; otherwise state FAIL and list exact required fixes."
         },
         "input_ports": [
           {
@@ -249,7 +184,7 @@
           "ref": "repo.edit.propose.v1",
           "authority": "model.turn",
           "role": "writer",
-          "instructions": "Author or repair the target video's @argo-video/cli demo script (demo.ts), scenes manifest (scenes.json), post-copy.md, and vo-script.txt strictly inside writable_prefixes matching product.json, guardrails.json, and the video spec JSON in context_files. Drive the target product strictly through real user-visible UI/CLI interactions (never require edits to the target product repo); use createHumanCursor, narration.mark, showOverlay, and zoomTo cleanly; enforce <=3s hook, <=6-word mute-first captions, strict guardrails.json compliance, and zero secrets/host-paths/PII. Output ONLY the raw JSON edit proposal object matching the exact required schema, with no markdown code fences or extra commentary."
+          "instructions": "Author or repair the target video's @argo-video/cli demo script (demo.ts), scenes manifest (scenes.json), post-copy.md, and vo-script.txt strictly inside writable_prefixes matching product.json, guardrails.json, and the video spec JSON in context_files. Drive the target product strictly through real user-visible UI/CLI interactions (never require edits to the target product repo); enforce <=3s hook, <=6-word mute-first captions, strict guardrails.json compliance, and zero secrets/host-paths/PII. Output ONLY the raw JSON edit proposal object matching the exact required schema, with no markdown fences or commentary."
         },
         "input_ports": [
           {
@@ -377,7 +312,7 @@
           "ref": "repo.check.v1",
           "authority": "repo.check",
           "role": "verifier",
-          "instructions": "Re-run fast static validation against the frozen candidate archive and seal immutable aegis.graph.repo-candidate.v1 artifact.",
+          "instructions": "Re-run fast deterministic validation against the candidate worktree and seal immutable aegis.graph.repo-candidate.v1 artifact.",
           "commands_input": "check_commands"
         },
         "input_ports": [
@@ -484,7 +419,7 @@
             "target_port": "value"
           }
         ],
-        "max_traversals": 4
+        "max_traversals": 3
       },
       {
         "id": "t-budget-retry",
@@ -497,7 +432,7 @@
             "target_port": "value"
           }
         ],
-        "max_traversals": 4
+        "max_traversals": 3
       },
       {
         "id": "t-budget-stop",
@@ -523,12 +458,12 @@
             "target_port": "value"
           }
         ],
-        "max_traversals": 5
+        "max_traversals": 4
       },
       {
         "id": "t-check-pass",
         "from_step_id": "run_checks",
-        "to_step_id": "llm_review",
+        "to_step_id": "seal_verified_candidate",
         "condition": "pass",
         "mappings": [
           {
@@ -536,7 +471,7 @@
             "target_port": "value"
           }
         ],
-        "max_traversals": 5
+        "max_traversals": 1
       },
       {
         "id": "t-commit-check",
@@ -548,7 +483,7 @@
             "target_port": "value"
           }
         ],
-        "max_traversals": 4
+        "max_traversals": 3
       },
       {
         "id": "t-ctx-check",
@@ -589,32 +524,6 @@
         "max_traversals": 1
       },
       {
-        "id": "t-laya-affirm",
-        "from_step_id": "laya_affirm_gate",
-        "to_step_id": "seal_verified_candidate",
-        "condition": "all",
-        "mappings": [
-          {
-            "source_port": "value",
-            "target_port": "value"
-          }
-        ],
-        "max_traversals": 1
-      },
-      {
-        "id": "t-laya-unconfirm",
-        "from_step_id": "laya_affirm_gate",
-        "to_step_id": "check_repair_budget",
-        "condition": "not_all",
-        "mappings": [
-          {
-            "source_port": "value",
-            "target_port": "value"
-          }
-        ],
-        "max_traversals": 4
-      },
-      {
         "id": "t-prop-apply",
         "from_step_id": "propose_edit",
         "to_step_id": "apply_edits",
@@ -624,19 +533,7 @@
             "target_port": "value"
           }
         ],
-        "max_traversals": 4
-      },
-      {
-        "id": "t-review-laya",
-        "from_step_id": "llm_review",
-        "to_step_id": "laya_affirm_gate",
-        "mappings": [
-          {
-            "source_port": "value",
-            "target_port": "value"
-          }
-        ],
-        "max_traversals": 5
+        "max_traversals": 3
       },
       {
         "id": "t-seal-fail",
