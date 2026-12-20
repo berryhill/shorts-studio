@@ -157,6 +157,15 @@ function charterMatchesLocal(existingRev, localRev) {
     const exCaps = [...(ex.grant?.capabilities || [])].sort().join(',');
     const loCaps = [...(lo.grant?.capabilities || [])].sort().join(',');
     if (exCaps !== loCaps) return false;
+    const exTools = [...(ex.grant?.tools || [])].sort().join(',');
+    const loTools = [...(lo.grant?.tools || [])].sort().join(',');
+    if (exTools !== loTools) return false;
+    const exToolsets = [...(ex.grant?.toolsets || [])].sort().join(',');
+    const loToolsets = [...(lo.grant?.toolsets || [])].sort().join(',');
+    if (exToolsets !== loToolsets) return false;
+    const exCreds = [...(ex.scopes?.credentials || [])].sort().join(',');
+    const loCreds = [...(lo.scopes?.credentials || [])].sort().join(',');
+    if (exCreds !== loCreds) return false;
     const exRts = (ex.allowed_runtimes || [])
       .map((r) => `${r.runtime_id}:${[...(r.lanes || [])].sort().join('|')}`)
       .sort()
@@ -413,9 +422,15 @@ function main() {
       `      OK: runtimes (${rtMap.antigravityRuntime}[${rtMap.authorLane},${rtMap.renderLane}], ${rtMap.layaRuntime}[${rtMap.rubricLane}]), publisher agent="${agentId}"`,
     );
 
-    const existingCharters = new Map(
-      (aegisJson(['charters', 'list']).data || []).map((c) => [c?.revision?.charter_id, c]),
-    );
+    const existingCharters = new Map();
+    for (const c of aegisJson(['charters', 'list']).data || []) {
+      const id = c?.revision?.charter_id;
+      if (!id) continue;
+      const prev = existingCharters.get(id);
+      if (!prev || (c.revision?.revision || 0) > (prev.revision?.revision || 0)) {
+        existingCharters.set(id, c);
+      }
+    }
     const existingLoops = new Map();
     for (const lv of aegisJson(['loops', 'list']).data || []) {
       const id = lv?.revision?.loop_id;
