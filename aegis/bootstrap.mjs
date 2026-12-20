@@ -528,7 +528,8 @@ function main() {
         const rev = existing.revision.revision;
         const digest = existing.revision.digest;
         if (existing.lifecycle?.state !== 'active' || existing.lifecycle?.active_revision !== rev) {
-          const actFile = writeTmpJson(tmpDir, `activate-${id}-r${rev}.json`, {
+          const hist = existing.lifecycle_history || [];
+          const actPayload = {
             agent_id: agentId,
             loop: {
               schema_version: 'aegis.reference.revision.v1',
@@ -538,7 +539,11 @@ function main() {
             },
             state: 'active',
             event_id: `activate-${id}-r${rev}-${digest.slice(7, 19)}`,
-          });
+          };
+          if (hist.length > 0 && hist[hist.length - 1]?.digest) {
+            actPayload.expected_previous_digest = hist[hist.length - 1].digest;
+          }
+          const actFile = writeTmpJson(tmpDir, `activate-${id}-r${rev}.json`, actPayload);
           aegisJson(['loops', 'activate', id, actFile]);
           console.error(`      activated existing ${id}:r${rev} (${digest.slice(0, 19)}...)`);
         } else {
@@ -564,7 +569,8 @@ function main() {
       const rev = published.revision.revision;
       const digest = published.revision.digest;
 
-      const actFile = writeTmpJson(tmpDir, `activate-${id}-r${rev}.json`, {
+      const hist = existing?.lifecycle_history || [];
+      const actPayload = {
         agent_id: agentId,
         loop: {
           schema_version: 'aegis.reference.revision.v1',
@@ -574,7 +580,11 @@ function main() {
         },
         state: 'active',
         event_id: `activate-${id}-r${rev}-${digest.slice(7, 19)}`,
-      });
+      };
+      if (hist.length > 0 && hist[hist.length - 1]?.digest) {
+        actPayload.expected_previous_digest = hist[hist.length - 1].digest;
+      }
+      const actFile = writeTmpJson(tmpDir, `activate-${id}-r${rev}.json`, actPayload);
       aegisJson(['loops', 'activate', id, actFile]);
       console.error(`      published & active ${id}:r${rev} (${digest.slice(0, 19)}...)`);
       loopRefs[id] = { revision: rev, digest };
