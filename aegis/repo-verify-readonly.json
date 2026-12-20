@@ -1,0 +1,219 @@
+{
+  "agent_id": "principal",
+  "idempotency_key": "publish-repo-verify-readonly-1",
+  "revision": {
+    "repository": {
+      "candidate_input": "candidate",
+      "read_only": true,
+      "context_files_input": "context_files",
+      "max_proposals": 1
+    },
+    "schema_version": "aegis.loop.revision.v8",
+    "loop_id": "repo-verify-readonly",
+    "revision": 1,
+    "inputs": [
+      {
+        "id": "candidate",
+        "type": "artifact",
+        "required": true
+      },
+      {
+        "id": "check_commands",
+        "type": "array",
+        "required": true
+      },
+      {
+        "id": "context_files",
+        "type": "array",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "id": "test_receipt",
+        "type": "artifact",
+        "required": true
+      }
+    ],
+    "entry_step_id": "inspect_candidate",
+    "steps": [
+      {
+        "operation": {
+          "check_name": "independent-repo-check",
+          "ref": "repo.check.v1",
+          "authority": "repo.check",
+          "role": "verifier",
+          "instructions": "Independently run the configured repository verification commands against the immutable content-addressed candidate archive.",
+          "commands_input": "check_commands"
+        },
+        "id": "independent_repo_check",
+        "kind": "gate",
+        "input_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "test_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "gate": {
+          "mode": "exclusive"
+        },
+        "evidence_claims": [
+          {
+            "claim": "independent-tests-passed",
+            "media_type": "application/json",
+            "expected_digest": "",
+            "verifier_id": "aegis.repo.check",
+            "policy_version": "repo.check.v1"
+          }
+        ]
+      },
+      {
+        "operation": {
+          "ref": "repo.context.read.v1",
+          "authority": "repo.read",
+          "role": "verifier",
+          "instructions": "Inspect the strictly read-only 0444 materialized candidate manifest."
+        },
+        "id": "inspect_candidate",
+        "kind": "action",
+        "input_ports": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "terminal_failed",
+        "kind": "terminal",
+        "input_ports": [
+          {
+            "id": "test_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "test_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "terminal": {
+          "outcome": "failed",
+          "output_mappings": [
+            {
+              "source_port": "test_receipt",
+              "target_port": "test_receipt"
+            }
+          ]
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "terminal_success",
+        "kind": "terminal",
+        "input_ports": [
+          {
+            "id": "test_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "test_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "terminal": {
+          "outcome": "succeeded",
+          "output_mappings": [
+            {
+              "source_port": "test_receipt",
+              "target_port": "test_receipt"
+            }
+          ]
+        },
+        "evidence_claims": []
+      }
+    ],
+    "transitions": [
+      {
+        "id": "t-inspect-test",
+        "from_step_id": "inspect_candidate",
+        "to_step_id": "independent_repo_check",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-test-fail",
+        "from_step_id": "independent_repo_check",
+        "to_step_id": "terminal_failed",
+        "condition": "fail",
+        "mappings": [
+          {
+            "source_port": "test_receipt",
+            "target_port": "test_receipt"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-test-ok",
+        "from_step_id": "independent_repo_check",
+        "to_step_id": "terminal_success",
+        "condition": "pass",
+        "mappings": [
+          {
+            "source_port": "test_receipt",
+            "target_port": "test_receipt"
+          }
+        ],
+        "max_traversals": 1
+      }
+    ],
+    "required_evidence": [
+      {
+        "claim": "independent-tests-passed",
+        "producer_step_id": "independent_repo_check"
+      }
+    ]
+  }
+}

@@ -1,0 +1,379 @@
+{
+  "schema_version": "piton.short.spec.v1",
+  "video_id": "video-07",
+  "day_index": 7,
+  "target_date": "Day 07 · Sat Dec 26",
+  "stage": "Assemblies",
+  "icp_lane": "All Home Builders (Wood + Metal)",
+  "title": "1 Click: Full Assembly → Multi-Sheet 2D Shop Packet",
+  "hook": "\"One button: Assembly views, BOM, Cut List CSV, AND individual 2D sheets for every unique part.\"",
+  "execution_mode": "fully_autonomous",
+  "human_inputs": [
+    {
+      "id": "vo_audio",
+      "path": "raw/v07-vo.wav",
+      "required": false,
+      "description": "Optional human VO (~30s)"
+    }
+  ],
+  "aegis_execution": {
+    "graph_id": "piton-shorts-factory-v2",
+    "repository": "berryhill/piton",
+    "writable_prefix": "videos/shorts/video-07/",
+    "check_commands": [
+      [
+        "node",
+        "--check",
+        "videos/shorts/video-07/driver.mjs"
+      ],
+      [
+        "node",
+        "videos/shorts/runner.mjs",
+        "--spec",
+        "videos/shorts/video-07/spec.json"
+      ]
+    ],
+    "required_charter_caps": [
+      "repo.allow:berryhill/piton",
+      "repo.read",
+      "repo.write",
+      "repo.check",
+      "repo.check.exec:node",
+      "repo.check.exec:ffmpeg",
+      "repo.check.exec:ffprobe"
+    ],
+    "expected_outputs": {
+      "final_mp4": "$PITON_SHORTS_OUT_DIR/video-07/final.mp4",
+      "cover_png": "$PITON_SHORTS_OUT_DIR/video-07/cover.png",
+      "contact_sheet_png": "$PITON_SHORTS_OUT_DIR/video-07/contact-sheet.png",
+      "post_copy_md": "videos/shorts/video-07/post-copy.md",
+      "qc_receipt_json": "videos/shorts/video-07/qc-receipt.json"
+    }
+  },
+  "piton_scene": {
+    "base_url": "https://silas-workstation.taild7c550.ts.net:8445/?animate=1",
+    "force_build_animations": true,
+    "project_name": "Short 07 - Garage Workbench to 5-Sheet 2D Pack",
+    "display_units": "mm",
+    "starter_catalog_ids": [
+      "steel-shs-100x100x4",
+      "sheet-plywood-18mm"
+    ],
+    "parameters": [
+      {
+        "name": "bench_len",
+        "expression": "1500",
+        "units": "mm",
+        "description": "Workbench length (live demo: 1500 -> 1800)"
+      },
+      {
+        "name": "bench_depth",
+        "expression": "750",
+        "units": "mm",
+        "description": "Workbench depth"
+      },
+      {
+        "name": "bench_h",
+        "expression": "900",
+        "units": "mm",
+        "description": "Workbench height"
+      }
+    ],
+    "build_steps": [
+      {
+        "call": "window.pitonBridge.createProject",
+        "args": {
+          "name": "Short 07 - Garage Workbench to 5-Sheet 2D Pack"
+        }
+      },
+      {
+        "call": "window.pitonBridge.setProjectParameters",
+        "args": {
+          "parameters": "from piton_scene.parameters"
+        }
+      },
+      {
+        "call": "Create 5 unique parts (Steel SHS Leg, Long Rail, Short Rail, 1/4in Corner Gusset, 3/4in Plywood Top) + mated Workbench Assembly (14 occurrences)"
+      }
+    ],
+    "pre_capture_assertions": [
+      {
+        "check": "checkInterference().clashCount === 0"
+      },
+      {
+        "check": "exportDrawing({ includeUniqueParts: true }).totalSheetCount === 6 || totalSheetCount === 5"
+      },
+      {
+        "check": "getValidationReport().bom.length === 5"
+      }
+    ]
+  },
+  "capture_plan": {
+    "browser": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "device_scale_factor": 1,
+      "css_zoom": 1.2,
+      "fps": 60,
+      "hide_bookmarks": true
+    },
+    "markers_output": "raw/video-07-markers.json",
+    "screen_video_output": "raw/video-07-screen.mp4",
+    "steps": [
+      {
+        "id": "flyin",
+        "marker_start": "m_fly_start",
+        "marker_end": "m_fly_end",
+        "action": "bridge_build_with_animation",
+        "focus_mode": true,
+        "style": {
+          "displayMode": "realistic",
+          "environment": "studio"
+        },
+        "hold_ms": 1500
+      },
+      {
+        "id": "resize",
+        "marker_start": "m_param_start",
+        "marker_end": "m_param_end",
+        "action": "ui_param_change",
+        "open_params_drawer": true,
+        "param": "bench_len",
+        "from": "1500",
+        "to": "1800",
+        "hold_ms": 1800
+      },
+      {
+        "id": "drawing_pack_flip",
+        "marker_start": "m_pack_start",
+        "marker_end": "m_pack_end",
+        "action": "ui_drawing_pack_step_sheets",
+        "clicks": [
+          "[data-testid='export-menu-button']",
+          "[data-testid='export-assembly-drawing-pack']"
+        ],
+        "wait_selector": "[data-testid='drawing-sheet-tabs']",
+        "sheet_hold_ms": 2000,
+        "anchor_selectors": [
+          "[data-testid='drawing-sheet-modal']",
+          "[data-testid='drawing-sheet-tabs']",
+          "[data-testid='drawing-print-pdf']",
+          "[data-testid='drawing-download-pack-zip']"
+        ]
+      },
+      {
+        "id": "export_csv",
+        "marker_start": "m_csv_start",
+        "marker_end": "m_csv_end",
+        "action": "ui_click_sequence",
+        "clicks": [
+          "[data-testid='export-menu-button']"
+        ],
+        "anchor_selectors": [
+          "[data-testid='export-menu-popover']"
+        ],
+        "hold_ms": 2200
+      }
+    ]
+  },
+  "edit_plan": {
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "video_codec": "libx264",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "movflags": "+faststart",
+      "audio_codec": "aac",
+      "audio_bitrate": "192k",
+      "vo_target_lufs": -14,
+      "music_base_db": -25,
+      "music_outro_db": -18,
+      "sfx_db": -17,
+      "max_file_size_mb": 30
+    },
+    "safe_zones": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "hero_cad_box": {
+        "x_min": 0.06,
+        "x_max": 0.94,
+        "y_min": 0.15,
+        "y_max": 0.6
+      },
+      "caption_box": {
+        "x_min": 0.08,
+        "x_max": 0.81,
+        "y_min": 0.62,
+        "y_max": 0.72
+      },
+      "avoid_top_pct": 14,
+      "avoid_right_icons_pct": 17,
+      "avoid_bottom_ui_pct": 26
+    },
+    "segments": [
+      {
+        "id": "seg1_flyin",
+        "source": "screen",
+        "from_marker": "m_fly_start",
+        "to_marker": "m_fly_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "FULL BUILD → SHOP PACKET IN 1 CLICK",
+        "sfx": {
+          "cue": "detent_click",
+          "at": 0.3
+        }
+      },
+      {
+        "id": "seg2_resize",
+        "source": "screen",
+        "from_marker": "m_param_start",
+        "to_marker": "m_param_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 6.5,
+          "min_speed": 1,
+          "max_speed": 2
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.55,
+            "cx": 0.66,
+            "cy": 0.44
+          },
+          {
+            "t": 1,
+            "zoom": 1.55,
+            "cx": 0.66,
+            "cy": 0.44
+          }
+        ],
+        "caption": "CHANGE LENGTH → EVERY TUBE UPDATES",
+        "sfx": {
+          "cue": "confirm_chime",
+          "at": 0.5
+        }
+      },
+      {
+        "id": "seg3_pack_flip",
+        "source": "screen",
+        "from_marker": "m_pack_start",
+        "to_marker": "m_pack_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 13.5,
+          "min_speed": 1,
+          "max_speed": 5,
+          "beat_sync_sheets": true
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.8,
+            "anchor_selector": "[data-testid='drawing-sheet-modal']"
+          },
+          {
+            "t": 1,
+            "zoom": 1.8,
+            "anchor_selector": "[data-testid='drawing-sheet-modal']"
+          }
+        ],
+        "caption": "SHEET 1: BOM · SHEETS 2–5: EVERY PART",
+        "sfx": {
+          "cue": "page_turn",
+          "at": 0.2
+        }
+      },
+      {
+        "id": "seg4_csv_end",
+        "source": "screen",
+        "from_marker": "m_csv_start",
+        "to_marker": "m_csv_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 2,
+            "anchor_selector": "[data-testid='export-menu-popover']"
+          },
+          {
+            "t": 0.6,
+            "zoom": 2,
+            "anchor_selector": "[data-testid='export-menu-popover']"
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45,
+            "ease": "spring"
+          }
+        ],
+        "caption": "PRINT PDF + CUT LIST CSV. GO BUILD.",
+        "sfx": {
+          "cue": "confirm_chime",
+          "at": 0.4
+        }
+      }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "Designing a workbench is fun—making cut sheets for every piece is miserable. In Piton, change bench length once and every steel tube, gusset, and plywood top updates together. Then one click generates the entire multi-sheet 2D drawing pack: Sheet one gives you the full assembly, bill of materials, and cut list—and sheets two through five automatically dimension every unique part. Print the PDF, grab the tube cut list CSV, and head straight to the saw. Built in Piton.",
+    "vo_human_wav": "raw/video-07-vo.wav",
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "file": "videos/shorts/assets/music/piton-108bpm.mp3",
+      "base_gain_db": -25,
+      "outro_gain_db": -18,
+      "outro_sec": 2.5
+    },
+    "sfx_gain_db": -17
+  },
+  "deliverables_and_copy": {
+    "cover": {
+      "headline": "ASSEMBLY → 5 SHEETS",
+      "subline": "BOM + CUT LIST IN 1 CLICK",
+      "frameNote": "Steel + oak workbench in lower half, fanned multi-sheet ISO A3 blueprint packet with red BOM callout in upper half."
+    },
+    "instagram_caption": "1 click: 3D assembly → complete 5-sheet 2D shop drawing packet + BOM + Tube Cut List CSV.\n\nSheet 1: Full assembly + BOM.\nSheets 2–5: Auto-dimensioned ISO A3 detail sheets for every unique part (with quantity & BOM item # stamped automatically).\n\nChange one dimension and regenerate the whole packet in seconds.\n\nDay 7 of Piton Shorts. Save this for your next shop build 📐\n\n#metalworking #woodworking #workbench #cad #shopdrawings #piton",
+    "facebook_caption": "Most DIY builders stop modeling because generating cut sheets for every single piece takes forever.\n\nIn Piton, you resize a steel-and-plywood workbench with one parameter, then click once to generate a complete 5-sheet 2D shop drawing pack: Sheet 1 has the assembly + BOM, and Sheets 2–5 automatically dimension every unique leg, rail, gusset, and worktop—plus a Tube Cut List CSV ready for the chop saw.\n\nDay 7 of Piton Shorts!",
+    "pinned_comment": "Would you print the multi-sheet PDF for the shop wall or just take the Tube Cut List CSV straight to the saw? 👇"
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 27,
+    "max_duration_sec": 36,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_piton_assertions": true,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}

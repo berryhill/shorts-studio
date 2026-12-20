@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  loadCampaignContext,
+  parseArgs,
+  resolveDemoFiles,
+  resolveVideoOutDir,
+  sha256File,
+} from './lib.mjs';
+
+function ffprobeInfo(mp4Path) {
+  const raw = execFileSync(
+    'ffprobe',
+    [
+      '-v', 'error',
+      '-select_streams', 'v:0',
+      '-show_entries', 'format=duration,size:stream=width,height,r_frame_rate,codec_name',
+      '-of', 'json',
+      mp4Path,
+    ],
+    { encoding: 'utf8' }
+  );
+  const parsed = JSON.parse(raw);
+  const stream = (parsed.streams || [])[0] || {};
+  const [num, den] = String(stream.r_frame_rate || '0/1').split('/').map(Number);
+  const fps = den ? num / den : 0;
+  return {
+    width: Number(stream.width || 0),
+    height: Number(stream.height || 0),
+    fps: Number(fps.toFixed(2)),
+    codec: stream.codec_name || 'unknown',
+    duration_sec: Number(Number(parsed.format?.duration || 0).toFixed(3)),
+    size_bytes: Number(parsed.format?.size || fs.statSync(mp4Path).size),
+  };
+}
+
+function measureBlackRatio(mp4Path, durationSec) {
+  const res = spawnSync(
+    'ffmpeg',
+    [
+      '-hide_banner',
+      '-i', mp4Path,
+      '-vf', 'blackdetect=d=0.1:pix_th=0.10',
+      '-an',
+      '-f', 'null',
+      '-',
+    ],
+    { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] }
+  );
+  if (res.status !== 0) {
+    throw new Error(`ffmpeg blackdetect failed (exit ${res.status}): ${res.stderr || ''}`);
+  }
+  const stderr = res.stderr || '';
+  let totalBlack = 0;
+  for (const match of stderr.matchAll(/black_duration:([0-9.]+)/g)) {
+    totalBlack += Number(match[1]);
+  }
+  return durationSec > 0 ? Number((totalBlack / durationSec).toFixed(4)) : 0;
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (!args.dir) throw new Error('--dir is required');
+  const ctx = loadCampaignContext({ product: args.product, specPath: args.spec });
+  const { product, videoId, specPath, spec } = ctx;
+  const files = resolveDemoFiles(args.dir);
+  const outDir = resolveVideoOutDir(product, videoId);
+
+  const receiptPath = path.join(outDir, 'qc-receipt.json');
+  const finalMp4 = path.join(outDir, 'final.mp4');
+  const coverPng = path.join(outDir, 'cover.png');
+  const contactSheetPng = path.join(outDir, 'contact-sheet.png');
+
+  const errors = [];
+  for (const p of [files.demoPath, files.scenesPath, receiptPath, finalMp4, coverPng, contactSheetPng]) {
+    if (!fs.existsSync(p)) {
+      errors.push(`Missing required artifact: ${p}`);
+    }
+  }
+  if (errors.length > 0) {
+    throw new Error(errors.join('; '));
+  }
+
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+
+  // 1. Strict provenance binding against frozen candidate archive files
+  const actualDemoSha = sha256File(files.demoPath);
+  const actualScenesSha = sha256File(files.scenesPath);
+  const actualSpecSha = sha256File(specPath);
+  if (receipt.demo_sha256 !== actualDemoSha) {
+    errors.push(`demo_sha256 mismatch (receipt=${receipt.demo_sha256} != candidate=${actualDemoSha})`);
+  }
+  if (receipt.scenes_sha256 !== actualScenesSha) {
+    errors.push(`scenes_sha256 mismatch (receipt=${receipt.scenes_sha256} != candidate=${actualScenesSha})`);
+  }
+  if (receipt.spec_sha256 !== actualSpecSha) {
+    errors.push(`spec_sha256 mismatch (receipt=${receipt.spec_sha256} != candidate=${actualSpecSha})`);
+  }
+
+  // 2. Output media SHA-256 verification
+  const actualMp4Sha = sha256File(finalMp4);
+  const actualCoverSha = sha256File(coverPng);
+  const actualSheetSha = sha256File(contactSheetPng);
+  if (receipt.final_mp4_sha256 !== actualMp4Sha) {
+    errors.push(`final_mp4_sha256 mismatch (receipt=${receipt.final_mp4_sha256} != disk=${actualMp4Sha})`);
+  }
+  if (receipt.cover_png_sha256 !== actualCoverSha) {
+    errors.push(`cover_png_sha256 mismatch`);
+  }
+  if (receipt.contact_sheet_sha256 !== actualSheetSha) {
+    errors.push(`contact_sheet_sha256 mismatch`);
+  }
+
+  // 3. Independent ffprobe + blackdetect QC gates
+  const qc = spec.qc_gates || {};
+  const info = ffprobeInfo(finalMp4);
+  const blackRatio = measureBlackRatio(finalMp4, info.duration_sec);
+
+  if (qc.width && info.width !== qc.width) {
+    errors.push(`width ${info.width} != expected ${qc.width}`);
+  }
+  if (qc.height && info.height !== qc.height) {
+    errors.push(`height ${info.height} != expected ${qc.height}`);
+  }
+  if (qc.min_fps && info.fps < qc.min_fps) {
+    errors.push(`fps ${info.fps} < min_fps ${qc.min_fps}`);
+  }
+  if (qc.min_duration_sec && info.duration_sec < qc.min_duration_sec) {
+    errors.push(`duration ${info.duration_sec}s < min_duration_sec ${qc.min_duration_sec}s`);
+  }
+  if (qc.max_duration_sec && info.duration_sec > qc.max_duration_sec) {
+    errors.push(`duration ${info.duration_sec}s > max_duration_sec ${qc.max_duration_sec}s`);
+  }
+  const maxBytes = (qc.max_file_size_mb || 30) * 1024 * 1024;
+  if (info.size_bytes > maxBytes) {
+    errors.push(`size ${info.size_bytes} bytes > max ${maxBytes}`);
+  }
+  const maxBlack = qc.max_black_frame_ratio ?? 0.02;
+  if (blackRatio > maxBlack) {
+    errors.push(`black_frame_ratio ${blackRatio} > max ${maxBlack}`);
+  }
+
+  if (errors.length > 0) {
+    console.error('verify-qc FAILED:\n- ' + errors.join('\n- '));
+    process.exit(1);
+  }
+
+  process.stdout.write(
+    JSON.stringify(
+      {
+        verified: true,
+        product,
+        video_id: videoId,
+        width: info.width,
+        height: info.height,
+        fps: info.fps,
+        duration_sec: info.duration_sec,
+        size_bytes: info.size_bytes,
+        black_frame_ratio: blackRatio,
+        demo_sha256: actualDemoSha,
+        final_mp4_sha256: actualMp4Sha,
+      },
+      null,
+      2
+    ) + '\n'
+  );
+}
+
+main();

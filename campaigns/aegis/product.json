@@ -1,0 +1,10 @@
+{
+  "schema_version": "shorts.product.v1",
+  "product_id": "aegis",
+  "name": "Aegis Agent Identity & Trust Control Plane",
+  "base_url": "https://silas-workstation.taild7c550.ts.net:8444",
+  "health_url": "https://silas-workstation.taild7c550.ts.net:8444/console",
+  "capture_mode": "browser-ui",
+  "vertical_mode": "portrait-1080x1920",
+  "default_fps": 30
+}

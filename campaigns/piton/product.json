@@ -1,0 +1,10 @@
+{
+  "schema_version": "shorts.product.v1",
+  "product_id": "piton",
+  "name": "Piton 3D Parametric CAD",
+  "base_url": "https://silas-workstation.taild7c550.ts.net:8445",
+  "health_url": "https://silas-workstation.taild7c550.ts.net:8445/",
+  "capture_mode": "browser-ui",
+  "vertical_mode": "focus-crop-1080x1920",
+  "default_fps": 30
+}

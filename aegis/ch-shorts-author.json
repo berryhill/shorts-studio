@@ -1,0 +1,96 @@
+{
+  "revision": {
+    "schema_version": "aegis.charter.v2",
+    "charter_id": "ch-shorts-author",
+    "revision": 1,
+    "name": "Shorts Demo & Copy Author (Scoped RW + Editorial Gate)",
+    "description": "Authors @argo-video/cli Playwright demos (.demo.ts + .scenes.json), post-copy.md, and vo-script.txt strictly inside campaigns/<product>/<video_id>/ with deterministic validation and pre-render editorial/guardrail Laya gate.",
+    "owner_id": "principal",
+    "stanzas": [
+      {
+        "id": "author",
+        "name": "Demo & Editorial Authoring",
+        "enabled": true,
+        "authentication": {
+          "methods": [
+            "local-os",
+            "ed25519-pop"
+          ],
+          "selectors": [
+            {
+              "kinds": [
+                "principal"
+              ]
+            }
+          ],
+          "require_fresh": true,
+          "max_auth_age_seconds": 1800
+        },
+        "grant": {
+          "capabilities": [
+            "repo.allow:berryhill/shorts-studio",
+            "repo.worktree",
+            "repo.read",
+            "repo.write",
+            "repo.commit",
+            "repo.check",
+            "repo.check.exec:node",
+            "model.turn",
+            "decision.local",
+            "value.inspect"
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ],
+          "toolsets": [
+            "repo",
+            "tests"
+          ]
+        },
+        "workspace_policy": "ephemeral-worktree-only",
+        "scopes": {
+          "memory": [
+            "ephemeral-none"
+          ],
+          "credentials": [
+            "github/repository-read"
+          ]
+        },
+        "session": {
+          "maximum_lifetime_seconds": 1800,
+          "idle_timeout_seconds": 600,
+          "require_reauth": true,
+          "delegation": false
+        },
+        "approval": {
+          "required_operations": [
+            "repo.write"
+          ],
+          "maximum_lifetime_seconds": 900,
+          "single_use": true
+        },
+        "information_flow": {
+          "cross_stanza": "deny"
+        },
+        "allowed_runtimes": [
+          {
+            "runtime_id": "rt-antigravity",
+            "lanes": [
+              "neon-high",
+              "neon-medium"
+            ]
+          },
+          {
+            "runtime_id": "rt-gh-laya",
+            "lanes": [
+              "rubric"
+            ]
+          }
+        ],
+        "skills_policy": "deny"
+      }
+    ]
+  },
+  "initial_lifecycle": "active"
+}

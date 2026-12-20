@@ -1,0 +1,190 @@
+{
+  "agent_id": "principal",
+  "idempotency_key": "publish-shorts-spec-intake-1",
+  "revision": {
+    "repository": {
+      "repository_input": "repository",
+      "base_branch_input": "base_branch",
+      "read_only": true,
+      "max_proposals": 1,
+      "github_identity_input": "github_identity"
+    },
+    "schema_version": "aegis.loop.revision.v8",
+    "loop_id": "shorts-spec-intake",
+    "revision": 1,
+    "inputs": [
+      {
+        "id": "base_branch",
+        "type": "string",
+        "required": false
+      },
+      {
+        "id": "check_commands",
+        "type": "array",
+        "required": true
+      },
+      {
+        "id": "github_identity",
+        "type": "string",
+        "required": true
+      },
+      {
+        "id": "repository",
+        "type": "string",
+        "required": true
+      },
+      {
+        "id": "spec_file",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "intake_receipt",
+        "type": "artifact",
+        "required": true
+      }
+    ],
+    "entry_step_id": "preflight_gate",
+    "steps": [
+      {
+        "id": "preflight_gate",
+        "kind": "gate",
+        "operation": {
+          "check_name": "shorts-preflight-check",
+          "ref": "repo.check.v1",
+          "authority": "repo.check",
+          "role": "verifier",
+          "instructions": "Run engine/preflight.mjs against a clean read-only archive of berryhill/shorts-studio to verify product.json target reachability, video spec & guardrails schema integrity, and hybrid raw-asset staging (or explicit --allow-fallback).",
+          "commands_input": "check_commands"
+        },
+        "input_ports": [
+          {
+            "id": "spec_file",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "intake_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "gate": {
+          "mode": "exclusive"
+        },
+        "evidence_claims": [
+          {
+            "claim": "shorts-preflight-passed",
+            "media_type": "application/json",
+            "expected_digest": "",
+            "verifier_id": "aegis.repo.check",
+            "policy_version": "repo.check.v1"
+          }
+        ]
+      },
+      {
+        "id": "terminal_failed",
+        "kind": "terminal",
+        "input_ports": [
+          {
+            "id": "intake_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "intake_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "terminal": {
+          "outcome": "failed",
+          "output_mappings": [
+            {
+              "source_port": "intake_receipt",
+              "target_port": "intake_receipt"
+            }
+          ]
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "terminal_success",
+        "kind": "terminal",
+        "input_ports": [
+          {
+            "id": "intake_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "intake_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "terminal": {
+          "outcome": "succeeded",
+          "output_mappings": [
+            {
+              "source_port": "intake_receipt",
+              "target_port": "intake_receipt"
+            }
+          ]
+        },
+        "evidence_claims": []
+      }
+    ],
+    "transitions": [
+      {
+        "id": "t-preflight-fail",
+        "from_step_id": "preflight_gate",
+        "to_step_id": "terminal_failed",
+        "condition": "fail",
+        "mappings": [
+          {
+            "source_port": "intake_receipt",
+            "target_port": "intake_receipt"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-preflight-ok",
+        "from_step_id": "preflight_gate",
+        "to_step_id": "terminal_success",
+        "condition": "pass",
+        "mappings": [
+          {
+            "source_port": "intake_receipt",
+            "target_port": "intake_receipt"
+          }
+        ],
+        "max_traversals": 1
+      }
+    ],
+    "required_evidence": [
+      {
+        "claim": "shorts-preflight-passed",
+        "producer_step_id": "preflight_gate"
+      }
+    ]
+  }
+}

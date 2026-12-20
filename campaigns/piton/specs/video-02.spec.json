@@ -1,0 +1,462 @@
+{
+  "schema_version": "piton.short.spec.v1",
+  "video_id": "video-02",
+  "day_index": 2,
+  "target_date": "Day 02 · Mon Dec 21",
+  "stage": "Basic Parts",
+  "icp_lane": "3D Printing Makers",
+  "title": "Point & Talk CAD → Bambu .3mf Print Plate",
+  "hook": "\"Hollowed, ribbed, 0.30mm clearance-checked, and packed onto a Bambu bed—just by talking.\"",
+  "execution_mode": "hybrid_asset_gated",
+  "human_inputs": [
+    {
+      "id": "voice_take",
+      "path": "raw/v02-voice-screen.mp4",
+      "required": false,
+      "description": "Optional OBS recording of Matt speaking Spatial Voice command (fallback: scripted voice-pill highlight + automated build)."
+    },
+    {
+      "id": "vo_audio",
+      "path": "raw/v02-vo.wav",
+      "required": false,
+      "description": "Clean 31s VO audio track"
+    }
+  ],
+  "aegis_execution": {
+    "graph_id": "piton-shorts-factory-v2",
+    "repository": "berryhill/piton",
+    "writable_prefix": "videos/shorts/video-02/",
+    "check_commands": [
+      [
+        "node",
+        "--check",
+        "videos/shorts/video-02/driver.mjs"
+      ],
+      [
+        "node",
+        "videos/shorts/runner.mjs",
+        "--spec",
+        "videos/shorts/video-02/spec.json"
+      ]
+    ],
+    "required_charter_caps": [
+      "repo.allow:berryhill/piton",
+      "repo.read",
+      "repo.write",
+      "repo.check",
+      "repo.check.exec:node",
+      "repo.check.exec:ffmpeg",
+      "repo.check.exec:ffprobe"
+    ],
+    "expected_outputs": {
+      "final_mp4": "$PITON_SHORTS_OUT_DIR/video-02/final.mp4",
+      "cover_png": "$PITON_SHORTS_OUT_DIR/video-02/cover.png",
+      "contact_sheet_png": "$PITON_SHORTS_OUT_DIR/video-02/contact-sheet.png",
+      "post_copy_md": "videos/shorts/video-02/post-copy.md",
+      "qc_receipt_json": "videos/shorts/video-02/qc-receipt.json"
+    }
+  },
+  "piton_scene": {
+    "base_url": "https://silas-workstation.taild7c550.ts.net:8445/?animate=1",
+    "force_build_animations": true,
+    "project_name": "Short 02 - Organizer Box and Slip-Fit Lid",
+    "display_units": "mm",
+    "starter_catalog_ids": [],
+    "parameters": [
+      {
+        "name": "box_w",
+        "expression": "140",
+        "units": "mm",
+        "description": "Box width"
+      },
+      {
+        "name": "box_d",
+        "expression": "90",
+        "units": "mm",
+        "description": "Box depth"
+      },
+      {
+        "name": "box_h",
+        "expression": "44",
+        "units": "mm",
+        "description": "Box height"
+      },
+      {
+        "name": "wall_t",
+        "expression": "2.4",
+        "units": "mm",
+        "description": "Shell wall thickness"
+      },
+      {
+        "name": "lid_gap",
+        "expression": "0.3",
+        "units": "mm",
+        "description": "Per-side radial slip-fit clearance"
+      }
+    ],
+    "build_steps": [
+      {
+        "call": "window.pitonBridge.createProject",
+        "args": {
+          "name": "Short 02 - Organizer Box and Slip-Fit Lid"
+        }
+      },
+      {
+        "call": "window.pitonBridge.setProjectParameters",
+        "args": {
+          "parameters": "from piton_scene.parameters"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createPart",
+        "args": {
+          "name": "Organizer Box",
+          "features": "rectangle(box_w, box_d) -> extrude(box_h) -> fillet(verticalOuterPerimeter, r=4) -> shell(defaultThickness=wall_t, remove top +Z brepFace) -> 2x open-sketch rib(thickness=2.0) -> material(PLA)"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createPart",
+        "args": {
+          "name": "Slip-Fit Lid",
+          "features": "rectangle(box_w, box_d) -> extrude(3.2) -> fillet(r=4) -> inner skirt rectangle(box_w - 2*(wall_t+lid_gap), box_d - 2*(wall_t+lid_gap)) extrude(7.0) -> hollow inner pocket cut -> material(ABS/contrasting color)"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createAssembly",
+        "args": {
+          "name": "Box + Lid Assembly",
+          "occurrences": [
+            "Organizer Box (grounded Z=0)",
+            "Slip-Fit Lid (seated cleanly on top rim, 0.30mm radial lip gap)"
+          ]
+        }
+      }
+    ],
+    "pre_capture_assertions": [
+      {
+        "check": "checkInterference().clashCount === 0"
+      },
+      {
+        "check": "Math.abs(measureClearance('box', 'lid_skirt').minDistanceMm - 0.3) < 0.05"
+      },
+      {
+        "check": "exportPrintPlates({ bedWidthMm: 256, bedDepthMm: 256, autoOrient: true, packaging: 'multi_plate_3mf', planOnly: true }).plates.length === 1"
+      },
+      {
+        "check": "exportPrintPlates({ planOnly: true }).plates[0].supports === false"
+      }
+    ]
+  },
+  "capture_plan": {
+    "browser": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "device_scale_factor": 1,
+      "css_zoom": 1.2,
+      "fps": 60,
+      "hide_bookmarks": true
+    },
+    "markers_output": "raw/video-02-markers.json",
+    "screen_video_output": "raw/video-02-screen.mp4",
+    "steps": [
+      {
+        "id": "voice_trigger",
+        "marker_start": "m_voice_start",
+        "marker_end": "m_voice_end",
+        "action": "ui_click_sequence",
+        "clicks": [
+          "[data-testid='viewport-voice-toggle']"
+        ],
+        "anchor_selectors": [
+          "[data-testid='viewport-voice-toggle']",
+          "[data-testid='spatial-voice-pill']"
+        ],
+        "hold_ms": 2500
+      },
+      {
+        "id": "build_assembly",
+        "marker_start": "m_turn_start",
+        "marker_end": "m_build_end",
+        "action": "bridge_build_with_animation",
+        "focus_mode": true,
+        "hold_ms": 1500
+      },
+      {
+        "id": "section_gap",
+        "marker_start": "m_section_start",
+        "marker_end": "m_section_end",
+        "action": "section_sweep",
+        "plane": "XZ",
+        "from_offset": 45,
+        "to_offset": 0,
+        "duration_ms": 3500,
+        "hold_ms": 2200
+      },
+      {
+        "id": "explode_pulse",
+        "marker_start": "m_explode_start",
+        "marker_end": "m_explode_end",
+        "action": "explode_ramp",
+        "peak": 0.8,
+        "duration_ms": 3800
+      },
+      {
+        "id": "print_plates",
+        "marker_start": "m_plates_start",
+        "marker_end": "m_plates_end",
+        "action": "ui_open_print_plates",
+        "clicks": [
+          "[data-testid='export-menu-button']",
+          "[data-testid='export-assembly-print-plates']"
+        ],
+        "select": {
+          "[data-testid='print-plates-bed-preset']": "256x256"
+        },
+        "anchor_selectors": [
+          "[data-testid='print-plates-modal']",
+          "[data-testid='print-plate-svg-1']",
+          "[data-testid='download-print-plates-btn']"
+        ],
+        "hold_ms": 3000
+      }
+    ]
+  },
+  "edit_plan": {
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "video_codec": "libx264",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "movflags": "+faststart",
+      "audio_codec": "aac",
+      "audio_bitrate": "192k",
+      "vo_target_lufs": -14,
+      "music_base_db": -25,
+      "music_outro_db": -18,
+      "sfx_db": -17,
+      "max_file_size_mb": 30
+    },
+    "safe_zones": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "hero_cad_box": {
+        "x_min": 0.06,
+        "x_max": 0.94,
+        "y_min": 0.15,
+        "y_max": 0.6
+      },
+      "caption_box": {
+        "x_min": 0.08,
+        "x_max": 0.81,
+        "y_min": 0.62,
+        "y_max": 0.72
+      },
+      "avoid_top_pct": 14,
+      "avoid_right_icons_pct": 17,
+      "avoid_bottom_ui_pct": 26
+    },
+    "segments": [
+      {
+        "id": "seg1_voice",
+        "source": "screen",
+        "from_marker": "m_voice_start",
+        "to_marker": "m_voice_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.3,
+            "cx": 0.5,
+            "cy": 0.46
+          },
+          {
+            "t": 0.6,
+            "zoom": 2,
+            "anchor_selector": "[data-testid='viewport-voice-toggle']",
+            "ease": "easeInOutCubic"
+          }
+        ],
+        "caption": "POINT. TALK. SHELL. PRINT.",
+        "sfx": {
+          "cue": "mic_ping",
+          "at": 0.1
+        }
+      },
+      {
+        "id": "seg2_turn_build",
+        "source": "screen",
+        "from_marker": "m_turn_start",
+        "to_marker": "m_build_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 5,
+          "min_speed": 1,
+          "max_speed": 7,
+          "show_speed_pill": true
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.35,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.35,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "SHELLED 2.4mm + RIBS + 0.3mm LID",
+        "sfx": {
+          "cue": "detent_click",
+          "at": 0.5
+        }
+      },
+      {
+        "id": "seg3_section_macro",
+        "source": "screen",
+        "from_marker": "m_section_start",
+        "to_marker": "m_section_end",
+        "timing": {
+          "mode": "fixed_speed",
+          "speed": 0.85
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.3,
+            "cx": 0.5,
+            "cy": 0.46
+          },
+          {
+            "t": 0.6,
+            "zoom": 2.2,
+            "cx": 0.42,
+            "cy": 0.38,
+            "ease": "easeInOutCubic"
+          },
+          {
+            "t": 1,
+            "zoom": 2.2,
+            "cx": 0.42,
+            "cy": 0.38
+          }
+        ],
+        "caption": "SLICE IT OPEN: EXACT 0.30mm GAP",
+        "sfx": {
+          "cue": "air_slice",
+          "at": 0.15
+        }
+      },
+      {
+        "id": "seg4_explode",
+        "source": "screen",
+        "from_marker": "m_explode_start",
+        "to_marker": "m_explode_end",
+        "timing": {
+          "mode": "fixed_speed",
+          "speed": 1.2
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "2-PART ASSEMBLY · ZERO CLASHES",
+        "sfx": {
+          "cue": "air_whoosh",
+          "at": 0.1
+        }
+      },
+      {
+        "id": "seg5_plates",
+        "source": "screen",
+        "from_marker": "m_plates_start",
+        "to_marker": "m_plates_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 8.5,
+          "min_speed": 1,
+          "max_speed": 2
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.75,
+            "anchor_selector": "[data-testid='print-plate-svg-1']"
+          },
+          {
+            "t": 0.8,
+            "zoom": 1.75,
+            "anchor_selector": "[data-testid='print-plate-svg-1']"
+          },
+          {
+            "t": 1,
+            "zoom": 2,
+            "anchor_selector": "[data-testid='download-print-plates-btn']",
+            "ease": "easeInOutCubic"
+          }
+        ],
+        "caption": "AUTO-PACKED ON BAMBU 256×256 BED",
+        "sfx": {
+          "cue": "confirm_chime",
+          "at": 0.7
+        }
+      }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "Watch what CAD feels like when you can just point at a solid block and talk. Shell it to two-point-four millimeters, add two divider ribs, and build a lid with point-three millimeter clearance. Before you burn filament, slice straight through the assembly to verify the exact point-three millimeter gap and zero clashes. Clean two-part assembly—lid flips right off, compartments sized for screws and driver bits. Now one click opens Print Plates—Piton automatically flips the lid flat, checks overhangs, and packs both pieces onto a Bambu 256 bed. Export one multi-plate 3MF straight to your printer. That's Piton.",
+    "vo_human_wav": "raw/video-02-vo.wav",
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "file": "videos/shorts/assets/music/piton-108bpm.mp3",
+      "base_gain_db": -25,
+      "outro_gain_db": -18,
+      "outro_sec": 2.5
+    },
+    "sfx_gain_db": -17
+  },
+  "deliverables_and_copy": {
+    "cover": {
+      "headline": "TALK → .3MF PLATE",
+      "subline": "0.3mm FIT CHECK",
+      "frameNote": "Macro Section View cut showing the blue box wall + teal lid skirt separated by the glowing 0.30mm gap + Bambu 256×256 plate badge."
+    },
+    "instagram_caption": "Point at a block, speak the design, slice it open to verify 0.30mm lid clearance, and export a packed Bambu .3mf print plate—without leaving your browser.\n\nNotice how Piton automatically flips the lid upside-down flat on the 256×256 bed so both parts print with ZERO supports.\n\nDay 2 of Piton Shorts. What clearance do you dial in for slip-fit lids—0.2mm or 0.3mm? 👇\n\n#3dprinting #bambulab #3mf #cad #functionalprints #gridfinity #piton",
+    "facebook_caption": "For everyone printing boxes, organizers, and enclosures on a Bambu, Prusa, or Voron—this workflow saves so much back-and-forth:\n\n1) Point + voice command to shell to 2.4mm, add divider ribs, and build a 0.30mm clearance slip-fit lid\n2) Section View to visually verify the gap before printing\n3) 1-click Print Plates (.3mf) that auto-flips the lid flat, checks overhangs, and packs the whole assembly onto a 256×256 bed.\n\nDay 2 of Piton Shorts. What printer bed size are you running?",
+    "pinned_comment": "Curious for the 3DP crowd: what clearance gives you the cleanest slip-fit lid on your printer—0.20mm, 0.25mm, or 0.30mm? 👇"
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 27,
+    "max_duration_sec": 36,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_piton_assertions": true,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}

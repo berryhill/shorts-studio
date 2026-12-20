@@ -1,0 +1,302 @@
+{
+  "schema_version": "piton.shorts.campaign.v1",
+  "campaign_id": "piton-daily-shorts-2026-q4",
+  "piton_commit_verified": "bd40e8e",
+  "aegis_commit_verified": "fbf5c58",
+  "github_rfc_issue": "https://github.com/berryhill/aegis/issues/619",
+  "foldy_base_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw",
+  "aegis_graph_v2": {
+    "schema_version": "aegis.graph.revision.v2",
+    "graph_id": "piton-shorts-factory-v2",
+    "repository": "berryhill/piton",
+    "base_branch": "main",
+    "writable_prefixes": [
+      "videos/shorts/"
+    ],
+    "delivery_mode": "local_only",
+    "required_check_env": {
+      "PITON_BASE_URL": "https://silas-workstation.taild7c550.ts.net:8445",
+      "PLAYWRIGHT_BROWSERS_PATH": "/home/silas/.cache/ms-playwright",
+      "NODE_PATH": "/home/silas/.hermes/profiles/nick-mercer/workspace/codebases/piton/node_modules",
+      "PITON_SHORTS_OUT_DIR": "/home/silas/Videos/piton-shorts"
+    },
+    "nodes": [
+      {
+        "id": "preflight_spec",
+        "loop_kind": "shorts-spec-intake (v8, RO)",
+        "runtime_lane": "rt-gh-laya / rubric",
+        "charter_capabilities": [
+          "repo.allow:berryhill/piton",
+          "repo.read",
+          "repo.check",
+          "repo.check.exec:node"
+        ],
+        "role": "Verifies Piton :8445 health, spec JSON schema, and Hybrid raw clip staging (or --allow-fallback) before spending LLM tokens."
+      },
+      {
+        "id": "author_driver",
+        "loop_kind": "shorts-author-driver (v8, RW)",
+        "runtime_lane": "rt-antigravity / neon-high + Laya",
+        "charter_capabilities": [
+          "repo.allow:berryhill/piton",
+          "repo.read",
+          "repo.write",
+          "repo.commit",
+          "repo.check",
+          "repo.check.exec:node"
+        ],
+        "role": "Generates videos/shorts/<video_id>/{driver.mjs, post-copy.md, vo-script.txt}, runs static marker/syntax checks, and seals driver_candidate."
+      },
+      {
+        "id": "capture_and_render",
+        "loop_kind": "shorts-capture-render (v8, RW)",
+        "runtime_lane": "rt-antigravity / neon-medium + Laya",
+        "charter_capabilities": [
+          "repo.allow:berryhill/piton",
+          "repo.read",
+          "repo.write",
+          "repo.commit",
+          "repo.check",
+          "repo.check.exec:node",
+          "repo.check.exec:ffmpeg",
+          "repo.check.exec:ffprobe"
+        ],
+        "role": "Runs runner.mjs against live Piton :8445 (Playwright 60fps + markers.json + ffmpeg 9:16 zoom/ramp composite), writes outputs to $PITON_SHORTS_OUT_DIR/<id>/, auto-repairs up to 3x on check_failure."
+      },
+      {
+        "id": "verify_media_qc",
+        "loop_kind": "repo-verify-readonly (SHIPPED v8, RO)",
+        "runtime_lane": "rt-gh-laya / rubric",
+        "charter_capabilities": [
+          "repo.allow:berryhill/piton",
+          "repo.read",
+          "repo.check",
+          "repo.check.exec:node",
+          "repo.check.exec:ffprobe"
+        ],
+        "role": "Fan-out node 3A: independently runs verify-qc.mjs (ffprobe 1080x1920, duration, <30MB, <2% black frames, SHA-256) and seals qc_receipt."
+      },
+      {
+        "id": "editorial_audit",
+        "loop_kind": "shorts-editorial-audit (v8, RO)",
+        "runtime_lane": "rt-antigravity / neon-medium + Laya",
+        "charter_capabilities": [
+          "repo.allow:berryhill/piton",
+          "repo.read",
+          "repo.check",
+          "repo.check.exec:node"
+        ],
+        "role": "Fan-out node 3B: read-only editorial audit of hook, <=6-word captions, zero vaporware claims, zero secrets/PII; seals audit_receipt. Never auto-posts."
+      }
+    ],
+    "daily_trigger_v1": {
+      "source_kind": "schedule",
+      "source_schema": "schedule.v1",
+      "interval_seconds": 86400,
+      "timezone": "America/New_York",
+      "misfire_policy": "fire_latest",
+      "max_catchup_slots": 1,
+      "grant_max_days": 14
+    }
+  },
+  "runtime_contracts": {
+    "markers_json_schema": {
+      "video_id": "string",
+      "recording_started_iso": "RFC3339",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "events": [
+        {
+          "marker": "string (symbolic name referenced by edit_plan.segments)",
+          "t_sec": "number (elapsed seconds from Playwright recording start)",
+          "anchors": {
+            "<css_selector>": {
+              "x": "px",
+              "y": "px",
+              "w": "px",
+              "h": "px",
+              "cx": "0..1",
+              "cy": "0..1"
+            }
+          }
+        }
+      ]
+    },
+    "auto_fit_speed_ramp_rule": "Given actual_dur = markers[to_marker].t_sec - markers[from_marker].t_sec, compute speed = clamp(actual_dur / target_duration_sec, min_speed, max_speed). Apply ffmpeg setpts=PTS/<speed> (audio muted during >2x ramps, replaced by subtle fast_forward_zip SFX and optional speed badge).",
+    "safe_zones_9x16": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "hero_cad_box": {
+        "x_min": 0.06,
+        "x_max": 0.94,
+        "y_min": 0.15,
+        "y_max": 0.6
+      },
+      "caption_box": {
+        "x_min": 0.08,
+        "x_max": 0.81,
+        "y_min": 0.62,
+        "y_max": 0.72
+      },
+      "avoid_top_pct": 14,
+      "avoid_right_icons_pct": 17,
+      "avoid_bottom_ui_pct": 26
+    },
+    "output_encoding": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "video_codec": "libx264",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "movflags": "+faststart",
+      "audio_codec": "aac",
+      "audio_bitrate": "192k",
+      "vo_target_lufs": -14,
+      "music_base_db": -25,
+      "music_outro_db": -18,
+      "sfx_db": -17,
+      "max_file_size_mb": 30
+    }
+  },
+  "videos": [
+    {
+      "video_id": "video-01",
+      "day_index": 1,
+      "target_date": "Day 01 · Sun Dec 20",
+      "stage": "Basic Parts",
+      "icp_lane": "3D Printing Makers",
+      "title": "Phone Video → Custom 3D-Printed Bracket in 60s",
+      "execution_mode": "hybrid_asset_gated",
+      "human_inputs_required": [
+        "raw/v01-phone.mp4"
+      ],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-01.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-01.spec.json"
+    },
+    {
+      "video_id": "video-02",
+      "day_index": 2,
+      "target_date": "Day 02 · Mon Dec 21",
+      "stage": "Basic Parts",
+      "icp_lane": "3D Printing Makers",
+      "title": "Point & Talk CAD → Bambu .3mf Print Plate",
+      "execution_mode": "hybrid_asset_gated",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-02.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-02.spec.json"
+    },
+    {
+      "video_id": "video-03",
+      "day_index": 3,
+      "target_date": "Day 03 · Tue Dec 22",
+      "stage": "Basic Parts",
+      "icp_lane": "Home Woodworking",
+      "title": "Stop Scribbling Shop Plans on Scrap Plywood",
+      "execution_mode": "fully_autonomous",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-03.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-03.spec.json"
+    },
+    {
+      "video_id": "video-04",
+      "day_index": 4,
+      "target_date": "Day 04 · Wed Dec 23",
+      "stage": "Basic Parts",
+      "icp_lane": "Home Metalworking / Garage Fab",
+      "title": "Napkin Spec → Exact Steel STEP + Shop Drawing",
+      "execution_mode": "fully_autonomous",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-04.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-04.spec.json"
+    },
+    {
+      "video_id": "video-05",
+      "day_index": 5,
+      "target_date": "Day 05 · Thu Dec 24",
+      "stage": "Basic Parts",
+      "icp_lane": "All Makers (3DP · Wood · Metal)",
+      "title": "Draw Redlines on 3D + Talk to Edit",
+      "execution_mode": "hybrid_asset_gated",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-05.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-05.spec.json"
+    },
+    {
+      "video_id": "video-06",
+      "day_index": 6,
+      "target_date": "Day 06 · Fri Dec 25",
+      "stage": "Assemblies",
+      "icp_lane": "Metal + Wood Builders",
+      "title": "Import Real Hardware, Build Your Mount Around It",
+      "execution_mode": "fully_autonomous",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-06.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-06.spec.json"
+    },
+    {
+      "video_id": "video-07",
+      "day_index": 7,
+      "target_date": "Day 07 · Sat Dec 26",
+      "stage": "Assemblies",
+      "icp_lane": "All Home Builders (Wood + Metal)",
+      "title": "1 Click: Full Assembly → Multi-Sheet 2D Shop Packet",
+      "execution_mode": "fully_autonomous",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-07.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-07.spec.json"
+    },
+    {
+      "video_id": "video-08",
+      "day_index": 8,
+      "target_date": "Day 08 · Sun Dec 27",
+      "stage": "Assemblies",
+      "icp_lane": "All Makers & Mechanical Engineers",
+      "title": "Wait—It Moves Too? Live Mates, Explode & Section",
+      "execution_mode": "fully_autonomous",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-08.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-08.spec.json"
+    },
+    {
+      "video_id": "video-09",
+      "day_index": 9,
+      "target_date": "Day 09 · Mon Dec 28",
+      "stage": "Structural",
+      "icp_lane": "DIY & Structural Builders",
+      "title": "Parametric Doors, Windows & Auto Wall Framing",
+      "execution_mode": "fully_autonomous",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-09.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-09.spec.json"
+    },
+    {
+      "video_id": "video-10",
+      "day_index": 10,
+      "target_date": "Day 10 · Tue Dec 29",
+      "stage": "Structural",
+      "icp_lane": "Structural Builders & 3DP Crossover",
+      "title": "Concrete Pier-Beam Foundation + Bent Rebar → 1:40 3D Print",
+      "execution_mode": "fully_autonomous",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-10.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-10.spec.json"
+    },
+    {
+      "video_id": "video-11",
+      "day_index": 11,
+      "target_date": "Day 11 · Wed Dec 30 (Moat Finale)",
+      "stage": "Land & LiDAR Moat",
+      "icp_lane": "Land, LiDAR & Dev Planning (+ 3DP Viral Crossover)",
+      "title": "Real LiDAR Land + Rainwater Drainage + Siting → 3D-Printable Parcel",
+      "execution_mode": "fully_autonomous",
+      "human_inputs_required": [],
+      "design_page_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/video-11.html",
+      "spec_json_url": "https://silas-workstation.taild7c550.ts.net:8443/api/projects/piton-shorts-studio/raw/specs/video-11.spec.json"
+    }
+  ]
+}

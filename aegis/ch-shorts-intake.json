@@ -1,0 +1,79 @@
+{
+  "revision": {
+    "schema_version": "aegis.charter.v2",
+    "charter_id": "ch-shorts-intake",
+    "revision": 1,
+    "name": "Shorts Spec Intake (Read-Only)",
+    "description": "Read-only preflight validator for any product campaign inside berryhill/shorts-studio (target health, spec/guardrails schema, raw-asset staging).",
+    "owner_id": "principal",
+    "stanzas": [
+      {
+        "id": "intake",
+        "name": "Campaign Spec Preflight",
+        "enabled": true,
+        "authentication": {
+          "methods": [
+            "local-os",
+            "ed25519-pop"
+          ],
+          "selectors": [
+            {
+              "kinds": [
+                "principal"
+              ]
+            }
+          ],
+          "require_fresh": true,
+          "max_auth_age_seconds": 1800
+        },
+        "grant": {
+          "capabilities": [
+            "repo.allow:berryhill/shorts-studio",
+            "repo.check",
+            "repo.check.exec:node"
+          ],
+          "tools": [
+            "read"
+          ],
+          "toolsets": [
+            "repo",
+            "tests"
+          ]
+        },
+        "workspace_policy": "read-only-snapshot",
+        "scopes": {
+          "memory": [
+            "ephemeral-none"
+          ],
+          "credentials": [
+            "github/repository-read"
+          ]
+        },
+        "session": {
+          "maximum_lifetime_seconds": 1800,
+          "idle_timeout_seconds": 600,
+          "require_reauth": true,
+          "delegation": false
+        },
+        "approval": {
+          "required_operations": [],
+          "maximum_lifetime_seconds": 900,
+          "single_use": true
+        },
+        "information_flow": {
+          "cross_stanza": "deny"
+        },
+        "allowed_runtimes": [
+          {
+            "runtime_id": "rt-gh-laya",
+            "lanes": [
+              "rubric"
+            ]
+          }
+        ],
+        "skills_policy": "deny"
+      }
+    ]
+  },
+  "initial_lifecycle": "active"
+}

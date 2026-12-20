@@ -1,0 +1,368 @@
+{
+  "schema_version": "piton.short.spec.v1",
+  "video_id": "video-05",
+  "day_index": 5,
+  "target_date": "Day 05 · Thu Dec 24",
+  "stage": "Basic Parts",
+  "icp_lane": "All Makers (3DP · Wood · Metal)",
+  "title": "Draw Redlines on 3D + Talk to Edit",
+  "hook": "\"Circle it in green, cross it out in red, talk—and watch the CAD edit itself.\"",
+  "execution_mode": "hybrid_asset_gated",
+  "human_inputs": [
+    {
+      "id": "redline_take",
+      "path": "raw/v05-redline-screen.mp4",
+      "required": false,
+      "description": "OBS take of Matt drawing Red X / Green Circle / Blue Arrow + speaking voice revision (fallback: Playwright automated pointer drags on ViewportMarkupOverlay canvas!)"
+    },
+    {
+      "id": "vo_audio",
+      "path": "raw/v05-vo.wav",
+      "required": false,
+      "description": "Clean 29s VO track"
+    }
+  ],
+  "aegis_execution": {
+    "graph_id": "piton-shorts-factory-v2",
+    "repository": "berryhill/piton",
+    "writable_prefix": "videos/shorts/video-05/",
+    "check_commands": [
+      [
+        "node",
+        "--check",
+        "videos/shorts/video-05/driver.mjs"
+      ],
+      [
+        "node",
+        "videos/shorts/runner.mjs",
+        "--spec",
+        "videos/shorts/video-05/spec.json"
+      ]
+    ],
+    "required_charter_caps": [
+      "repo.allow:berryhill/piton",
+      "repo.read",
+      "repo.write",
+      "repo.check",
+      "repo.check.exec:node",
+      "repo.check.exec:ffmpeg",
+      "repo.check.exec:ffprobe"
+    ],
+    "expected_outputs": {
+      "final_mp4": "$PITON_SHORTS_OUT_DIR/video-05/final.mp4",
+      "cover_png": "$PITON_SHORTS_OUT_DIR/video-05/cover.png",
+      "contact_sheet_png": "$PITON_SHORTS_OUT_DIR/video-05/contact-sheet.png",
+      "post_copy_md": "videos/shorts/video-05/post-copy.md",
+      "qc_receipt_json": "videos/shorts/video-05/qc-receipt.json"
+    }
+  },
+  "piton_scene": {
+    "base_url": "https://silas-workstation.taild7c550.ts.net:8445/?animate=1",
+    "force_build_animations": true,
+    "project_name": "Short 05 - Redline + Voice Live Revision",
+    "display_units": "mm",
+    "starter_catalog_ids": [],
+    "parameters": [
+      {
+        "name": "flange_t",
+        "expression": "10",
+        "units": "mm",
+        "description": "Flange thickness (revised 10 -> 14 via Pin #3)"
+      },
+      {
+        "name": "block_w",
+        "expression": "120",
+        "units": "mm",
+        "description": "Aluminum block width"
+      }
+    ],
+    "build_steps": [
+      {
+        "call": "window.pitonBridge.createProject",
+        "args": {
+          "name": "Short 05 - Redline + Voice Live Revision"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createPart",
+        "args": {
+          "name": "Aluminum Clamp Block (Rev 1)",
+          "features": "baseBlock + unwantedTopBoss + 10mm flange + material(6061-T6 Aluminum)"
+        }
+      }
+    ],
+    "pre_capture_assertions": [
+      {
+        "check": "Rev 1 builds cleanly with unwantedTopBoss visible"
+      },
+      {
+        "check": "Rev 2 removes boss, cuts 2x M8 counterbores, chamfers top 3mm, updates flange_t=14 with 0 errors"
+      }
+    ]
+  },
+  "capture_plan": {
+    "browser": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "device_scale_factor": 1,
+      "css_zoom": 1.2,
+      "fps": 60,
+      "hide_bookmarks": true
+    },
+    "markers_output": "raw/video-05-markers.json",
+    "screen_video_output": "raw/video-05-screen.mp4",
+    "steps": [
+      {
+        "id": "before_still",
+        "marker_start": "m_before_still",
+        "marker_end": "m_before_still_end",
+        "action": "pause",
+        "focus_mode": false,
+        "hold_ms": 1000
+      },
+      {
+        "id": "draw_redlines",
+        "marker_start": "m_draw_start",
+        "marker_end": "m_draw_end",
+        "action": "ui_markup_strokes",
+        "toggle": "[data-testid='viewport-markup-toggle']",
+        "strokes": [
+          {
+            "tool": "[data-testid='markup-tool-x']",
+            "color": "[data-testid='markup-color-red']"
+          },
+          {
+            "tool": "[data-testid='markup-tool-circle']",
+            "color": "[data-testid='markup-color-green']"
+          },
+          {
+            "tool": "[data-testid='markup-tool-arrow']",
+            "color": "[data-testid='markup-color-blue']"
+          }
+        ],
+        "anchor_selectors": [
+          "[data-testid='viewport-markup-canvas']",
+          "[data-testid='viewport-markup-toolbar']"
+        ]
+      },
+      {
+        "id": "voice_send",
+        "marker_start": "m_voice_start",
+        "marker_end": "m_turn_end",
+        "action": "ui_click_sequence",
+        "clicks": [
+          "[data-testid='viewport-voice-toggle']"
+        ],
+        "anchor_selectors": [
+          "[data-testid='spatial-voice-pill']"
+        ],
+        "notes": "Wait for Rev 2 commit while keeping camera stationary for matched Before/After wipe."
+      },
+      {
+        "id": "after_still_and_orbit",
+        "marker_start": "m_after_start",
+        "marker_end": "m_after_end",
+        "action": "style_and_orbit",
+        "focus_mode": true,
+        "style": {
+          "displayMode": "realistic",
+          "environment": "studio"
+        },
+        "hold_before_orbit_ms": 1500,
+        "orbit_deg": 75,
+        "duration_ms": 4500
+      }
+    ]
+  },
+  "edit_plan": {
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "video_codec": "libx264",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "movflags": "+faststart",
+      "audio_codec": "aac",
+      "audio_bitrate": "192k",
+      "vo_target_lufs": -14,
+      "music_base_db": -25,
+      "music_outro_db": -18,
+      "sfx_db": -17,
+      "max_file_size_mb": 30
+    },
+    "safe_zones": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "hero_cad_box": {
+        "x_min": 0.06,
+        "x_max": 0.94,
+        "y_min": 0.15,
+        "y_max": 0.6
+      },
+      "caption_box": {
+        "x_min": 0.08,
+        "x_max": 0.81,
+        "y_min": 0.62,
+        "y_max": 0.72
+      },
+      "avoid_top_pct": 14,
+      "avoid_right_icons_pct": 17,
+      "avoid_bottom_ui_pct": 26
+    },
+    "segments": [
+      {
+        "id": "seg1_redlines",
+        "source": "screen",
+        "from_marker": "m_draw_start",
+        "to_marker": "m_draw_end",
+        "timing": {
+          "mode": "fixed_speed",
+          "speed": 1.3
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.45,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.45,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "DRAW ON 3D. TALK. WATCH IT EDIT.",
+        "sfx": {
+          "cue": "marker_tick",
+          "at": 0.2
+        }
+      },
+      {
+        "id": "seg2_voice_turn",
+        "source": "screen",
+        "from_marker": "m_voice_start",
+        "to_marker": "m_turn_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 10,
+          "min_speed": 1.2,
+          "max_speed": 7,
+          "show_speed_pill": true
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.8,
+            "anchor_selector": "[data-testid='spatial-voice-pill']"
+          },
+          {
+            "t": 0.5,
+            "zoom": 1.38,
+            "cx": 0.5,
+            "cy": 0.45,
+            "ease": "easeInOutCubic"
+          }
+        ],
+        "caption": "PINS LOCKED TO REAL 3D FACES",
+        "sfx": {
+          "cue": "fast_forward_zip",
+          "at": 0.65
+        }
+      },
+      {
+        "id": "seg3_before_after",
+        "source": "still_compare",
+        "from_marker": "m_before_still",
+        "to_marker": "m_after_start",
+        "timing": {
+          "mode": "fixed_duration",
+          "target_duration_sec": 4.5,
+          "flash_interval_sec": 0.65
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.35,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "BEFORE → AFTER IN 1 PROMPT",
+        "sfx": {
+          "cue": "shutter_click",
+          "at": 0
+        }
+      },
+      {
+        "id": "seg4_studio",
+        "source": "screen",
+        "from_marker": "m_after_start",
+        "to_marker": "m_after_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "STOP CLICKING 40 MENUS. USE PITON.",
+        "sfx": {
+          "cue": "confirm_chime",
+          "at": 0.1
+        }
+      }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "Editing a 3D part shouldn't take forty menu clicks. Draw a red X to remove this boss, green circle for two M8 counterbores, blue arrow to thicken the flange—then just talk. Each pin anchors to the exact B-rep face, and Piton commits a clean parametric revision right in front of you. Boss gone, chamfers sharp, counterbores cut, flange fourteen millimeters thick. Zero menu diving. Just draw, talk, and build. That's Piton.",
+    "vo_human_wav": "raw/video-05-vo.wav",
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "file": "videos/shorts/assets/music/piton-108bpm.mp3",
+      "base_gain_db": -25,
+      "outro_gain_db": -18,
+      "outro_sec": 2.5
+    },
+    "sfx_gain_db": -17
+  },
+  "deliverables_and_copy": {
+    "cover": {
+      "headline": "DRAW ON 3D. TALK.",
+      "subline": "CAD EDITS ITSELF",
+      "frameNote": "Bright Red X (#1), Green Circle (#2), and Blue Arrow (#3) drawn right over brushed 6061 aluminum block in dark viewport."
+    },
+    "instagram_caption": "Red X to cut. Green circle to add. Blue arrow to thicken. Hit Voice and watch the actual parametric CAD update.\n\nNo hunting through 14 nested feature trees for a 10-second revision.\n\nDay 5 of Piton Shorts. Would you actually use redline + voice CAD in your shop? 👇\n\n#cad #3dmodeling #engineering #makers #3dprinting #piton",
+    "facebook_caption": "Every CAD user has taken a screenshot, scribbled red circles on it, and spent 20 minutes clicking menus to make a simple edit.\n\nIn Piton, you draw the Red X, Green Circle, and Blue Arrow straight on the 3D model, hit Voice, and watch it commit a real parametric B-rep revision.\n\nDay 5 of Piton Shorts—would this speed up your shop workflow?",
+    "pinned_comment": "Be honest: what's the #1 most annoying repetitive edit you hate doing in Fusion / SolidWorks / FreeCAD? 👇"
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 26,
+    "max_duration_sec": 35,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_piton_assertions": true,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}

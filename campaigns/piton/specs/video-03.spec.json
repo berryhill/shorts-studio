@@ -1,0 +1,472 @@
+{
+  "schema_version": "piton.short.spec.v1",
+  "video_id": "video-03",
+  "day_index": 3,
+  "target_date": "Day 03 · Tue Dec 22",
+  "stage": "Basic Parts",
+  "icp_lane": "Home Woodworking",
+  "title": "Stop Scribbling Shop Plans on Scrap Plywood",
+  "hook": "\"Real 3/4-inch plywood French-cleat drill rack → live resize 450→600mm → printable 2D shop drawing.\"",
+  "execution_mode": "fully_autonomous",
+  "human_inputs": [
+    {
+      "id": "vo_audio",
+      "path": "raw/v03-vo.wav",
+      "required": false,
+      "description": "Optional human VO (~28s); autonomous TTS or mute-first music+captions if absent."
+    }
+  ],
+  "aegis_execution": {
+    "graph_id": "piton-shorts-factory-v2",
+    "repository": "berryhill/piton",
+    "writable_prefix": "videos/shorts/video-03/",
+    "check_commands": [
+      [
+        "node",
+        "--check",
+        "videos/shorts/video-03/driver.mjs"
+      ],
+      [
+        "node",
+        "videos/shorts/runner.mjs",
+        "--spec",
+        "videos/shorts/video-03/spec.json"
+      ]
+    ],
+    "required_charter_caps": [
+      "repo.allow:berryhill/piton",
+      "repo.read",
+      "repo.write",
+      "repo.check",
+      "repo.check.exec:node",
+      "repo.check.exec:ffmpeg",
+      "repo.check.exec:ffprobe"
+    ],
+    "expected_outputs": {
+      "final_mp4": "$PITON_SHORTS_OUT_DIR/video-03/final.mp4",
+      "cover_png": "$PITON_SHORTS_OUT_DIR/video-03/cover.png",
+      "contact_sheet_png": "$PITON_SHORTS_OUT_DIR/video-03/contact-sheet.png",
+      "post_copy_md": "videos/shorts/video-03/post-copy.md",
+      "qc_receipt_json": "videos/shorts/video-03/qc-receipt.json"
+    }
+  },
+  "piton_scene": {
+    "base_url": "https://silas-workstation.taild7c550.ts.net:8445/?animate=1",
+    "force_build_animations": true,
+    "project_name": "Short 03 - Parametric French-Cleat Drill Rack",
+    "display_units": "mm",
+    "starter_catalog_ids": [
+      "sheet-plywood-18mm"
+    ],
+    "parameters": [
+      {
+        "name": "ply_t",
+        "expression": "18",
+        "units": "mm",
+        "description": "3/4 in plywood thickness"
+      },
+      {
+        "name": "rack_w",
+        "expression": "450",
+        "units": "mm",
+        "description": "Overall rack width (live demo: 450 -> 600)"
+      },
+      {
+        "name": "rack_d",
+        "expression": "220",
+        "units": "mm",
+        "description": "Shelf depth"
+      },
+      {
+        "name": "rack_h",
+        "expression": "240",
+        "units": "mm",
+        "description": "Backplate height"
+      },
+      {
+        "name": "slot_w",
+        "expression": "46",
+        "units": "mm",
+        "description": "Drill handle cutout width"
+      }
+    ],
+    "build_steps": [
+      {
+        "call": "window.pitonBridge.createProject",
+        "args": {
+          "name": "Short 03 - Parametric French-Cleat Drill Rack"
+        }
+      },
+      {
+        "call": "window.pitonBridge.setProjectParameters",
+        "args": {
+          "parameters": "from piton_scene.parameters"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createPart",
+        "args": {
+          "name": "Backplate",
+          "features": "rectangle(rack_w, rack_h) -> extrude(ply_t) -> 4x holeWizard countersink -> material(Architectural Hardwood White Oak)"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createPart",
+        "args": {
+          "name": "Slotted Drill Shelf",
+          "features": "polygon with 3 U-slots (width=slot_w, depth=135) paramExprs bound to rack_w & rack_d -> extrude(ply_t) -> edgeChamfer(2mm) -> material(White Oak)"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createPart",
+        "args": {
+          "name": "Charger Top Shelf",
+          "features": "rectangle(rack_w - 2*ply_t, rack_d - ply_t) -> extrude(ply_t) -> material(White Oak)"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createPart",
+        "args": {
+          "name": "Side Cheek",
+          "features": "tapered polygon (220mm top -> 160mm bottom, height=rack_h) -> extrude(ply_t) -> material(White Oak)"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createPart",
+        "args": {
+          "name": "French Cleat Bar",
+          "features": "45-deg beveled trapezoid polygon (75mm tall, 18mm thick) -> extrude(rack_w) -> material(Kiln-Dried Pine)"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createAssembly",
+        "args": {
+          "name": "French-Cleat Drill Rack",
+          "occurrences": "5 parts (2x Side Cheek at X=0 and X=rack_w-ply_t via transform paramExprs)"
+        }
+      }
+    ],
+    "pre_capture_assertions": [
+      {
+        "check": "checkInterference().clashCount === 0"
+      },
+      {
+        "check": "setProjectParameters(rack_w=600) -> checkInterference().clashCount === 0, then restore rack_w=450"
+      },
+      {
+        "check": "exportDrawing({ units: 'mm', includeBom: true }).views.length >= 3"
+      }
+    ]
+  },
+  "capture_plan": {
+    "browser": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "device_scale_factor": 1,
+      "css_zoom": 1.2,
+      "fps": 60,
+      "hide_bookmarks": true
+    },
+    "markers_output": "raw/video-03-markers.json",
+    "screen_video_output": "raw/video-03-screen.mp4",
+    "steps": [
+      {
+        "id": "hero_orbit",
+        "marker_start": "m_orbit_start",
+        "marker_end": "m_orbit_end",
+        "action": "style_and_orbit",
+        "focus_mode": true,
+        "style": {
+          "displayMode": "realistic",
+          "environment": "studio"
+        },
+        "orbit_deg": 40,
+        "duration_ms": 4200
+      },
+      {
+        "id": "explode_cleat",
+        "marker_start": "m_explode_start",
+        "marker_end": "m_explode_end",
+        "action": "explode_ramp",
+        "peak": 0.55,
+        "duration_ms": 5200
+      },
+      {
+        "id": "param_resize",
+        "marker_start": "m_param_start",
+        "marker_end": "m_param_end",
+        "action": "ui_param_change",
+        "open_params_drawer": true,
+        "param": "rack_w",
+        "from": "450",
+        "to": "600",
+        "anchor_selectors": [
+          ".r7-right",
+          "canvas"
+        ],
+        "hold_ms": 2000
+      },
+      {
+        "id": "drawing_modal",
+        "marker_start": "m_draw_start",
+        "marker_end": "m_draw_end",
+        "action": "ui_open_drawing",
+        "clicks": [
+          "[data-testid='export-menu-button']",
+          "text=2D Engineering Drawing (ISO A3)"
+        ],
+        "wait_selector": "[data-testid='drawing-sheet-modal']",
+        "anchor_selectors": [
+          "[data-testid='drawing-sheet-modal']",
+          "[data-testid='drawing-print-pdf']"
+        ],
+        "hold_ms": 6000
+      },
+      {
+        "id": "hero_end",
+        "marker_start": "m_end_start",
+        "marker_end": "m_end_end",
+        "action": "style_and_orbit",
+        "focus_mode": true,
+        "style": {
+          "displayMode": "realistic",
+          "environment": "studio"
+        },
+        "orbit_deg": 30,
+        "duration_ms": 3500
+      }
+    ]
+  },
+  "edit_plan": {
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "video_codec": "libx264",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "movflags": "+faststart",
+      "audio_codec": "aac",
+      "audio_bitrate": "192k",
+      "vo_target_lufs": -14,
+      "music_base_db": -25,
+      "music_outro_db": -18,
+      "sfx_db": -17,
+      "max_file_size_mb": 30
+    },
+    "safe_zones": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "hero_cad_box": {
+        "x_min": 0.06,
+        "x_max": 0.94,
+        "y_min": 0.15,
+        "y_max": 0.6
+      },
+      "caption_box": {
+        "x_min": 0.08,
+        "x_max": 0.81,
+        "y_min": 0.62,
+        "y_max": 0.72
+      },
+      "avoid_top_pct": 14,
+      "avoid_right_icons_pct": 17,
+      "avoid_bottom_ui_pct": 26
+    },
+    "segments": [
+      {
+        "id": "seg1_orbit",
+        "source": "screen",
+        "from_marker": "m_orbit_start",
+        "to_marker": "m_orbit_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.3,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "DITCH THE CARDBOARD SKETCH",
+        "sfx": {
+          "cue": "soft_swell",
+          "at": 0
+        }
+      },
+      {
+        "id": "seg2_explode",
+        "source": "screen",
+        "from_marker": "m_explode_start",
+        "to_marker": "m_explode_end",
+        "timing": {
+          "mode": "fixed_speed",
+          "speed": 1.1
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.52,
+            "cy": 0.45
+          }
+        ],
+        "caption": "REAL 3/4\" PLYWOOD · 45° CLEAT",
+        "sfx": {
+          "cue": "wood_snap",
+          "at": 0.85
+        }
+      },
+      {
+        "id": "seg3_resize",
+        "source": "screen",
+        "from_marker": "m_param_start",
+        "to_marker": "m_param_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 6.5,
+          "min_speed": 1,
+          "max_speed": 2
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.55,
+            "cx": 0.66,
+            "cy": 0.44
+          },
+          {
+            "t": 1,
+            "zoom": 1.55,
+            "cx": 0.66,
+            "cy": 0.44
+          }
+        ],
+        "caption": "CHANGE WIDTH → WHOLE RACK UPDATES",
+        "sfx": {
+          "cue": "detent_click",
+          "at": 0.5
+        }
+      },
+      {
+        "id": "seg4_drawing_pan",
+        "source": "screen",
+        "from_marker": "m_draw_start",
+        "to_marker": "m_draw_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 8,
+          "min_speed": 1,
+          "max_speed": 5
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.85,
+            "cx": 0.34,
+            "cy": 0.48
+          },
+          {
+            "t": 0.85,
+            "zoom": 1.85,
+            "cx": 0.68,
+            "cy": 0.52,
+            "ease": "linear"
+          },
+          {
+            "t": 1,
+            "zoom": 2,
+            "anchor_selector": "[data-testid='drawing-print-pdf']",
+            "ease": "easeInOutCubic"
+          }
+        ],
+        "caption": "1 CLICK → PRINTABLE SHOP DRAWING",
+        "sfx": {
+          "cue": "paper_snap",
+          "at": 0.1
+        }
+      },
+      {
+        "id": "seg5_end",
+        "source": "screen",
+        "from_marker": "m_end_start",
+        "to_marker": "m_end_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "PRINT THE PLAN. HEAD TO THE SAW.",
+        "sfx": {
+          "cue": "confirm_chime",
+          "at": 0.15
+        }
+      }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "If you're still scribbling shop plans on scrap plywood, watch this. Built from real three-quarter inch plywood stock in Piton—slotted drill holsters, charger shelf, and a 45-degree French cleat. Need a wider rack for your wall? Change one parameter from 450 to 600 millimeters—every shelf, slot, and side panel updates automatically. Then one click generates a dimensioned 2D shop drawing with hidden lines and a full bill of materials. Print the PDF, head straight to the table saw, and stop guessing cuts. Built in Piton.",
+    "vo_human_wav": "raw/video-03-vo.wav",
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "file": "videos/shorts/assets/music/piton-108bpm.mp3",
+      "base_gain_db": -25,
+      "outro_gain_db": -18,
+      "outro_sec": 2.5
+    },
+    "sfx_gain_db": -17
+  },
+  "deliverables_and_copy": {
+    "cover": {
+      "headline": "NO MORE NAPKIN PLANS",
+      "subline": "LIVE WOODSHOP CAD",
+      "frameNote": "Warm Studio White Oak render of the French-cleat drill rack with crisp ISO A3 blueprint inset in top corner."
+    },
+    "instagram_caption": "Stop scribbling shop plans on scrap cardboard.\n\nParametric 3/4\" plywood French-cleat drill & charger rack built right in the browser:\n• Change 1 width parameter → every panel & slot resizes cleanly\n• Realistic White Oak / Pine PBR view\n• 1-click ISO A3 2D shop drawing PDF + Bill of Materials\n\nDay 3 of Piton Shorts. Team French Cleat or Pegboard in your shop? 👇🪚\n\n#woodworking #frenchcleat #woodshop #diywoodworking #shoporganization #cad #piton",
+    "facebook_caption": "Built a parametric 3/4\" plywood French-cleat cordless drill & charger rack right in a browser tab—no complicated desktop CAD.\n\nWhen you change the width from 450mm to 600mm, the backplate, slotted drill shelf, charger tray, cleat, and side cheeks all update automatically—and one click gives you a printable 2D shop drawing and parts list ready for the table saw.\n\nDay 3 of Piton Shorts. What's the next shop jig or cabinet build you'd like to see?",
+    "pinned_comment": "Woodworkers: would you want shop-fraction inches (3/4\", 1-1/2\") or 4×8 plywood sheet nesting added to Piton first? Vote below 👇"
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 26,
+    "max_duration_sec": 35,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_piton_assertions": true,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}

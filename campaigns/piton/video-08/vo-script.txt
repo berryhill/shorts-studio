@@ -1,0 +1,1 @@
+Wait—this runs locally inside Chrome. Real parametric OpenCASCADE B-rep CAD in WebAssembly, smooth 3D inspection, and realistic shading with zero install and zero cloud lock-in. Open-source browser CAD. Piton.

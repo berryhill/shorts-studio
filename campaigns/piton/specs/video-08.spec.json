@@ -1,0 +1,342 @@
+{
+  "schema_version": "piton.short.spec.v1",
+  "video_id": "video-08",
+  "day_index": 8,
+  "target_date": "Day 08 · Sun Dec 27",
+  "stage": "Assemblies",
+  "icp_lane": "All Makers & Mechanical Engineers",
+  "title": "Wait—It Moves Too? Live Mates, Explode & Section",
+  "hook": "\"Real SE(3) kinematics, exploded view, and multi-color section slice—inside Chrome.\"",
+  "execution_mode": "fully_autonomous",
+  "human_inputs": [
+    {
+      "id": "vo_audio",
+      "path": "raw/v08-vo.wav",
+      "required": false,
+      "description": "Optional human VO (~27s)"
+    }
+  ],
+  "aegis_execution": {
+    "graph_id": "piton-shorts-factory-v2",
+    "repository": "berryhill/piton",
+    "writable_prefix": "videos/shorts/video-08/",
+    "check_commands": [
+      [
+        "node",
+        "--check",
+        "videos/shorts/video-08/driver.mjs"
+      ],
+      [
+        "node",
+        "videos/shorts/runner.mjs",
+        "--spec",
+        "videos/shorts/video-08/spec.json"
+      ]
+    ],
+    "required_charter_caps": [
+      "repo.allow:berryhill/piton",
+      "repo.read",
+      "repo.write",
+      "repo.check",
+      "repo.check.exec:node",
+      "repo.check.exec:ffmpeg",
+      "repo.check.exec:ffprobe"
+    ],
+    "expected_outputs": {
+      "final_mp4": "$PITON_SHORTS_OUT_DIR/video-08/final.mp4",
+      "cover_png": "$PITON_SHORTS_OUT_DIR/video-08/cover.png",
+      "contact_sheet_png": "$PITON_SHORTS_OUT_DIR/video-08/contact-sheet.png",
+      "post_copy_md": "videos/shorts/video-08/post-copy.md",
+      "qc_receipt_json": "videos/shorts/video-08/qc-receipt.json"
+    }
+  },
+  "piton_scene": {
+    "base_url": "https://silas-workstation.taild7c550.ts.net:8445/?animate=1",
+    "force_build_animations": true,
+    "project_name": "Short 08 - Live Kinematics Explode and Section",
+    "display_units": "mm",
+    "starter_template_id": "bench-clamp-fixture",
+    "parameters": [
+      {
+        "name": "drive_deg",
+        "expression": "0",
+        "units": "deg",
+        "description": "Lead screw motion 0 -> 1080 deg"
+      }
+    ],
+    "build_steps": [
+      {
+        "call": "Launch starter template Bench Clamp Fixture (nested movable jaw sub-assembly + lead screw + guide rods)"
+      },
+      {
+        "call": "window.pitonBridge.checkInterference",
+        "args": {}
+      }
+    ],
+    "pre_capture_assertions": [
+      {
+        "check": "checkInterference().clashCount === 0"
+      },
+      {
+        "check": "driveMotion({ occurrenceId: 'lead-screw', degrees: 720 }).ok === true"
+      }
+    ]
+  },
+  "capture_plan": {
+    "browser": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "device_scale_factor": 1,
+      "css_zoom": 1.2,
+      "fps": 60,
+      "hide_bookmarks": true
+    },
+    "markers_output": "raw/video-08-markers.json",
+    "screen_video_output": "raw/video-08-screen.mp4",
+    "steps": [
+      {
+        "id": "drive_live",
+        "marker_start": "m_drive_start",
+        "marker_end": "m_drive_end",
+        "action": "motion_ramp",
+        "focus_mode": false,
+        "keep_url_bar_sec": 3.5,
+        "from_deg": 0,
+        "to_deg": 1080,
+        "back_to_deg": 360,
+        "duration_ms": 6000
+      },
+      {
+        "id": "explode_smooth",
+        "marker_start": "m_explode_start",
+        "marker_end": "m_explode_end",
+        "action": "explode_ramp",
+        "focus_mode": true,
+        "peak": 1,
+        "orbit_deg": 25,
+        "duration_ms": 7800
+      },
+      {
+        "id": "section_multicolor",
+        "marker_start": "m_sec_start",
+        "marker_end": "m_sec_end",
+        "action": "section_sweep",
+        "plane": "XZ",
+        "from_offset": 60,
+        "to_offset": -10,
+        "duration_ms": 7200
+      },
+      {
+        "id": "pbr_finale",
+        "marker_start": "m_pbr_start",
+        "marker_end": "m_pbr_end",
+        "action": "style_and_orbit",
+        "style": {
+          "displayMode": "realistic",
+          "environment": "studio"
+        },
+        "orbit_deg": 55,
+        "duration_ms": 5500
+      }
+    ]
+  },
+  "edit_plan": {
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "video_codec": "libx264",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "movflags": "+faststart",
+      "audio_codec": "aac",
+      "audio_bitrate": "192k",
+      "vo_target_lufs": -14,
+      "music_base_db": -25,
+      "music_outro_db": -18,
+      "sfx_db": -17,
+      "max_file_size_mb": 30
+    },
+    "safe_zones": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "hero_cad_box": {
+        "x_min": 0.06,
+        "x_max": 0.94,
+        "y_min": 0.15,
+        "y_max": 0.6
+      },
+      "caption_box": {
+        "x_min": 0.08,
+        "x_max": 0.81,
+        "y_min": 0.62,
+        "y_max": 0.72
+      },
+      "avoid_top_pct": 14,
+      "avoid_right_icons_pct": 17,
+      "avoid_bottom_ui_pct": 26
+    },
+    "segments": [
+      {
+        "id": "seg1_drive",
+        "source": "screen",
+        "from_marker": "m_drive_start",
+        "to_marker": "m_drive_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.15,
+            "cx": 0.5,
+            "cy": 0.42
+          },
+          {
+            "t": 0.6,
+            "zoom": 1.35,
+            "cx": 0.5,
+            "cy": 0.46,
+            "ease": "easeInOutCubic"
+          }
+        ],
+        "caption": "WAIT... THIS IS IN A BROWSER?",
+        "sfx": {
+          "cue": "mech_tick",
+          "at": 0.1
+        }
+      },
+      {
+        "id": "seg2_explode",
+        "source": "screen",
+        "from_marker": "m_explode_start",
+        "to_marker": "m_explode_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "LIVE MATES + EXPLODED VIEWS",
+        "sfx": {
+          "cue": "air_whoosh",
+          "at": 0.1
+        }
+      },
+      {
+        "id": "seg3_section",
+        "source": "screen",
+        "from_marker": "m_sec_start",
+        "to_marker": "m_sec_end",
+        "timing": {
+          "mode": "fixed_speed",
+          "speed": 0.9
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.35,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 0.5,
+            "zoom": 1.65,
+            "cx": 0.5,
+            "cy": 0.45,
+            "ease": "easeInOutCubic"
+          },
+          {
+            "t": 1,
+            "zoom": 1.65,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "MULTI-COLOR OCCT SECTION SLICE",
+        "sfx": {
+          "cue": "air_slice",
+          "at": 0.1
+        }
+      },
+      {
+        "id": "seg4_pbr",
+        "source": "screen",
+        "from_marker": "m_pbr_start",
+        "to_marker": "m_pbr_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "OPEN-SOURCE BROWSER CAD. PITON.",
+        "sfx": {
+          "cue": "confirm_chime",
+          "at": 0.2
+        }
+      }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "Wait—this isn't SolidWorks or Fusion. It's real parametric B-rep CAD running locally in Chrome. OpenCASCADE in WebAssembly, live mechanical mates you can actually drive, and smooth exploded assemblies. Sweep a multi-color section plane right through the moving parts—exact interference and clearance checks built in. Zero install, zero cloud lock-in. Follow along—next we scale up to full walls and real land.",
+    "vo_human_wav": "raw/video-08-vo.wav",
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "file": "videos/shorts/assets/music/piton-108bpm.mp3",
+      "base_gain_db": -25,
+      "outro_gain_db": -18,
+      "outro_sec": 2.5
+    },
+    "sfx_gain_db": -17
+  },
+  "deliverables_and_copy": {
+    "cover": {
+      "headline": "IN A BROWSER TAB?!",
+      "subline": "LIVE CAD KINEMATICS",
+      "frameNote": "Multi-color Section View slicing through the Bench Clamp Vise showing bright color-coded interior stencil caps."
+    },
+    "instagram_caption": "Wait… that's running locally in a browser tab?\n\nReal OpenCASCADE B-rep solids, live mechanical mates you can drive, smooth exploded views, and multi-color section slicing—zero install, zero cloud lock-in.\n\nDay 8 of Piton Shorts. Next up: we jump from shop parts to full framed walls, rebar foundations, and real LiDAR land. 👀\n\n#cad #mechanicalengineering #3dprinting #metalworking #engineering #piton",
+    "facebook_caption": "Hard to believe this runs completely inside a regular browser tab: real OpenCASCADE B-rep CAD with live screw/slider kinematics, smooth exploded views, and multi-color section slicing.\n\nDay 8 of Piton Shorts—tomorrow we cross over from mechanical shop parts into architectural framing & structural building!",
+    "pinned_comment": "Which view hits hardest for you: live kinematics, exploded view, or multi-color section slicing? 👇"
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 24,
+    "max_duration_sec": 32,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_piton_assertions": true,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "schema_version": "piton.short.spec.v1",
+  "video_id": "video-10",
+  "day_index": 10,
+  "target_date": "Day 10 · Tue Dec 29",
+  "stage": "Structural",
+  "icp_lane": "Structural Builders & 3DP Crossover",
+  "title": "Concrete Pier-Beam Foundation + Bent Rebar → 1:40 3D Print",
+  "hook": "\"Slice the concrete open—see every Grade-60 bent rebar cage & J-bolt—then export a 1:40 print plate.\"",
+  "execution_mode": "fully_autonomous",
+  "human_inputs": [
+    {
+      "id": "vo_audio",
+      "path": "raw/v10-vo.wav",
+      "required": false,
+      "description": "Optional human VO (~30s)"
+    }
+  ],
+  "aegis_execution": {
+    "graph_id": "piton-shorts-factory-v2",
+    "repository": "berryhill/piton",
+    "writable_prefix": "videos/shorts/video-10/",
+    "check_commands": [
+      [
+        "node",
+        "--check",
+        "videos/shorts/video-10/driver.mjs"
+      ],
+      [
+        "node",
+        "videos/shorts/runner.mjs",
+        "--spec",
+        "videos/shorts/video-10/spec.json"
+      ]
+    ],
+    "required_charter_caps": [
+      "repo.allow:berryhill/piton",
+      "repo.read",
+      "repo.write",
+      "repo.check",
+      "repo.check.exec:node",
+      "repo.check.exec:ffmpeg",
+      "repo.check.exec:ffprobe"
+    ],
+    "expected_outputs": {
+      "final_mp4": "$PITON_SHORTS_OUT_DIR/video-10/final.mp4",
+      "cover_png": "$PITON_SHORTS_OUT_DIR/video-10/cover.png",
+      "contact_sheet_png": "$PITON_SHORTS_OUT_DIR/video-10/contact-sheet.png",
+      "post_copy_md": "videos/shorts/video-10/post-copy.md",
+      "qc_receipt_json": "videos/shorts/video-10/qc-receipt.json"
+    }
+  },
+  "piton_scene": {
+    "base_url": "https://silas-workstation.taild7c550.ts.net:8445/?animate=1",
+    "force_build_animations": true,
+    "project_name": "Short 10 - Concrete Pier-Beam Foundation and 1to40 Print",
+    "display_units": "mm",
+    "starter_catalog_ids": [
+      "steel-ibeam-w8x18",
+      "rebar-no5",
+      "anchor-jbolt-34x16"
+    ],
+    "parameters": [
+      {
+        "name": "print_scale",
+        "expression": "0.025",
+        "units": "count",
+        "description": "1:40 tabletop scale factor"
+      }
+    ],
+    "build_steps": [
+      {
+        "call": "window.pitonBridge.createProject",
+        "args": {
+          "name": "Short 10 - Concrete Pier-Beam Foundation and 1to40 Print"
+        }
+      },
+      {
+        "call": "window.pitonBridge.buildFoundation",
+        "args": {
+          "kind": "pier_beam_subframe",
+          "rows": 2,
+          "cols": 3,
+          "beamSection": "W8x18",
+          "rebarSize": "#5",
+          "anchorShape": "j-bolt",
+          "includeRebarCages": true
+        }
+      }
+    ],
+    "pre_capture_assertions": [
+      {
+        "check": "checkInterference().clashCount === 0"
+      },
+      {
+        "check": "exportPrintPlates({ scale: '1:40', bedWidthMm: 256, bedDepthMm: 256, planOnly: true }).plates.length >= 1"
+      }
+    ]
+  },
+  "capture_plan": {
+    "browser": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "device_scale_factor": 1,
+      "css_zoom": 1.2,
+      "fps": 60,
+      "hide_bookmarks": true
+    },
+    "markers_output": "raw/video-10-markers.json",
+    "screen_video_output": "raw/video-10-screen.mp4",
+    "steps": [
+      {
+        "id": "slice_pier",
+        "marker_start": "m_slice_start",
+        "marker_end": "m_slice_end",
+        "action": "section_sweep",
+        "focus_mode": true,
+        "plane": "XZ",
+        "from_offset": 300,
+        "to_offset": 0,
+        "duration_ms": 5200,
+        "hold_ms": 2500
+      },
+      {
+        "id": "rebar_orbit",
+        "marker_start": "m_rebar_start",
+        "marker_end": "m_rebar_end",
+        "action": "orbit_and_check_interference",
+        "orbit_deg": 25,
+        "duration_ms": 6000
+      },
+      {
+        "id": "scale_1to40_plates",
+        "marker_start": "m_plates_start",
+        "marker_end": "m_plates_end",
+        "action": "ui_open_print_plates",
+        "clicks": [
+          "[data-testid='export-menu-button']"
+        ],
+        "select": {
+          "[data-testid='export-stl-scale']": "1:40"
+        },
+        "then_click": "[data-testid='export-assembly-print-plates']",
+        "modal_select": {
+          "[data-testid='print-plates-bed-preset']": "256x256"
+        },
+        "anchor_selectors": [
+          "[data-testid='export-stl-scale']",
+          "[data-testid='print-plate-svg-1']"
+        ],
+        "hold_ms": 3500
+      },
+      {
+        "id": "wide_daylight",
+        "marker_start": "m_wide_start",
+        "marker_end": "m_wide_end",
+        "action": "style_and_orbit",
+        "style": {
+          "displayMode": "realistic",
+          "environment": "daylight"
+        },
+        "orbit_deg": 35,
+        "duration_ms": 5000
+      }
+    ]
+  },
+  "edit_plan": {
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "video_codec": "libx264",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "movflags": "+faststart",
+      "audio_codec": "aac",
+      "audio_bitrate": "192k",
+      "vo_target_lufs": -14,
+      "music_base_db": -25,
+      "music_outro_db": -18,
+      "sfx_db": -17,
+      "max_file_size_mb": 30
+    },
+    "safe_zones": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "hero_cad_box": {
+        "x_min": 0.06,
+        "x_max": 0.94,
+        "y_min": 0.15,
+        "y_max": 0.6
+      },
+      "caption_box": {
+        "x_min": 0.08,
+        "x_max": 0.81,
+        "y_min": 0.62,
+        "y_max": 0.72
+      },
+      "avoid_top_pct": 14,
+      "avoid_right_icons_pct": 17,
+      "avoid_bottom_ui_pct": 26
+    },
+    "segments": [
+      {
+        "id": "seg1_slice",
+        "source": "screen",
+        "from_marker": "m_slice_start",
+        "to_marker": "m_slice_end",
+        "timing": {
+          "mode": "fixed_speed",
+          "speed": 0.9
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.3,
+            "cx": 0.5,
+            "cy": 0.46
+          },
+          {
+            "t": 0.65,
+            "zoom": 1.9,
+            "cx": 0.48,
+            "cy": 0.52,
+            "ease": "easeInOutCubic"
+          }
+        ],
+        "caption": "SLICE CONCRETE → SEE EVERY REBAR",
+        "sfx": {
+          "cue": "air_slice",
+          "at": 0.2
+        }
+      },
+      {
+        "id": "seg2_rebar",
+        "source": "screen",
+        "from_marker": "m_rebar_start",
+        "to_marker": "m_rebar_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.85,
+            "cx": 0.48,
+            "cy": 0.5
+          },
+          {
+            "t": 1,
+            "zoom": 1.8,
+            "cx": 0.5,
+            "cy": 0.5
+          }
+        ],
+        "caption": "#5 REBAR · J-BOLTS · 0 CLASHES",
+        "sfx": {
+          "cue": "confirm_chime",
+          "at": 0.7
+        }
+      },
+      {
+        "id": "seg3_plates",
+        "source": "screen",
+        "from_marker": "m_plates_start",
+        "to_marker": "m_plates_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 10.5,
+          "min_speed": 1,
+          "max_speed": 3.5
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 2,
+            "anchor_selector": "[data-testid='export-stl-scale']"
+          },
+          {
+            "t": 0.35,
+            "zoom": 1.75,
+            "anchor_selector": "[data-testid='print-plate-svg-1']",
+            "ease": "easeInOutCubic"
+          }
+        ],
+        "caption": "SHRINK TO 1:40 → BAMBU PRINT PLATE",
+        "sfx": {
+          "cue": "detent_click",
+          "at": 0.35
+        }
+      },
+      {
+        "id": "seg4_wide",
+        "source": "screen",
+        "from_marker": "m_wide_start",
+        "to_marker": "m_wide_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.2,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.2,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "TOMORROW: REAL LIDAR LAND",
+        "sfx": {
+          "cue": "soft_swell",
+          "at": 0.1
+        }
+      }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "Most CAD tools stop at gray boxes—Piton models what's actually inside the concrete. Here's a pier-and-beam steel subframe with spread footings, W8 I-beams, Grade-60 bent rebar cages, and J-anchor bolts—all verified for zero clashes. Want a tabletop scale model before you dig? Flip export scale to one-to-forty and pack the entire foundation straight onto a Bambu 3MF print plate. Tomorrow we drop this real structure straight onto real LiDAR land. Built in Piton.",
+    "vo_human_wav": "raw/video-10-vo.wav",
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "file": "videos/shorts/assets/music/piton-108bpm.mp3",
+      "base_gain_db": -25,
+      "outro_gain_db": -18,
+      "outro_sec": 2.5
+    },
+    "sfx_gain_db": -17
+  },
+  "deliverables_and_copy": {
+    "cover": {
+      "headline": "SLICE THE CONCRETE",
+      "subline": "REBAR → 1:40 3D PRINT",
+      "frameNote": "Macro half-sliced concrete pier revealing glowing steel rebar cage & J-bolts + bottom corner 1:40 Bambu plate preview."
+    },
+    "instagram_caption": "Slice the concrete open and see every Grade-60 bent rebar cage and J-anchor bolt modeled in exact 3D—zero clashes.\n\nThen flip scale to 1:40 and pack the entire steel + concrete foundation onto a Bambu .3mf print plate so you can hold a tabletop scale model before you ever dig.\n\nDay 10 of Piton Shorts. Tomorrow's finale: real LiDAR topography, rainwater drainage, and 3D-printable land. 🌍\n\n#construction #structuralengineering #concrete #rebar #3dprinting #cad #piton",
+    "facebook_caption": "Ever seen a browser CAD tool slice open a concrete pier footing to show every Grade-60 bent rebar cage and 3/4\" J-anchor bolt—and then shrink the entire pier-and-beam steel foundation to a 1:40 scale 3D-printable .3mf plate in one click?\n\nDay 10 of Piton Shorts. Tomorrow: real LiDAR land & development planning!",
+    "pinned_comment": "Would you actually 3D-print a 1:40 scale model of your shop, cabin, or foundation before breaking ground? 👇"
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 27,
+    "max_duration_sec": 36,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_piton_assertions": true,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "shorts-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Product-agnostic multi-product vertical Shorts factory orchestrated by Aegis v2 Graphs",
+  "scripts": {
+    "preflight": "node engine/preflight.mjs",
+    "validate": "node engine/validate-demo.mjs",
+    "render": "node engine/render.mjs",
+    "verify-qc": "node engine/verify-qc.mjs",
+    "make-submit": "node aegis/make-submit.mjs"
+  },
+  "dependencies": {
+    "@argo-video/cli": "0.42.1",
+    "@playwright/test": "1.59.1",
+    "playwright": "1.59.1"
+  }
+}

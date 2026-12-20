@@ -1,0 +1,19 @@
+{
+  "schema_version": "shorts.guardrails.v1",
+  "product_id": "piton",
+  "max_caption_words": 6,
+  "shipped_claims": [
+    "Browser-local OpenCASCADE B-rep CAD in WebAssembly",
+    "Parametric Parts, Assemblies, Mates, Exploded Views, Multi-Color Section Slices",
+    "Interference & clearance verification",
+    "STEP, STL, 3MF print plates, ISO orthographic drawings, BOM & Cut Lists",
+    "LiDAR terrain DTM, contours, slope, drainage & watertight terrain STL"
+  ],
+  "forbidden_terms": [
+    "DXF",
+    "sheet-metal unfold",
+    "helical threads",
+    "fractional-inch"
+  ],
+  "notes": "Do not mutate existing user SQLite projects during smoke/demo runs; never expose local host paths, tokens, or private parcel PII."
+}

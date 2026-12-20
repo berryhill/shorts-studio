@@ -1,0 +1,18 @@
+{
+  "schema_version": "shorts.guardrails.v1",
+  "product_id": "aegis",
+  "max_caption_words": 6,
+  "shipped_claims": [
+    "Identity and authority established outside the model",
+    "One authenticated identity, one trust stanza, one clean runtime session",
+    "Immutable Charters, Loops, Graphs, content-addressed artifacts, and evidence-gated Queue dispositions",
+    "Fail-closed default deny on missing, expired, or ambiguous authority"
+  ],
+  "forbidden_terms": [
+    "complete zero trust",
+    "host kernel sandbox",
+    "prompt authentication",
+    "model narration is proof"
+  ],
+  "notes": "Never submit or expose real credentials, principal session cookies, tokens, or private audit transcripts in recordings."
+}

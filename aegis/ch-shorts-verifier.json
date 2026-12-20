@@ -1,0 +1,80 @@
+{
+  "revision": {
+    "schema_version": "aegis.charter.v2",
+    "charter_id": "ch-shorts-verifier",
+    "revision": 1,
+    "name": "Shorts Independent Media QC Verifier (Read-Only)",
+    "description": "Strictly read-only 0444 media verifier checking demo/scenes/spec SHA-256 provenance, ffprobe dimensions/fps/duration, <30MB, <2% black frames, and final_mp4_sha256.",
+    "owner_id": "principal",
+    "stanzas": [
+      {
+        "id": "verify-qc",
+        "name": "Independent Media QC",
+        "enabled": true,
+        "authentication": {
+          "methods": [
+            "local-os",
+            "ed25519-pop"
+          ],
+          "selectors": [
+            {
+              "kinds": [
+                "principal"
+              ]
+            }
+          ],
+          "require_fresh": true,
+          "max_auth_age_seconds": 1800
+        },
+        "grant": {
+          "capabilities": [
+            "repo.allow:berryhill/shorts-studio",
+            "repo.read",
+            "repo.check",
+            "repo.check.exec:node"
+          ],
+          "tools": [
+            "read"
+          ],
+          "toolsets": [
+            "repo",
+            "tests"
+          ]
+        },
+        "workspace_policy": "read-only-snapshot",
+        "scopes": {
+          "memory": [
+            "ephemeral-none"
+          ],
+          "credentials": [
+            "github/repository-read"
+          ]
+        },
+        "session": {
+          "maximum_lifetime_seconds": 1800,
+          "idle_timeout_seconds": 600,
+          "require_reauth": true,
+          "delegation": false
+        },
+        "approval": {
+          "required_operations": [],
+          "maximum_lifetime_seconds": 900,
+          "single_use": true
+        },
+        "information_flow": {
+          "cross_stanza": "deny"
+        },
+        "allowed_runtimes": [
+          {
+            "runtime_id": "rt-gh-laya",
+            "lanes": [
+              "rubric"
+            ]
+          }
+        ],
+        "skills_policy": "deny"
+      }
+    ]
+  },
+  "initial_lifecycle": "active"
+}

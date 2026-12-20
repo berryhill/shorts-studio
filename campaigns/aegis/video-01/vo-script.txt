@@ -1,0 +1,1 @@
+Prompts are not authentication. Aegis establishes principal identity, immutable trust stanzas, and evidence-gated execution strictly outside the model. One identity. One stanza. Aegis.

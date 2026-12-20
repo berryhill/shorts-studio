@@ -1,0 +1,22 @@
+{
+  "schema_version": "shorts.video.spec.v1",
+  "video_id": "video-01",
+  "product_id": "aegis",
+  "title": "Stop Letting Prompts Be Authority — Meet Aegis",
+  "hook": "Why is your AI agent deciding its own permissions?",
+  "execution_mode": "fully_autonomous",
+  "vertical_mode": "portrait-1080x1920",
+  "human_inputs": [],
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 10,
+    "max_duration_sec": 22,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}

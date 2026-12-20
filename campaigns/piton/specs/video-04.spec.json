@@ -1,0 +1,390 @@
+{
+  "schema_version": "piton.short.spec.v1",
+  "video_id": "video-04",
+  "day_index": 4,
+  "target_date": "Day 04 · Wed Dec 23",
+  "stage": "Basic Parts",
+  "icp_lane": "Home Metalworking / Garage Fab",
+  "title": "Napkin Spec → Exact Steel STEP + Shop Drawing",
+  "hook": "\"No $2,000/yr CAD license. Real 1/4-inch steel plate, exact weight, STEP AP214 & 2D drawing.\"",
+  "execution_mode": "fully_autonomous",
+  "human_inputs": [
+    {
+      "id": "vo_audio",
+      "path": "raw/v04-vo.wav",
+      "required": false,
+      "description": "Optional human VO (~29s)"
+    }
+  ],
+  "aegis_execution": {
+    "graph_id": "piton-shorts-factory-v2",
+    "repository": "berryhill/piton",
+    "writable_prefix": "videos/shorts/video-04/",
+    "check_commands": [
+      [
+        "node",
+        "--check",
+        "videos/shorts/video-04/driver.mjs"
+      ],
+      [
+        "node",
+        "videos/shorts/runner.mjs",
+        "--spec",
+        "videos/shorts/video-04/spec.json"
+      ]
+    ],
+    "required_charter_caps": [
+      "repo.allow:berryhill/piton",
+      "repo.read",
+      "repo.write",
+      "repo.check",
+      "repo.check.exec:node",
+      "repo.check.exec:ffmpeg",
+      "repo.check.exec:ffprobe"
+    ],
+    "expected_outputs": {
+      "final_mp4": "$PITON_SHORTS_OUT_DIR/video-04/final.mp4",
+      "cover_png": "$PITON_SHORTS_OUT_DIR/video-04/cover.png",
+      "contact_sheet_png": "$PITON_SHORTS_OUT_DIR/video-04/contact-sheet.png",
+      "post_copy_md": "videos/shorts/video-04/post-copy.md",
+      "qc_receipt_json": "videos/shorts/video-04/qc-receipt.json"
+    }
+  },
+  "piton_scene": {
+    "base_url": "https://silas-workstation.taild7c550.ts.net:8445/?animate=1",
+    "force_build_animations": true,
+    "project_name": "Short 04 - Quarter-Inch Steel Gusset Bracket",
+    "display_units": "mm",
+    "starter_catalog_ids": [
+      "sheet-steel-plate-635mm"
+    ],
+    "parameters": [
+      {
+        "name": "plate_t",
+        "expression": "6.35",
+        "units": "mm",
+        "description": "1/4 in steel plate"
+      },
+      {
+        "name": "bracket_w",
+        "expression": "150",
+        "units": "mm",
+        "description": "Bracket width"
+      },
+      {
+        "name": "base_d",
+        "expression": "100",
+        "units": "mm",
+        "description": "Base depth"
+      },
+      {
+        "name": "upright_h",
+        "expression": "120",
+        "units": "mm",
+        "description": "Upright height"
+      },
+      {
+        "name": "rib_t",
+        "expression": "10",
+        "units": "mm",
+        "description": "Gusset rib thickness"
+      }
+    ],
+    "build_steps": [
+      {
+        "call": "window.pitonBridge.createProject",
+        "args": {
+          "name": "Short 04 - Quarter-Inch Steel Gusset Bracket"
+        }
+      },
+      {
+        "call": "window.pitonBridge.setProjectParameters",
+        "args": {
+          "parameters": "from piton_scene.parameters"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createPart",
+        "args": {
+          "name": "Steel Gusset Bracket",
+          "features": "basePlate(150x100x6.35) -> upright(150x6.35x120 add) -> open-sketch Rib(10mm both sides) -> 4x holeWizard M10 counterbore (dia=10.5, cboreDia=18, cboreDepth=4) -> edgeChamfer(2mm) -> material(Plain Carbon Steel 7.8 g/cm3)"
+        }
+      }
+    ],
+    "pre_capture_assertions": [
+      {
+        "check": "inspect().bodyValid === true && inspect().massGrams > 800"
+      },
+      {
+        "check": "exportStep().byteLength > 3000"
+      },
+      {
+        "check": "exportDrawing({ includeHidden: true }).views.some(v => v.hiddenEdgeCount > 0)"
+      }
+    ]
+  },
+  "capture_plan": {
+    "browser": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "device_scale_factor": 1,
+      "css_zoom": 1.2,
+      "fps": 60,
+      "hide_bookmarks": true
+    },
+    "markers_output": "raw/video-04-markers.json",
+    "screen_video_output": "raw/video-04-screen.mp4",
+    "steps": [
+      {
+        "id": "mode_flip",
+        "marker_start": "m_flip_start",
+        "marker_end": "m_flip_end",
+        "action": "style_flip_orbit",
+        "from_style": {
+          "displayMode": "engineering",
+          "environment": "dark-cad"
+        },
+        "to_style": {
+          "displayMode": "realistic",
+          "environment": "studio"
+        },
+        "duration_ms": 4500
+      },
+      {
+        "id": "build_replay",
+        "marker_start": "m_build_start",
+        "marker_end": "m_build_end",
+        "action": "bridge_build_with_animation",
+        "focus_mode": true,
+        "hold_ms": 1500
+      },
+      {
+        "id": "drawing_hidden",
+        "marker_start": "m_draw_start",
+        "marker_end": "m_draw_end",
+        "action": "ui_open_drawing",
+        "toggle_hidden_lines": true,
+        "wait_selector": "[data-testid='drawing-sheet-modal']",
+        "anchor_selectors": [
+          "[data-testid='drawing-sheet-modal']"
+        ],
+        "hold_ms": 5000
+      },
+      {
+        "id": "export_step",
+        "marker_start": "m_step_start",
+        "marker_end": "m_step_end",
+        "action": "ui_click_sequence",
+        "clicks": [
+          "[data-testid='export-menu-button']"
+        ],
+        "anchor_selectors": [
+          "[data-testid='export-menu-popover']"
+        ],
+        "hold_ms": 2500
+      }
+    ]
+  },
+  "edit_plan": {
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "video_codec": "libx264",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "movflags": "+faststart",
+      "audio_codec": "aac",
+      "audio_bitrate": "192k",
+      "vo_target_lufs": -14,
+      "music_base_db": -25,
+      "music_outro_db": -18,
+      "sfx_db": -17,
+      "max_file_size_mb": 30
+    },
+    "safe_zones": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "hero_cad_box": {
+        "x_min": 0.06,
+        "x_max": 0.94,
+        "y_min": 0.15,
+        "y_max": 0.6
+      },
+      "caption_box": {
+        "x_min": 0.08,
+        "x_max": 0.81,
+        "y_min": 0.62,
+        "y_max": 0.72
+      },
+      "avoid_top_pct": 14,
+      "avoid_right_icons_pct": 17,
+      "avoid_bottom_ui_pct": 26
+    },
+    "segments": [
+      {
+        "id": "seg1_flip",
+        "source": "screen",
+        "from_marker": "m_flip_start",
+        "to_marker": "m_flip_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.35,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.3,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "EXACT STEEL STEP. IN A BROWSER.",
+        "sfx": {
+          "cue": "metal_tap",
+          "at": 0.45
+        }
+      },
+      {
+        "id": "seg2_build",
+        "source": "screen",
+        "from_marker": "m_build_start",
+        "to_marker": "m_build_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 8,
+          "min_speed": 1,
+          "max_speed": 2
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.3,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.3,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "1/4\" PLATE + RIB + EXACT WEIGHT",
+        "sfx": {
+          "cue": "detent_click",
+          "at": 0.4
+        }
+      },
+      {
+        "id": "seg3_drawing",
+        "source": "screen",
+        "from_marker": "m_draw_start",
+        "to_marker": "m_draw_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 9.5,
+          "min_speed": 1,
+          "max_speed": 4.5
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.9,
+            "cx": 0.36,
+            "cy": 0.48
+          },
+          {
+            "t": 1,
+            "zoom": 1.9,
+            "cx": 0.65,
+            "cy": 0.5,
+            "ease": "linear"
+          }
+        ],
+        "caption": "HIDDEN-LINE 2D SHOP DRAWING",
+        "sfx": {
+          "cue": "paper_snap",
+          "at": 0.2
+        }
+      },
+      {
+        "id": "seg4_step",
+        "source": "screen",
+        "from_marker": "m_step_start",
+        "to_marker": "m_step_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 2,
+            "anchor_selector": "[data-testid='export-menu-popover']"
+          },
+          {
+            "t": 0.65,
+            "zoom": 2,
+            "anchor_selector": "[data-testid='export-menu-popover']"
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45,
+            "ease": "spring"
+          }
+        ],
+        "caption": "EXACT STEP AP214. READY FOR CNC.",
+        "sfx": {
+          "cue": "confirm_chime",
+          "at": 0.5
+        }
+      }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "You don't need a two-thousand-dollar CAD license just to fabricate a real steel bracket. Start with quarter-inch carbon steel plate, add a structural gusset rib, counterbored bolt holes, and clean edge chamfers—with exact steel weight. One click projects a third-angle 2D shop drawing with dashed hidden lines ready for the drill press. And export an exact STEP AP214 file straight from OpenCASCADE—ready for the mill or laser shop. Built in Piton.",
+    "vo_human_wav": "raw/video-04-vo.wav",
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "file": "videos/shorts/assets/music/piton-108bpm.mp3",
+      "base_gain_db": -25,
+      "outro_gain_db": -18,
+      "outro_sec": 2.5
+    },
+    "sfx_gain_db": -17
+  },
+  "deliverables_and_copy": {
+    "cover": {
+      "headline": "EXACT STEEL STEP",
+      "subline": "NO $2K/YR CAD",
+      "frameNote": "Dark-CAD Engineering view split diagonally into Realistic Carbon Steel PBR on the gusset bracket with '1.62 kg · STEP AP214' badge."
+    },
+    "instagram_caption": "Garage fab shouldn't require a $2k/yr CAD seat.\n\n1/4\" Carbon Steel gusset bracket built in the browser with real OpenCASCADE B-rep geometry, exact steel weight, hidden-line 2D shop drawing, and exact STEP AP214 export.\n\nDay 4 of Piton Shorts. Metalworkers: should we ship 2D DXF export or Sheet-Metal Bends first next week? 👇\n\n#metalworking #fabrication #welding #cncmachining #cad #piton",
+    "facebook_caption": "Built a 1/4\" carbon steel gusseted mounting bracket completely inside a browser tab—exact B-rep geometry, real carbon steel weight, third-angle 2D shop drawing with hidden lines, and exact STEP AP214 export.\n\nDay 4 of Piton Shorts. For the fab & CNC folks here: what's your #1 must-have next—2D DXF flat export for plasma/laser, or sheet-metal bend/unfold?",
+    "pinned_comment": "Metalworkers & CNC folks—vote for next week's release: 1️⃣ 2D DXF export (plasma/laser/SendCutSend) or 2️⃣ Sheet-Metal bends + flat pattern? 👇"
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 25,
+    "max_duration_sec": 35,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_piton_assertions": true,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}

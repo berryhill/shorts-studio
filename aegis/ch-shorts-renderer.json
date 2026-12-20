@@ -1,0 +1,89 @@
+{
+  "revision": {
+    "schema_version": "aegis.charter.v2",
+    "charter_id": "ch-shorts-renderer",
+    "revision": 1,
+    "name": "Shorts Capture & 9:16 Renderer (Check-First Scoped RW)",
+    "description": "Runs engine/render.mjs (@argo-video/cli + ffmpeg 1080x1920 framing/splice) and engine/verify-qc.mjs against any configured live target URL/CLI, writes the review bundle to $SHORTS_OUT_DIR/<product>/<video_id>/, and auto-repairs demo files strictly on failure.",
+    "owner_id": "principal",
+    "stanzas": [
+      {
+        "id": "render",
+        "name": "Capture, Render & Self-Repair",
+        "enabled": true,
+        "authentication": {
+          "methods": [
+            "local-os",
+            "ed25519-pop"
+          ],
+          "selectors": [
+            {
+              "kinds": [
+                "principal"
+              ]
+            }
+          ],
+          "require_fresh": true,
+          "max_auth_age_seconds": 1800
+        },
+        "grant": {
+          "capabilities": [
+            "repo.allow:berryhill/shorts-studio",
+            "repo.worktree",
+            "repo.read",
+            "repo.write",
+            "repo.commit",
+            "repo.check",
+            "repo.check.exec:node",
+            "model.turn",
+            "value.inspect"
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ],
+          "toolsets": [
+            "repo",
+            "tests"
+          ]
+        },
+        "workspace_policy": "ephemeral-worktree-only",
+        "scopes": {
+          "memory": [
+            "ephemeral-none"
+          ],
+          "credentials": [
+            "github/repository-read"
+          ]
+        },
+        "session": {
+          "maximum_lifetime_seconds": 1800,
+          "idle_timeout_seconds": 600,
+          "require_reauth": true,
+          "delegation": false
+        },
+        "approval": {
+          "required_operations": [
+            "repo.write"
+          ],
+          "maximum_lifetime_seconds": 900,
+          "single_use": true
+        },
+        "information_flow": {
+          "cross_stanza": "deny"
+        },
+        "allowed_runtimes": [
+          {
+            "runtime_id": "rt-antigravity",
+            "lanes": [
+              "neon-medium",
+              "neon-high"
+            ]
+          }
+        ],
+        "skills_policy": "deny"
+      }
+    ]
+  },
+  "initial_lifecycle": "active"
+}

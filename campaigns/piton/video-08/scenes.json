@@ -1,0 +1,42 @@
+[
+  {
+    "scene": "m_drive_start",
+    "overlay": {
+      "type": "lower-third",
+      "text": "WAIT... THIS IS IN CHROME?",
+      "placement": "bottom-center",
+      "motion": "fade-in",
+      "autoBackground": true
+    }
+  },
+  {
+    "scene": "m_explode_start",
+    "overlay": {
+      "type": "callout",
+      "text": "REAL OPENCASCADE B-REP SOLIDS",
+      "placement": "bottom-center",
+      "motion": "fade-in",
+      "autoBackground": true
+    }
+  },
+  {
+    "scene": "m_sec_start",
+    "overlay": {
+      "type": "callout",
+      "text": "LIVE 3D VIEWS & REALISTIC SHADING",
+      "placement": "bottom-center",
+      "motion": "fade-in",
+      "autoBackground": true
+    }
+  },
+  {
+    "scene": "m_pbr_start",
+    "overlay": {
+      "type": "lower-third",
+      "text": "OPEN-SOURCE BROWSER CAD. PITON.",
+      "placement": "bottom-center",
+      "motion": "fade-in",
+      "autoBackground": true
+    }
+  }
+]

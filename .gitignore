@@ -1,0 +1,10 @@
+node_modules/
+.argo/
+videos/
+test-results/
+playwright-report/
+*.mp4
+*.webm
+*.wav
+!assets/*.mp3
+.DS_Store

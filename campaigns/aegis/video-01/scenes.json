@@ -1,0 +1,32 @@
+[
+  {
+    "scene": "hook",
+    "overlay": {
+      "type": "lower-third",
+      "text": "PROMPTS ARE NOT AGENT AUTHORITY",
+      "placement": "bottom-center",
+      "motion": "fade-in",
+      "autoBackground": true
+    }
+  },
+  {
+    "scene": "gate",
+    "overlay": {
+      "type": "callout",
+      "text": "PRINCIPAL AUTH OUTSIDE THE MODEL",
+      "placement": "bottom-center",
+      "motion": "fade-in",
+      "autoBackground": true
+    }
+  },
+  {
+    "scene": "outro",
+    "overlay": {
+      "type": "lower-third",
+      "text": "ONE IDENTITY. ONE STANZA. AEGIS.",
+      "placement": "bottom-center",
+      "motion": "fade-in",
+      "autoBackground": true
+    }
+  }
+]

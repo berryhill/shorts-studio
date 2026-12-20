@@ -1,0 +1,416 @@
+{
+  "schema_version": "piton.short.spec.v1",
+  "video_id": "video-11",
+  "day_index": 11,
+  "target_date": "Day 11 · Wed Dec 30 (Moat Finale)",
+  "stage": "Land & LiDAR Moat",
+  "icp_lane": "Land, LiDAR & Dev Planning (+ 3DP Viral Crossover)",
+  "title": "Real LiDAR Land + Rainwater Drainage + Siting → 3D-Printable Parcel",
+  "hook": "\"Why Fusion & SolidWorks lose here: real LiDAR land, rainwater drainage, hillside siting, and a 3D-printable parcel.\"",
+  "execution_mode": "fully_autonomous",
+  "human_inputs": [
+    {
+      "id": "vo_audio",
+      "path": "raw/v11-vo.wav",
+      "required": false,
+      "description": "Optional human VO (~34s)"
+    }
+  ],
+  "aegis_execution": {
+    "graph_id": "piton-shorts-factory-v2",
+    "repository": "berryhill/piton",
+    "writable_prefix": "videos/shorts/video-11/",
+    "check_commands": [
+      [
+        "node",
+        "--check",
+        "videos/shorts/video-11/driver.mjs"
+      ],
+      [
+        "node",
+        "videos/shorts/runner.mjs",
+        "--spec",
+        "videos/shorts/video-11/spec.json"
+      ]
+    ],
+    "required_charter_caps": [
+      "repo.allow:berryhill/piton",
+      "repo.read",
+      "repo.write",
+      "repo.check",
+      "repo.check.exec:node",
+      "repo.check.exec:ffmpeg",
+      "repo.check.exec:ffprobe"
+    ],
+    "expected_outputs": {
+      "final_mp4": "$PITON_SHORTS_OUT_DIR/video-11/final.mp4",
+      "cover_png": "$PITON_SHORTS_OUT_DIR/video-11/cover.png",
+      "contact_sheet_png": "$PITON_SHORTS_OUT_DIR/video-11/contact-sheet.png",
+      "post_copy_md": "videos/shorts/video-11/post-copy.md",
+      "qc_receipt_json": "videos/shorts/video-11/qc-receipt.json"
+    }
+  },
+  "piton_scene": {
+    "base_url": "https://silas-workstation.taild7c550.ts.net:8445/?animate=1",
+    "force_build_animations": true,
+    "project_name": "Short 11 - Real LiDAR Land Drainage and 3D Printable Parcel",
+    "display_units": "mm",
+    "terrain_source": "built-in Azuero hillside sample LiDAR DTM + Ortho + GeoJSON Parcel ([data-testid='terrain-cmd-load-sample'])",
+    "parameters": [
+      {
+        "name": "site_yaw",
+        "expression": "28",
+        "units": "deg",
+        "description": "Building hillside orientation"
+      },
+      {
+        "name": "min_embed",
+        "expression": "450",
+        "units": "mm",
+        "description": "Minimum footing embedment"
+      }
+    ],
+    "build_steps": [
+      {
+        "call": "window.pitonBridge.createProject",
+        "args": {
+          "name": "Short 11 - Real LiDAR Land"
+        }
+      },
+      {
+        "call": "window.pitonBridge.createTerrain",
+        "args": {
+          "name": "Azuero Hillside Parcel",
+          "loadSample": true
+        }
+      },
+      {
+        "call": "window.pitonBridge.setTerrainDisplay",
+        "args": {
+          "mode": "ortho",
+          "grassDensity": "high",
+          "showParcels": true,
+          "shadows": true
+        }
+      },
+      {
+        "call": "window.pitonBridge.analyzeTerrain",
+        "args": {
+          "drainageStartXY": "high_ridge_point",
+          "sectionLine": "ridge_to_valley"
+        }
+      },
+      {
+        "call": "window.pitonBridge.placeAssemblyOnTerrain",
+        "args": {
+          "assembly": "Hillside Cabin + Pier-Beam Foundation",
+          "yawDeg": 28,
+          "minEmbedmentMm": 450,
+          "minClearanceMm": 450
+        }
+      }
+    ],
+    "pre_capture_assertions": [
+      {
+        "check": "inspectTerrain().loaded === true && inspectTerrain().stats.pointCount > 1000"
+      },
+      {
+        "check": "drainage trace length > 20m downhill & zero PII strings visible in parcel overlay"
+      },
+      {
+        "check": "watertight terrain STL export produces manifold binary STL > 10KB"
+      }
+    ]
+  },
+  "capture_plan": {
+    "browser": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "device_scale_factor": 1,
+      "css_zoom": 1.2,
+      "fps": 60,
+      "hide_bookmarks": true
+    },
+    "markers_output": "raw/video-11-markers.json",
+    "screen_video_output": "raw/video-11-screen.mp4",
+    "steps": [
+      {
+        "id": "terrain_glide",
+        "marker_start": "m_glide_start",
+        "marker_end": "m_glide_end",
+        "action": "terrain_camera_glide",
+        "focus_mode": true,
+        "duration_ms": 5200
+      },
+      {
+        "id": "drainage_trace",
+        "marker_start": "m_drain_start",
+        "marker_end": "m_drain_end",
+        "action": "ui_terrain_analysis",
+        "clicks": [
+          "[data-testid='terrain-tool-drainage']",
+          "[data-testid='terrain-tool-section']"
+        ],
+        "anchor_selectors": [
+          "[data-testid='terrain-command-bar']",
+          "canvas"
+        ],
+        "hold_ms": 3500
+      },
+      {
+        "id": "site_building",
+        "marker_start": "m_site_start",
+        "marker_end": "m_site_end",
+        "action": "bridge_place_and_orbit",
+        "low_angle_pier_orbit_deg": 50,
+        "duration_ms": 9500
+      },
+      {
+        "id": "terrain_stl",
+        "marker_start": "m_stl_start",
+        "marker_end": "m_stl_end",
+        "action": "export_watertight_terrain_stl",
+        "anchor_selectors": [
+          "[data-testid='export-menu-popover']"
+        ],
+        "hold_ms": 3500
+      },
+      {
+        "id": "montage",
+        "marker_start": "m_montage_start",
+        "marker_end": "m_montage_end",
+        "action": "post_composite_montage",
+        "clips": [
+          "video-01:hero",
+          "video-03:hero",
+          "video-07:sheet1",
+          "video-10:rebar",
+          "video-11:hillside"
+        ],
+        "clip_sec": 0.65
+      }
+    ]
+  },
+  "edit_plan": {
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "video_codec": "libx264",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "movflags": "+faststart",
+      "audio_codec": "aac",
+      "audio_bitrate": "192k",
+      "vo_target_lufs": -14,
+      "music_base_db": -25,
+      "music_outro_db": -18,
+      "sfx_db": -17,
+      "max_file_size_mb": 30
+    },
+    "safe_zones": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "hero_cad_box": {
+        "x_min": 0.06,
+        "x_max": 0.94,
+        "y_min": 0.15,
+        "y_max": 0.6
+      },
+      "caption_box": {
+        "x_min": 0.08,
+        "x_max": 0.81,
+        "y_min": 0.62,
+        "y_max": 0.72
+      },
+      "avoid_top_pct": 14,
+      "avoid_right_icons_pct": 17,
+      "avoid_bottom_ui_pct": 26
+    },
+    "segments": [
+      {
+        "id": "seg1_glide",
+        "source": "screen",
+        "from_marker": "m_glide_start",
+        "to_marker": "m_glide_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          },
+          {
+            "t": 1,
+            "zoom": 1.25,
+            "cx": 0.5,
+            "cy": 0.45
+          }
+        ],
+        "caption": "REAL LIDAR LAND. IN YOUR CAD TOOL.",
+        "sfx": {
+          "cue": "soft_swell",
+          "at": 0
+        }
+      },
+      {
+        "id": "seg2_drain",
+        "source": "screen",
+        "from_marker": "m_drain_start",
+        "to_marker": "m_drain_end",
+        "timing": {
+          "mode": "auto_fit_speed_ramp",
+          "target_duration_sec": 8.5,
+          "min_speed": 1,
+          "max_speed": 2
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.6,
+            "cx": 0.45,
+            "cy": 0.4
+          },
+          {
+            "t": 0.7,
+            "zoom": 1.6,
+            "cx": 0.58,
+            "cy": 0.52,
+            "ease": "linear"
+          },
+          {
+            "t": 1,
+            "zoom": 1.85,
+            "cx": 0.5,
+            "cy": 0.56
+          }
+        ],
+        "caption": "CLICK RIDGE → TRACE WATER RUNOFF",
+        "sfx": {
+          "cue": "water_shimmer",
+          "at": 0.2
+        }
+      },
+      {
+        "id": "seg3_siting",
+        "source": "screen",
+        "from_marker": "m_site_start",
+        "to_marker": "m_site_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.3,
+            "cx": 0.5,
+            "cy": 0.46
+          },
+          {
+            "t": 1,
+            "zoom": 1.4,
+            "cx": 0.5,
+            "cy": 0.48
+          }
+        ],
+        "caption": "SITE YOUR BUILDING ON REAL TOPO",
+        "sfx": {
+          "cue": "deep_lock",
+          "at": 0.15
+        }
+      },
+      {
+        "id": "seg4_stl",
+        "source": "screen",
+        "from_marker": "m_stl_start",
+        "to_marker": "m_stl_end",
+        "timing": {
+          "mode": "realtime"
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1.9,
+            "anchor_selector": "[data-testid='export-menu-popover']"
+          },
+          {
+            "t": 0.6,
+            "zoom": 1.3,
+            "cx": 0.5,
+            "cy": 0.46
+          }
+        ],
+        "caption": "EXPORT 3D-PRINTABLE LAND (.STL)",
+        "sfx": {
+          "cue": "confirm_chime",
+          "at": 0.45
+        }
+      },
+      {
+        "id": "seg5_montage",
+        "source": "montage",
+        "from_marker": "m_montage_start",
+        "to_marker": "m_montage_end",
+        "timing": {
+          "mode": "fixed_duration",
+          "target_duration_sec": 5
+        },
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1,
+            "cx": 0.5,
+            "cy": 0.5
+          }
+        ],
+        "caption": "BRACKET → BUILDING → REAL LAND.",
+        "sfx": {
+          "cue": "montage_resolve",
+          "at": 0
+        }
+      }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "Every normal CAD tool stops at the front door. Piton goes straight onto your actual land. Drop in real LiDAR elevation and parcel lines, click a ridge to trace exact rainwater drainage paths, and cut live slope profiles. Drop your actual building and pier foundation onto the hillside so every footing adapts to the real ground slope. And when you want to hold your land in your hands, export a watertight 3D-printable terrain STL. From a five-dollar bracket to real land development. All in one browser. Welcome to Piton.",
+    "vo_human_wav": "raw/video-11-vo.wav",
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "file": "videos/shorts/assets/music/piton-108bpm.mp3",
+      "base_gain_db": -25,
+      "outro_gain_db": -18,
+      "outro_sec": 2.5
+    },
+    "sfx_gain_db": -17
+  },
+  "deliverables_and_copy": {
+    "cover": {
+      "headline": "3D-PRINT YOUR LAND",
+      "subline": "LIDAR + DRAINAGE + CAD",
+      "frameNote": "Sunlit hillside LiDAR parcel with GPU grass scatter, glowing blue rainwater runoff line, sited cabin on piers, and 'WATERTIGHT .STL' badge."
+    },
+    "instagram_caption": "Fusion, SolidWorks, and SketchUp all stop at the walls. Piton goes straight onto your real land.\n\n• Real LiDAR GeoTIFF topography & parcel lines\n• Click-to-trace rainwater drainage & grade profiles\n• Drop your real building & slope-adaptive pier foundation onto the hillside\n• Export a watertight 3D-printable terrain STL\n\nFrom a $2 bracket to real land development—all inside one browser tab.\n\nDay 11 of Piton Shorts. Follow for what we're shipping in 2027. 🌍🏗️\n\n#lidar #landdevelopment #architecture #3dprinting #homebuilding #cad #piton",
+    "facebook_caption": "This is where every traditional CAD tool hits a wall—and why we built Piton to go from basic shop parts all the way to real land.\n\nDrop in real LiDAR elevation & parcel boundaries, trace rainwater drainage off a ridge, site your real structural building onto the slope, and even export a watertight 3D-printable terrain STL.\n\nDay 11 of Piton Shorts—let us know what you'd build on your own parcel!",
+    "pinned_comment": "Would you 3D-print your own property / parcel topography if you could do it in 2 clicks? Drop your state or country below 🌍👇"
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 30,
+    "max_duration_sec": 42,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_piton_assertions": true,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}
