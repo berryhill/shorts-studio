@@ -39,7 +39,7 @@ Options:
   --target <url>                 Owning Aegis Console origin (default: https://silas-workstation.taild7c550.ts.net:8444)
   --agent <id>                   Registered Agent ID for Loop publication (default: auto-select enabled aegis / external-client)
   --antigravity-runtime <id>     Antigravity runtime ID (default: rt-antigravity)
-  --author-lane <name>           Antigravity lane for author_driver (default: neon-high)
+  --author-lane <name>           Antigravity lane for author_driver (default: neon-medium)
   --render-lane <name>           Antigravity lane for capture_and_render (default: neon-medium)
   --laya-runtime <id>            Laya runtime ID (default: rt-gh-laya)
   --rubric-lane <name>           Laya lane for preflight/rubric/verify (default: rubric)
@@ -126,20 +126,15 @@ function patchCharterRuntimes(charterDoc, rtMap) {
     for (const ar of stanza.allowed_runtimes || []) {
       if (ar.runtime_id === 'rt-antigravity') {
         ar.runtime_id = rtMap.antigravityRuntime;
-        ar.lanes = Array.from(
-          new Set(
-            ar.lanes.map((lane) => {
-              if (lane === 'neon-high') return rtMap.authorLane;
-              if (lane === 'neon-medium') return rtMap.renderLane;
-              return lane;
-            }),
-          ),
-        );
+        const lanes = new Set(ar.lanes || []);
+        lanes.add(rtMap.authorLane);
+        lanes.add(rtMap.renderLane);
+        ar.lanes = [...lanes].sort();
       } else if (ar.runtime_id === 'rt-gh-laya') {
         ar.runtime_id = rtMap.layaRuntime;
-        ar.lanes = Array.from(
-          new Set(ar.lanes.map((lane) => (lane === 'rubric' ? rtMap.rubricLane : lane))),
-        );
+        const lanes = new Set(ar.lanes || []);
+        lanes.add(rtMap.rubricLane);
+        ar.lanes = [...lanes].sort();
       }
     }
   }
@@ -381,7 +376,7 @@ function main() {
 
   const rtMap = {
     antigravityRuntime: args['antigravity-runtime'] || 'rt-antigravity',
-    authorLane: args['author-lane'] || 'neon-high',
+    authorLane: args['author-lane'] || 'neon-medium',
     renderLane: args['render-lane'] || 'neon-medium',
     layaRuntime: args['laya-runtime'] || 'rt-gh-laya',
     rubricLane: args['rubric-lane'] || 'rubric',
@@ -604,8 +599,8 @@ function main() {
       node.charter.digest = cRef.digest;
       if (node.runtime_id === 'rt-antigravity') {
         node.runtime_id = rtMap.antigravityRuntime;
-        if (node.lane === 'neon-high') node.lane = rtMap.authorLane;
-        if (node.lane === 'neon-medium') node.lane = rtMap.renderLane;
+        if (node.id === 'author_driver') node.lane = rtMap.authorLane;
+        else if (node.id === 'capture_and_render') node.lane = rtMap.renderLane;
       } else if (node.runtime_id === 'rt-gh-laya') {
         node.runtime_id = rtMap.layaRuntime;
         if (node.lane === 'rubric') node.lane = rtMap.rubricLane;
@@ -731,6 +726,26 @@ function main() {
           `      done ${product}:${video}: projection=${summary.projection_state} disposition=${summary.disposition_state} (${summary.disposition_reason_code || 'ok'}) mp4=${summary.qc_dimensions || 'missing'} (${summary.qc_duration_sec ?? '?'}s)`,
         );
         runs.push(summary);
+        if (summary.disposition_state !== 'succeeded') {
+          console.log(
+            JSON.stringify(
+              {
+                target,
+                agent_id: agentId,
+                github_identity: githubIdentity,
+                charters: charterRefs,
+                loops: loopRefs,
+                graph: graphRef,
+                runs,
+              },
+              null,
+              2,
+            ),
+          );
+          throw new Error(
+            `Run ${itemId} (${product}:${video}) finished with disposition=${summary.disposition_state} (${summary.disposition_reason_code}); stopping fail-fast`,
+          );
+        }
       }
     } else {
       console.error('[5/6] No --run targets requested (bootstrap definitions complete).');

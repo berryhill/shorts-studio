@@ -81,7 +81,7 @@
         },
         "stanza_id": "author",
         "runtime_id": "rt-antigravity",
-        "lane": "neon-high",
+        "lane": "neon-medium",
         "inputs": [
           {
             "id": "base_branch",
