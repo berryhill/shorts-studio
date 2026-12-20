@@ -552,6 +552,7 @@ function main() {
       if (existing) {
         const nextRev = existing.revision.revision + 1;
         raw.revision.revision = nextRev;
+        raw.revision.previous_digest = existing.revision.digest;
         raw.expected_previous_digest = existing.revision.digest;
         raw.idempotency_key = `publish-${id}-r${nextRev}-${Date.now()}`;
       } else {
@@ -649,6 +650,7 @@ function main() {
       if (existingGraph) {
         const nextRev = existingGraph.revision.revision + 1;
         graphDoc.revision.revision = nextRev;
+        graphDoc.revision.previous_digest = existingGraph.revision.digest;
         graphDoc.expected_previous_digest = existingGraph.revision.digest;
         graphDoc.idempotency_key = `publish-${graphId}-r${nextRev}-${Date.now()}`;
       } else {
