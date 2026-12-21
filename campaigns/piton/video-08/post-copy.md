@@ -1,7 +1,7 @@
-# Piton Short 08 — Live Browser CAD
-
 Wait… that's running locally in a browser tab?
 
-Real OpenCASCADE B-rep solids in WebAssembly, smooth live 3D inspection, and realistic shading—zero install, zero cloud lock-in.
+Real OpenCASCADE B-rep solids, live mechanical mates you can drive, smooth exploded views, and multi-color section slicing—zero install, zero cloud lock-in.
 
-#cad #mechanicalengineering #3dprinting #engineering #piton
+Day 8 of Piton Shorts. Next up: we jump from shop parts to full framed walls, rebar foundations, and real LiDAR land.
+
+#cad #mechanicalengineering #3dprinting #metalworking #engineering #piton

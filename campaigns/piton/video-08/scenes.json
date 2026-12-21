@@ -1,42 +1,43 @@
 [
   {
     "scene": "m_drive_start",
-    "overlay": {
-      "type": "lower-third",
-      "text": "WAIT... THIS IS IN CHROME?",
-      "placement": "bottom-center",
-      "motion": "fade-in",
-      "autoBackground": true
+    "vertical_mode": "native-portrait-1080x1920",
+    "target_sec": 6.4,
+    "caption": "WAIT... THIS IS IN A BROWSER?",
+    "vo_text": "Wait—this isn't SolidWorks or Fusion. It's real parametric CAD running locally in Chrome.",
+    "sfx": {
+      "cue": "mech_tick",
+      "at": 0.1
     }
   },
   {
     "scene": "m_explode_start",
-    "overlay": {
-      "type": "callout",
-      "text": "REAL OPENCASCADE B-REP SOLIDS",
-      "placement": "bottom-center",
-      "motion": "fade-in",
-      "autoBackground": true
+    "target_sec": 7.4,
+    "caption": "LIVE MATES + EXPLODED VIEWS",
+    "vo_text": "OpenCASCADE in WebAssembly, live mechanical mates you can actually drive, and smooth exploded assemblies.",
+    "sfx": {
+      "cue": "air_whoosh",
+      "at": 0.1
     }
   },
   {
     "scene": "m_sec_start",
-    "overlay": {
-      "type": "callout",
-      "text": "LIVE 3D VIEWS & REALISTIC SHADING",
-      "placement": "bottom-center",
-      "motion": "fade-in",
-      "autoBackground": true
+    "target_sec": 7.2,
+    "caption": "MULTI-COLOR OCCT SECTION SLICE",
+    "vo_text": "Sweep a multi-color section plane right through the moving parts—exact interference checks built in.",
+    "sfx": {
+      "cue": "air_slice",
+      "at": 0.1
     }
   },
   {
     "scene": "m_pbr_start",
-    "overlay": {
-      "type": "lower-third",
-      "text": "OPEN-SOURCE BROWSER CAD. PITON.",
-      "placement": "bottom-center",
-      "motion": "fade-in",
-      "autoBackground": true
+    "target_sec": 6.4,
+    "caption": "OPEN-SOURCE BROWSER CAD. PITON.",
+    "vo_text": "Zero install, zero cloud lock-in. Follow along—next we scale up to full walls and real land.",
+    "sfx": {
+      "cue": "confirm_chime",
+      "at": 0.2
     }
   }
 ]
