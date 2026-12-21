@@ -259,8 +259,8 @@ async function main() {
     productConfig.vertical_mode ||
     'focus-crop-1080x1920';
 
-  let captureW = Number(spec.capture_width || 1280);
-  let captureH = Number(spec.capture_height || 720);
+  let captureW = Number(spec.capture_width || 1440);
+  let captureH = Number(spec.capture_height || 810);
   let dsf = 1;
   if (verticalMode === 'native-portrait-1080x1920') {
     captureW = 1080;
@@ -413,12 +413,17 @@ async function main() {
       alreadyVertical1080x1920 = true;
     }
 
-    // 4b. Optional animated Prompt / Idea Hook intro (2.4s) prepended over blurred frame 0
-    const promptHookText =
-      spec.prompt ||
-      spec.prompt_hook?.text ||
-      scenes.find((s) => s.prompt)?.prompt ||
-      '';
+    // 4b. Optional synthetic Prompt / Idea Hook intro (skipped when product/spec uses native in-app AI prompt!)
+    const nativePromptMode =
+      spec.prompt_hook?.enabled === false ||
+      spec.prompt_hook?.mode === 'native-app' ||
+      (productConfig.prompt_mode === 'native-app' && spec.prompt_hook?.enabled !== true);
+    const promptHookText = nativePromptMode
+      ? ''
+      : spec.prompt ||
+        spec.prompt_hook?.text ||
+        scenes.find((s) => s.prompt)?.prompt ||
+        '';
     const promptHookBadge =
       spec.prompt_hook?.badge ||
       `${(productConfig.product_id || product).toUpperCase()}  ·  PROMPT → LIVE BUILD`;
@@ -509,7 +514,17 @@ async function main() {
         timingMsByScene && Number.isFinite(timingMsByScene[s.scene])
           ? timingMsByScene[s.scene] / 1000
           : introDurationSec + (i * (timelineDurationSec - introDurationSec)) / Math.max(1, scenes.length);
-      sfxEvents.push({ cue, atSec: markSec + offsetSec });
+      if (cue === 'typing_send') {
+        const typingSpan = Math.min(2.3, Number(s.typing_sec || 2.1));
+        const clicks = 13;
+        for (let k = 0; k < clicks; k++) {
+          const kt = markSec + 0.14 + (k / Math.max(1, clicks - 1)) * typingSpan;
+          sfxEvents.push({ cue: 'key_click', atSec: kt, gainDb: -19 });
+        }
+        sfxEvents.push({ cue: 'mech_tick', atSec: markSec + 0.14 + typingSpan + 0.16, gainDb: -13 });
+      } else {
+        sfxEvents.push({ cue, atSec: markSec + offsetSec });
+      }
     }
 
     const masterAudioWav = path.join(stageDir, 'master-audio.wav');

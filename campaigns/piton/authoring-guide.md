@@ -2,82 +2,121 @@
 
 When authoring a brand-new Piton 9:16 Short from a 1-line `spec.prompt`, produce 4 files strictly inside `campaigns/piton/<video_id>/`:
 - `demo.ts` — Playwright `@argo-video/cli` script
-- `scenes.json` — 3–4 scene entries with `vertical_mode: "cinema-desktop-1080x1920"`, `target_sec`, optional `camera` keyframes (`[{ t, zoom, cx, cy }]` where `zoom=1.0` shows full 16:9 desktop and `zoom=2.0..2.4` punches in tight & scans across the viewport), `caption` (<=6 words), `vo_text` (1–2 punchy spoken sentences), and `sfx` (`mech_tick` | `air_whoosh` | `air_slice` | `confirm_chime`)
+- `scenes.json` — 4 scene entries with `vertical_mode: "cinema-desktop-1080x1920"`, `target_sec`, `camera` keyframes (`[{ t, zoom, cx, cy }]` where `zoom=1.0` shows full 16:9 desktop and `zoom=2.0..2.4` punches in tight & scans across the UI/viewport), `caption` (<=6 words), `vo_text` (1–2 punchy spoken sentences), and `sfx` (`typing_send` | `mech_tick` | `air_whoosh` | `air_slice` | `confirm_chime`)
 - `vo-script.txt` — concatenated plain-text VO
 - `post-copy.md` — short social caption obeying `campaigns/piton/guardrails.json`
 
-## Opening Prompt Hook (Automatic!)
-`engine/render.mjs` automatically prepends a crisp 2.4s animated typing **Prompt Hook** card over a blurred preview of frame 0 whenever `spec.prompt` (or `scenes[0].prompt`) is set. Do NOT add custom HTML overlays in `demo.ts` — call `narration.mark('<scene_id>')` directly on visual beats.
+## CRITICAL: Real Piton AI Prompt-to-Build Opening (REQUIRED for Prompt Specs!)
+Do **NOT** rely on a fake generated HTML prompt card — Piton (`:8445`) has its own live **Piton AI** panel (`gemini-4-neon-xhigh · MCP`) right inside the app that ACTUALLY builds OCCT B-rep geometry live on screen!
 
-## CRITICAL: Opening a Starter Project & Verifying Real 3D Geometry
-Clicking an existing project link (`a[href*="/projects/"]`) lands on `/projects/<id>` (**an empty project page with an empty grid**). You MUST then click its top-level Assembly/Terrain document button and wait for `/projects/.../documents/...` + non-empty `inspectAssembly()` before recording!
+Every Piton prompt Short MUST open by typing the real prompt directly into Piton's **real `Piton AI` chat composer** on a fresh empty project, clicking **Send**, and recording Piton AI live-building the 3D CAD model right into the viewport:
 
-Always follow this exact pattern:
 ```ts
+test.setTimeout(360_000);
 await page.goto('/', { waitUntil: 'domcontentloaded' });
-await page.waitForTimeout(2000);
-const existingProject = page.locator('a[href*="/projects/"]').filter({ hasText: /<Project Title>/i }).first();
-if ((await existingProject.count()) > 0) {
-  await existingProject.click();
-  const docBtn = page.getByRole('button', { name: /<Assembly Document Name>/i }).first();
-  await docBtn.waitFor({ state: 'visible', timeout: 20_000 });
-  await docBtn.click();
-} else {
-  const tplBtn = page.locator('[data-testid="starter-template-<id>"]');
-  await tplBtn.waitFor({ state: 'visible', timeout: 20_000 });
-  await tplBtn.click();
+await page.waitForTimeout(1800);
+
+// 1. Create a fresh clean project (never touch existing user projects; ensures clean Piton AI chat!)
+await page.getByRole('button', { name: /Create project/i }).first().click();
+const dlg = page.getByRole('dialog', { name: 'Create project' });
+await dlg.waitFor({ state: 'visible', timeout: 15_000 });
+await dlg.locator('input').first().fill(`Shorts: Pier X-Ray ${Date.now().toString(36).slice(-4)}`);
+await dlg.locator('button[type="submit"], button:has-text("Create")').first().click();
+await page.waitForURL(/\/projects\/[^/]+/, { timeout: 25_000 });
+await page.waitForTimeout(1500);
+
+// 2. Collapse left Tree sidebar and open the real Piton AI tab on the right
+const treeBtn = page.getByRole('button', { name: /Tree/i }).first();
+if (await treeBtn.isVisible().catch(() => false)) {
+  await treeBtn.click();
+  await page.waitForTimeout(300);
 }
-await page.waitForURL(/\/projects\/.*\/documents\//, { timeout: 90_000 });
-await page.locator('canvas').first().waitFor({ state: 'visible', timeout: 45_000 });
-await page.waitForFunction(
-  async () => {
-    const res = await (window as any).pitonBridge?.inspectAssembly?.();
-    const occs = res?.data?.assembly?.occurrences || res?.data?.occurrences || [];
-    return Boolean(res?.ok && occs.length >= 4);
-  },
-  null,
-  { timeout: 60_000 },
+const aiTab = page.getByRole('button', { name: /^Piton AI$/i }).first();
+if (await aiTab.isVisible().catch(() => false)) {
+  await aiTab.click();
+  await page.waitForTimeout(400);
+}
+const composer = page.locator('textarea[placeholder*="Message Piton"]').first();
+await composer.waitFor({ state: 'visible', timeout: 15_000 });
+
+// 3. Start recording on the real Piton app (1440x810 desktop)!
+await narration.startRecording(page);
+
+// SCENE 1 (target_sec: 4.8, sfx: "typing_send"): Zoom tight onto the real Piton AI composer & type live!
+// Camera keyframes: [{ t: 0, zoom: 2.35, cx: 0.86, cy: 0.68 }, { t: 0.72, zoom: 2.35, cx: 0.86, cy: 0.65 }, { t: 1.0, zoom: 1.85, cx: 0.74, cy: 0.56 }]
+narration.mark('m_ai_prompt');
+await composer.click();
+// Keep prompt concise & concrete with explicit defaults + "no clarifying questions" so Piton AI builds immediately!
+await composer.type(
+  'Build a 6-pier concrete foundation with W8x18 I-beams (900mm footings, 550mm pedestals, no clarifying questions), enable rebar-xray, and run interference check.',
+  { delay: 22 },
 );
-await page.waitForTimeout(3000); // allow all OCCT B-rep solids (e.g. top I-beams) to finish WebGL upload
-// Wait until checkInterference() succeeds before asserting 0 clashes & starting capture
-await page.waitForFunction(
-  async () => {
-    const clash = await (window as any).pitonBridge?.checkInterference?.();
-    return Boolean(clash?.ok && (clash?.data?.checkedPairCount || 0) > 0);
-  },
-  null,
-  { timeout: 60_000 },
-);
+await page.waitForTimeout(350);
+await page.getByRole('button', { name: /^Send$/i }).first().click();
+await page.waitForTimeout(1600); // capture real user message bubble + "Piton is working..."
+
+// SCENE 2 (target_sec: 5.8, sfx: "air_whoosh"): Pull out wide to full desktop as Piton AI builds 179 solids live!
+// Camera keyframes: [{ t: 0, zoom: 1.75, cx: 0.68, cy: 0.54 }, { t: 0.35, zoom: 1.04, cx: 0.50, cy: 0.50 }, { t: 1.0, zoom: 1.04, cx: 0.50, cy: 0.50 }]
+narration.mark('m_ai_build');
+// Wait up to 160s for real Piton AI to build geometry, navigate to /documents/, and finish its turn!
+// (render.mjs automatically time-lapses this scene cleanly to target_sec = 5.8s!)
+const buildDeadline = Date.now() + 160_000;
+let builtOk = false;
+while (Date.now() < buildDeadline) {
+  // Auto-accept if Piton AI ever offers a clarification card
+  const acceptBtn = page.locator('[data-testid="chat-clarification-accept"]').first();
+  if (await acceptBtn.isVisible().catch(() => false)) {
+    await acceptBtn.click();
+    await page.waitForTimeout(1000);
+  }
+  const state = await page.evaluate(async () => {
+    const r = await (window as any).pitonBridge?.inspectAssembly?.();
+    const occs = r?.data?.assembly?.occurrences || r?.data?.occurrences || [];
+    const stopBtn = Boolean(document.querySelector('[data-testid="chat-stop-button"]'));
+    return {
+      url: location.pathname,
+      ok: Boolean(r?.ok),
+      occLen: occs.length,
+      stopBtn,
+    };
+  });
+  if (state.url.includes('/documents/') && state.ok && state.occLen >= 4 && !state.stopBtn) {
+    builtOk = true;
+    break;
+  }
+  await page.waitForTimeout(2000);
+}
+if (!builtOk) {
+  // Wait for /documents/ URL explicitly and verify assembly loaded
+  await page.waitForURL(/\/projects\/.*\/documents\//, { timeout: 30_000 });
+}
+await page.waitForTimeout(1800); // hold on completed Piton AI reply + live 3D model side-by-side!
 ```
-**NEVER** check `Object.keys(info).length > 0`! Every `pitonBridge` call returns `{ ok: boolean, data?: ..., error?: ... }`, so `Object.keys` is ALWAYS non-empty even when `ok: false`!
 
-## Available Live Starter Templates on Piton (`:8445`)
-1. `bench-vise` (`[data-testid="starter-template-bench-vise"]`):
-   - Project: `Nested Bench Vise` → Assembly button: `Bench Vise` (exclude `Sub-Assembly`)
-   - 9 solids, 13 mates, `lead-screw` (`axis: [1,0,0], pivot: [30,0,26]`), `setExplodedView(0..1)`, `setSectionView({ enabled: true, plane: 'XZ', offset: 22..-6 })`, Studio PBR works great.
-2. `flange-coupling` (`[data-testid="starter-template-flange-coupling"]`):
-   - Project: `Bolted Flange Coupling` → Assembly button: `Bolted Flange Coupling`
-   - 16 solids, 6-hole hex bolts/nuts, exploded trails.
-3. `modular-frame` (`[data-testid="starter-template-modular-frame"]`):
-   - Project: `20-ft Modular Steel Frame` → Assembly button: `Modular Frame 20ft ISO`
-   - 20 solids, 21 global parameters.
-4. `azuero-terrain` (`[data-testid="starter-template-azuero-terrain"]`):
-   - Project: `Azuero Coastal Ridge` → Terrain button: `Coastal Ridge DTM`
-   - LiDAR DTM + ortho + GPU contours + slope heat-map + drainage.
-5. `pier-foundation` (`[data-testid="starter-template-pier-foundation"]`):
-   - Project: `Reinforced Pier & I-Beam Foundation` → Top Assembly button: `Pier & W8x18 I-Beam Foundation` (exclude `Pier Unit Pier Assembly`)
-   - 179 solids (6 concrete spread footings & pedestals, #4 footing mats, #5 L-dowels, #3 stirrups, J-anchor bolts, steel base plates, W8x18 I-beams), bounds `X: -450..6450mm`, `Y: -450..4050mm`, `Z: 0..1148mm`.
-   - Exact visibility presets (HYPHENATED, never underscores!): `setAssemblyVisibility({ preset: 'solid' })`, `setAssemblyVisibility({ preset: 'rebar-xray' })`, `setAssemblyVisibility({ preset: 'cage-only' })`, `setAssemblyVisibility({ preset: 'concrete-only' })`. Assert `expect(res.ok).toBe(true)`.
-   - Exact `checkInterference()` assertion: `const clash = await pitonBridge.checkInterference(); expect(clash?.ok).toBe(true); expect(clash?.data?.interferenceCount).toBe(0);` (15,931 pairs, 0 clashes).
-   - **SwiftShader speed tip (179 solids):** Use `displayMode: 'shaded'` (for solid concrete + red/orange steel) and `displayMode: 'engineering'` (for `rebar-xray` & `cage-only`) on `environment: 'dark-cad'` — avoid heavy `realistic` studio ray-env on 150+ solid models! Keep orbit/section/explode loops to `6–8` steps (`40ms` wait) and set `test.setTimeout(300_000)`. Section sweep: `plane: 'XZ'` from `3600` down to `200` (or `plane: 'XY'` from `1100` down to `150`).
-6. `architectural-openings` (`[data-testid="starter-template-architectural-openings"]`):
-   - Project: `Framed Entry Door & Wall Showcase` → Top Assembly button: `Framed Entry Wall (2x6 + 36x80 Door)`
-   - 2x6 wall framing + Low-E glass pre-hung entry door with live hinge swing (`driveMotion`).
+After Scene 2 finishes (real Piton AI has built the assembly and navigated to `/projects/.../documents/...`):
+- **Scene 3 (`m_inspect_3d`, `target_sec: 6.2`, `sfx: "air_slice"`):** Click `Focus` (`page.getByRole('button', { name: /Focus/i }).first().click()`) right BEFORE `narration.mark('m_inspect_3d')` so the full-bleed 3D CAD viewport snaps in cleanly! Then orbit & showcase `rebar-xray` / `cage-only` / live section slice (`setSectionView`) / exploded view (`setExplodedView`), punching the camera in (`zoom: 2.05..2.25`)!
+- **Scene 4 (`m_verify_finale`, `target_sec: 5.5`, `sfx: "confirm_chime"`):** Verify `checkInterference()` (`const clash = await pitonBridge.checkInterference(); expect(clash?.ok).toBe(true); expect(clash?.data?.interferenceCount).toBe(0);`), switch to hero `rebar-xray` or `shaded` view, `setCamera('iso'); setCamera('fit');`, orbit smoothly while pulling back out (`zoom: 1.04`) to full desktop!
 
-## Rules for Reliable 24–30s Captures (Headless WebGL)
-- Set `test.setTimeout(300_000)` at the start of every Piton test.
-- Always click Focus mode (`await page.getByRole('button', { name: /Focus/i }).first().click()`) before `narration.startRecording(page)` so both sidebars collapse cleanly.
-- `window.pitonBridge.inspectAssembly()` and `checkInterference()` are **async** (await them!); `driveMotion`, `setExplodedView`, `setSectionView`, `setViewportStyle`, `setAssemblyVisibility`, `setCamera` are synchronous and return `{ ok: boolean, data?: ... }`.
-- Switch major visual modes (`setViewportStyle` / `setAssemblyVisibility`) **right before** `narration.mark(...)` + `waitForTimeout(350)` so the cut snaps cleanly on the caption + SFX beat.
-- Set `target_sec` per scene summing to `20–26s` (plus the 2.4s Prompt Hook = `22.4–28.4s` total).
-- Never use `PRIVATE KEY` literals, `/home/...` host paths, or forbidden terms from `campaigns/piton/guardrails.json`.
+## Exact `window.pitonBridge` Contracts (Never Violate!)
+- `window.pitonBridge.inspectAssembly()` and `checkInterference()` are **async** (`await` them!) and return `{ ok: boolean, data?: ..., error?: string }`.
+- **NEVER** check `Object.keys(info).length > 0` — error envelopes also have keys! Always check `res?.ok && (res.data?.assembly?.occurrences?.length || res.data?.occurrences?.length || 0) >= 4`.
+- `setAssemblyVisibility` presets are **HYPHENATED** (never underscores!): `'solid' | 'rebar-xray' | 'cage-only' | 'concrete-only'`.
+- `setViewportStyle({ displayMode: 'engineering' | 'shaded' | 'realistic', environment: 'dark-cad' | 'daylight' | 'studio', showGrid: true })`.
+  - **Performance tip on 150+ solid assemblies (like Pier Foundation's 179 solids):** Use `'shaded'` and `'engineering'` on `'dark-cad'` (avoid heavy `'realistic'` studio ray-env on 150+ solids) and keep orbit/section/explode loops to `5–7` steps (`40ms` wait).
+- `setSectionView({ enabled: true, plane: 'XZ', offset: ... })` — for 6-pier foundation (bounds `X: -450..6450mm`, `Y: -450..4050mm`, `Z: 0..1148mm`), sweep `plane: 'XZ'` from `3600` down to `200` (or `plane: 'XY'` from `1100` down to `150`), then reset `{ enabled: false }`.
+- `setCamera('iso')` + `setCamera('fit')` centers the entire assembly cleanly.
+
+## Pre-Built Starter Templates (For Non-Prompt Demos Only)
+When reusing an existing starter project instead of Piton AI:
+- Clicking `a[href*="/projects/"]` lands on `/projects/<id>` (empty grid) — ALWAYS click its Assembly button and `await page.waitForURL(/\/projects\/.*\/documents\//)`:
+  - `bench-vise` → Project `Nested Bench Vise` → Assembly `Bench Vise` (exclude `Sub-Assembly`)
+  - `flange-coupling` → Project `Bolted Flange Coupling` → Assembly `Bolted Flange Coupling`
+  - `modular-frame` → Project `20-ft Modular Steel Frame` → Assembly `Modular Frame 20ft ISO`
+  - `azuero-terrain` → Project `Azuero Coastal Ridge` → Terrain `Coastal Ridge DTM`
+  - `pier-foundation` → Project `Reinforced Pier & I-Beam Foundation` → Assembly `Pier & W8x18 I-Beam Foundation`
+  - `architectural-openings` → Project `Framed Entry Door & Wall Showcase` → Assembly `Framed Entry Wall (2x6 + 36x80 Door)`
+
+## Hard Guardrails
+- Keep `target_sec` summing to `20–25s` across 4 scenes (total video `20–28s`, crisp Shorts pacing).
+- Keep every `caption` `<= 6` words; every scene must have `vo_text` (1–2 crisp spoken sentences).
+- Never include `PRIVATE KEY` literals, host `/home/...` paths, or forbidden terms from `campaigns/piton/guardrails.json`.

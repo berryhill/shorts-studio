@@ -94,17 +94,26 @@ function main() {
   const minSec = Number(args['min-sec'] || 18);
   const maxSec = Number(args['max-sec'] || 32);
 
+  const nativePrompt = productCfg.prompt_mode === 'native-app';
   const spec = {
     schema_version: 'shorts.prompt-spec.v1',
     product,
     video_id: videoId,
     title: prompt.slice(0, 80),
     prompt,
-    prompt_hook: {
-      text: prompt,
-      badge,
-      duration_sec: 2.4,
-    },
+    prompt_hook: nativePrompt
+      ? {
+          enabled: false,
+          mode: 'native-app',
+          text: prompt,
+        }
+      : {
+          enabled: true,
+          mode: 'synthetic-card',
+          text: prompt,
+          badge,
+          duration_sec: 2.4,
+        },
     execution_mode: 'fully_autonomous',
     vertical_mode: productCfg.vertical_mode || 'native-portrait-1080x1920',
     human_inputs: [],
