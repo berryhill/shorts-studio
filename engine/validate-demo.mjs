@@ -63,8 +63,9 @@ function main() {
     throw new Error('scenes.json must be a non-empty array');
   }
 
-  // 1. Scene mark parity & caption word count checks
+  // 1. Scene mark parity, caption word cap, and punchy VO word cap checks
   const maxCaptionWords = guardrails.max_caption_words ?? 6;
+  const maxVoWords = guardrails.max_vo_words_per_scene ?? 0;
   let observedMaxWords = 0;
   let captionCount = 0;
   const sceneIds = new Set();
@@ -87,6 +88,15 @@ function main() {
       if (wc > observedMaxWords) observedMaxWords = wc;
       if (wc > maxCaptionWords) {
         errors.push(`Scene "${entry.scene}" caption exceeds ${maxCaptionWords}-word cap (${wc} words): "${captionText}"`);
+      }
+    }
+    const voText = (entry.vo_text || entry.text || '').trim();
+    if (maxVoWords > 0 && voText) {
+      const vwc = wordCount(voText);
+      if (vwc > maxVoWords) {
+        errors.push(
+          `Scene "${entry.scene}" vo_text is too wordy (${vwc} words > max ${maxVoWords}); keep it punchy and show-don't-tell: "${voText}"`,
+        );
       }
     }
   }

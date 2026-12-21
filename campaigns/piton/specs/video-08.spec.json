@@ -6,7 +6,7 @@
   "stage": "Assemblies",
   "icp_lane": "All Makers & Mechanical Engineers",
   "title": "Wait—It Moves Too? Live Mates, Explode & Section",
-  "hook": "\"Real SE(3) kinematics, exploded view, and multi-color section slice—inside Chrome.\"",
+  "hook": "\"Real SE(3) kinematics, exploded view, and multi-color section slice—in your browser.\"",
   "execution_mode": "fully_autonomous",
   "human_inputs": [
     {
@@ -305,7 +305,7 @@
     ]
   },
   "audio_plan": {
-    "vo_script": "Wait—this isn't SolidWorks or Fusion. It's real parametric B-rep CAD running locally in Chrome. OpenCASCADE in WebAssembly, live mechanical mates you can actually drive, and smooth exploded assemblies. Sweep a multi-color section plane right through the moving parts—exact interference and clearance checks built in. Zero install, zero cloud lock-in. Follow along—next we scale up to full walls and real land.",
+    "vo_script": "Wait—this isn't SolidWorks or Fusion. It's real parametric B-rep CAD running locally in your browser. OpenCASCADE in WebAssembly, live mechanical mates you can actually drive, and smooth exploded assemblies. Sweep a multi-color section plane right through the moving parts—exact interference and clearance checks built in. Zero install, zero cloud lock-in. Follow along—next we scale up to full walls and real land.",
     "vo_human_wav": "raw/video-08-vo.wav",
     "vo_target_lufs": -14,
     "music_bed": {

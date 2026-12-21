@@ -2,6 +2,7 @@
   "schema_version": "shorts.guardrails.v1",
   "product_id": "piton",
   "max_caption_words": 6,
+  "max_vo_words_per_scene": 16,
   "shipped_claims": [
     "Browser-local OpenCASCADE B-rep CAD in WebAssembly",
     "Parametric Parts, Assemblies, Mates, Exploded Views, Multi-Color Section Slices",
@@ -10,10 +11,11 @@
     "LiDAR terrain DTM, contours, slope, drainage & watertight terrain STL"
   ],
   "forbidden_terms": [
+    "chrome",
     "DXF",
     "sheet-metal unfold",
     "helical threads",
     "fractional-inch"
   ],
-  "notes": "Do not mutate existing user SQLite projects during smoke/demo runs; never expose local host paths, tokens, or private parcel PII."
+  "notes": "Never say 'Chrome' (say 'browser' or let the UI speak for itself). Keep VO punchy and show-don't-tell (max 16 words/scene; never recite dimensions, rebar gauges, or part/pair counts). Do not mutate existing user SQLite projects during smoke/demo runs; never expose local host paths, tokens, or private parcel PII."
 }

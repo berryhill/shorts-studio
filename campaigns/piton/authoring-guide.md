@@ -116,7 +116,14 @@ When reusing an existing starter project instead of Piton AI:
   - `pier-foundation` → Project `Reinforced Pier & I-Beam Foundation` → Assembly `Pier & W8x18 I-Beam Foundation`
   - `architectural-openings` → Project `Framed Entry Door & Wall Showcase` → Assembly `Framed Entry Wall (2x6 + 36x80 Door)`
 
-## Hard Guardrails
+## Hard Guardrails & Editorial Voice (Show, Don't Over-Explain!)
+- **NEVER say "Chrome"** anywhere in `demo.ts`, `scenes.json`, `vo-script.txt`, or `post-copy.md` (enforced forbidden term — say "in the browser" or don't mention a browser at all).
+- **Do NOT over-explain the structure you build!** Let the 3D visuals do the talking. Never recite spec-sheet laundry lists (no footing dimensions, no rebar gauge numbers like `#4/#5/#3`, no exact pair counts like `15,931 pairs`, no "six concrete piers and W8x18 I-beams...").
+- **Keep every `vo_text` ultra-punchy: 1 short natural sentence (`6–12` words, hard cap `16` words/scene):**
+  - Good: `"One prompt. Watch Piton build the whole foundation live."`
+  - Good: `"Flip on X-Ray to see straight through the concrete."`
+  - Good: `"Slice right through it—zero clashes, ready to export."`
+  - Bad: `"Six concrete piers with 900mm footings, 550mm pedestals, #4 mats, #5 dowels, and 15,931 checked pairs in Chrome."`
 - Keep `target_sec` summing to `20–25s` across 4 scenes (total video `20–28s`, crisp Shorts pacing).
-- Keep every `caption` `<= 6` words; every scene must have `vo_text` (1–2 crisp spoken sentences).
+- Keep every `caption` `<= 6` words; every scene must have `vo_text`.
 - Never include `PRIVATE KEY` literals, host `/home/...` paths, or forbidden terms from `campaigns/piton/guardrails.json`.
