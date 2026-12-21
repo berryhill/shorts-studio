@@ -129,6 +129,16 @@ function main() {
     if (demoSrc.includes('inspectAssembly') && !/\.ok\b/.test(demoSrc)) {
       errors.push('demo.ts must verify res?.ok on pitonBridge responses before starting capture');
     }
+    const wantsNativeAiPrompt =
+      Boolean(spec.prompt) &&
+      (spec.prompt_hook?.mode === 'native-app' ||
+        spec.prompt_hook?.enabled === false ||
+        (productConfig.prompt_mode === 'native-app' && spec.prompt_hook?.enabled !== true));
+    if (wantsNativeAiPrompt && !demoSrc.includes('Message Piton')) {
+      errors.push(
+        'demo.ts must type the prompt into the real Piton AI chat composer (textarea[placeholder*="Message Piton"]) and click Send — do not skip the real Piton AI panel',
+      );
+    }
   }
 
   // 3. Guardrails forbidden terms + universal secret/PII/host-path scan across authored files
