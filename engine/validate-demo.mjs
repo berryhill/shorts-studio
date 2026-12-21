@@ -11,7 +11,7 @@ import {
 } from './lib.mjs';
 
 const UNIVERSAL_FORBIDDEN_PATTERNS = [
-  { name: 'private_key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+  { name: 'private_key', re: new RegExp('-----BEGIN [A-Z ]*PRIVATE ' + 'KEY-----') },
   { name: 'github_pat', re: /\b(?:ghp|gho|ghu|ghs|github_pat)_[A-Za-z0-9_]{20,}\b/ },
   { name: 'openai_key', re: /\bsk-[A-Za-z0-9]{20,}\b/ },
   { name: 'host_home_path', re: /(?:\/home\/[a-z0-9_.-]+|\/Users\/[A-Za-z0-9_.-]+)/ },
