@@ -17,6 +17,13 @@ const UNIVERSAL_FORBIDDEN_PATTERNS = [
   { name: 'host_home_path', re: /(?:\/home\/[a-z0-9_.-]+|\/Users\/[A-Za-z0-9_.-]+)/ },
 ];
 
+const PITON_ACTION_REQUIREMENTS = {
+  motion_ramp: { token: 'driveMotion', label: 'live kinematics (pitonBridge.driveMotion)' },
+  explode_ramp: { token: 'setExplodedView', label: 'exploded view (pitonBridge.setExplodedView)' },
+  section_sweep: { token: 'setSectionView', label: 'multi-color section slice (pitonBridge.setSectionView)' },
+  style_and_orbit: { token: 'setViewportStyle', label: 'PBR viewport style (pitonBridge.setViewportStyle)' },
+};
+
 function wordCount(str) {
   return String(str || '')
     .trim()
@@ -60,33 +67,51 @@ function main() {
   const maxCaptionWords = guardrails.max_caption_words ?? 6;
   let observedMaxWords = 0;
   let captionCount = 0;
+  const sceneIds = new Set();
   for (const entry of scenes) {
     if (!entry.scene || typeof entry.scene !== 'string') {
       errors.push('Every scenes.json entry requires a string "scene" name');
       continue;
     }
-    const markPattern = new RegExp(`narration\\.mark\\(\\s*['"\`]${entry.scene.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]\\s*\\)`);
+    sceneIds.add(entry.scene);
+    const markPattern = new RegExp(
+      `narration\\.mark\\(\\s*['"\`]${entry.scene.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]\\s*\\)`,
+    );
     if (!markPattern.test(demoSrc)) {
       errors.push(`demo.ts missing narration.mark('${entry.scene}')`);
     }
-    const overlayText = entry.overlay?.text || entry.overlay?.title || '';
-    if (overlayText) {
+    const captionText = entry.caption || entry.overlay?.text || entry.overlay?.title || '';
+    if (captionText) {
       captionCount++;
-      const wc = wordCount(overlayText);
+      const wc = wordCount(captionText);
       if (wc > observedMaxWords) observedMaxWords = wc;
       if (wc > maxCaptionWords) {
-        errors.push(`Scene "${entry.scene}" overlay exceeds ${maxCaptionWords}-word cap (${wc} words): "${overlayText}"`);
+        errors.push(`Scene "${entry.scene}" caption exceeds ${maxCaptionWords}-word cap (${wc} words): "${captionText}"`);
       }
     }
   }
   if (spec.qc_gates?.require_non_empty_captions && captionCount === 0) {
-    errors.push('qc_gates.require_non_empty_captions is true, but scenes.json has zero overlay captions');
+    errors.push('qc_gates.require_non_empty_captions is true, but scenes.json has zero captions');
   }
   if (!demoSrc.includes('narration.startRecording(')) {
     errors.push('demo.ts must call narration.startRecording(page)');
   }
 
-  // 2. Guardrails forbidden terms + universal secret/PII/host-path scan across authored files
+  // 2. Spec-step fidelity checks (prevent placeholder demos from passing validation)
+  for (const step of spec.capture_plan?.steps || []) {
+    if (step.marker_start && !sceneIds.has(step.marker_start)) {
+      errors.push(`scenes.json missing required spec marker "${step.marker_start}" (step "${step.id}")`);
+    }
+    const req = PITON_ACTION_REQUIREMENTS[step.action];
+    if (req && !demoSrc.includes(req.token)) {
+      errors.push(`demo.ts missing required spec action "${step.action}": expected ${req.label}`);
+    }
+  }
+  if (spec.audio_plan?.vo_script && !scenes.some((s) => Boolean((s.vo_text || s.text || '').trim()))) {
+    errors.push('spec.audio_plan.vo_script is defined, but scenes.json has zero vo_text/text narration entries');
+  }
+
+  // 3. Guardrails forbidden terms + universal secret/PII/host-path scan across authored files
   const scanTargets = [
     ['demo.ts', demoSrc],
     ['scenes.json', scenesRaw],
@@ -111,17 +136,22 @@ function main() {
     }
   }
 
-  // 3. Run @argo-video/cli `argo validate` in a clean temp staging workspace
+  // 4. Run @argo-video/cli `argo validate` in a clean temp staging workspace
   const toolsNodeModules = resolveToolsNodeModules();
   const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'shorts-validate-'));
   try {
     fs.symlinkSync(toolsNodeModules, path.join(stageDir, 'node_modules'));
     fs.mkdirSync(path.join(stageDir, 'demos'), { recursive: true });
     fs.copyFileSync(files.demoPath, path.join(stageDir, 'demos', `${videoId}.demo.ts`));
-    fs.copyFileSync(files.scenesPath, path.join(stageDir, 'demos', `${videoId}.scenes.json`));
+    const argoScenes = scenes.map((s) => {
+      const clean = { scene: s.scene };
+      if (s.overlay) clean.overlay = s.overlay;
+      return clean;
+    });
+    fs.writeFileSync(path.join(stageDir, 'demos', `${videoId}.scenes.json`), JSON.stringify(argoScenes, null, 2));
     fs.writeFileSync(
       path.join(stageDir, 'argo.config.mjs'),
-      `export default { baseURL: ${JSON.stringify(productConfig.base_url || 'http://127.0.0.1:8080')}, demosDir: 'demos', outputDir: 'videos' };\n`
+      `export default { baseURL: ${JSON.stringify(productConfig.base_url || 'http://127.0.0.1:8080')}, demosDir: 'demos', outputDir: 'videos' };\n`,
     );
     const argoBin = path.join(toolsNodeModules, '@argo-video', 'cli', 'bin', 'argo.js');
     execFileSync(process.execPath, [argoBin, 'validate', videoId], {
@@ -152,8 +182,8 @@ function main() {
         guardrails_checked: (guardrails.forbidden_terms || []).length,
       },
       null,
-      2
-    ) + '\n'
+      2,
+    ) + '\n',
   );
 }
 

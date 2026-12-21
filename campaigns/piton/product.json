@@ -5,6 +5,26 @@
   "base_url": "https://silas-workstation.taild7c550.ts.net:8445",
   "health_url": "https://silas-workstation.taild7c550.ts.net:8445/",
   "capture_mode": "browser-ui",
-  "vertical_mode": "focus-crop-1080x1920",
-  "default_fps": 30
+  "vertical_mode": "native-portrait-1080x1920",
+  "default_fps": 30,
+  "ui_selectors": {
+    "focus_mode_button": "button:has-text('Focus')",
+    "starter_templates": {
+      "bench-vise": "[data-testid='starter-template-bench-vise']",
+      "flange-coupling": "[data-testid='starter-template-flange-coupling']",
+      "modular-frame": "[data-testid='starter-template-modular-frame']",
+      "azuero-terrain": "[data-testid='starter-template-azuero-terrain']",
+      "pier-foundation": "[data-testid='starter-template-pier-foundation']",
+      "architectural-openings": "[data-testid='starter-template-architectural-openings']"
+    }
+  },
+  "bridge_api": [
+    "window.pitonBridge.inspectAssembly()",
+    "window.pitonBridge.checkInterference()",
+    "window.pitonBridge.driveMotion({ occurrenceId, mode: 'rotate'|'translate'|'reset', value, axis, pivot })",
+    "window.pitonBridge.setExplodedView(factor)",
+    "window.pitonBridge.setSectionView({ enabled, plane: 'XY'|'XZ'|'YZ', offset, flip })",
+    "window.pitonBridge.setViewportStyle({ displayMode: 'engineering'|'shaded'|'realistic', environment: 'dark-cad'|'daylight'|'studio', showEdges, showGrid })",
+    "window.pitonBridge.setCamera('iso'|'front'|'top'|'fit')"
+  ]
 }

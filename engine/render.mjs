@@ -4,6 +4,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  buildMasterAudioTrack,
+  generateSceneVoiceovers,
+} from './audio.mjs';
+import { writeKineticAssSubtitles } from './captions.mjs';
+import {
   loadCampaignContext,
   parseArgs,
   repoRoot,
@@ -24,7 +29,7 @@ function ffprobeInfo(mp4Path) {
       '-of', 'json',
       mp4Path,
     ],
-    { encoding: 'utf8' }
+    { encoding: 'utf8' },
   );
   const parsed = JSON.parse(raw);
   const stream = (parsed.streams || [])[0] || {};
@@ -51,7 +56,7 @@ function measureBlackRatio(mp4Path, durationSec) {
       '-f', 'null',
       '-',
     ],
-    { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] }
+    { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] },
   );
   if (res.status !== 0) {
     throw new Error(`ffmpeg blackdetect failed (exit ${res.status}): ${res.stderr || ''}`);
@@ -65,17 +70,162 @@ function measureBlackRatio(mp4Path, durationSec) {
 }
 
 function buildVerticalFilter(verticalMode, targetW, targetH) {
-  if (verticalMode === 'portrait-1080x1920') {
+  if (verticalMode === 'native-portrait-1080x1920' || verticalMode === 'portrait-1080x1920') {
     return `scale=${targetW}:${targetH}:flags=lanczos,setsar=1`;
   }
   if (verticalMode === 'fit-framed-1080x1920') {
     return `scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:color=#0f172a,setsar=1`;
   }
-  // Default: focus-crop-1080x1920 — full-bleed center crop of 16:9 viewport (no letterbox blur bars)
   return `crop=trunc(ih*${targetW}/${targetH}/2)*2:ih:(iw-trunc(ih*${targetW}/${targetH}/2)*2)/2:0,scale=${targetW}:${targetH}:flags=lanczos,setsar=1`;
 }
 
-function main() {
+function readTimingMs(stageDir, videoId) {
+  const candidates = [
+    path.join(stageDir, '.argo', videoId, '.timing.json'),
+    path.join(stageDir, '.argo', videoId, 'timing.json'),
+    path.join(stageDir, '.argo', `${videoId}.timing.json`),
+  ];
+  for (const p of candidates) {
+    if (!fs.existsSync(p)) continue;
+    try {
+      const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+      if (raw && typeof raw === 'object') {
+        const out = {};
+        const entries = raw.marks || raw.scenes || raw;
+        if (Array.isArray(entries)) {
+          for (const e of entries) {
+            if (e?.scene && Number.isFinite(e.timeMs ?? e.startMs ?? e.ms)) {
+              out[e.scene] = Number(e.timeMs ?? e.startMs ?? e.ms);
+            }
+          }
+        } else if (entries && typeof entries === 'object') {
+          for (const [k, v] of Object.entries(entries)) {
+            if (Number.isFinite(Number(v))) out[k] = Number(v);
+            else if (v && typeof v === 'object' && Number.isFinite(v.startMs ?? v.timeMs)) {
+              out[k] = Number(v.startMs ?? v.timeMs);
+            }
+          }
+        }
+        if (Object.keys(out).length > 0) return out;
+      }
+    } catch {
+      // ignore malformed timing
+    }
+  }
+  return null;
+}
+
+function escapeFfmpegFilterPath(p) {
+  return String(p).replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
+}
+
+/**
+ * Speed-normalize captured WebGL video per scene segment so software-WebGL captures
+ * play at crisp, silky-smooth broadcast pacing matched to each scene's target_sec
+ * (and never shorter than its spoken VO clip + breathing margin).
+ */
+function retimeVideoPerScene({
+  rawMp4,
+  outMp4,
+  rawDurationSec,
+  scenes,
+  rawTimingMs,
+  voClipsByScene,
+  targetFps,
+  stageDir,
+}) {
+  const segments = [];
+  for (let i = 0; i < scenes.length; i++) {
+    const s = scenes[i];
+    const startSec =
+      rawTimingMs && Number.isFinite(rawTimingMs[s.scene])
+        ? Math.max(0, rawTimingMs[s.scene] / 1000)
+        : (i * rawDurationSec) / Math.max(1, scenes.length);
+    const next = scenes[i + 1];
+    const endSec =
+      next && rawTimingMs && Number.isFinite(rawTimingMs[next.scene])
+        ? Math.min(rawDurationSec, rawTimingMs[next.scene] / 1000)
+        : rawDurationSec;
+    const rawDur = Math.max(0.25, endSec - startSec);
+    const voDur = voClipsByScene.get(s.scene)?.durationSec || 0;
+    const requestedTarget = Number(s.target_sec || 0);
+    const targetDur = Math.max(requestedTarget || rawDur, voDur > 0 ? voDur + 0.32 : 0.5);
+    segments.push({ scene: s.scene, startSec, endSec, rawDur, targetDur });
+  }
+
+  const normalizedTimingMs = {};
+  const segPaths = [];
+  let cursorSec = 0;
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    const segPath = path.join(stageDir, `seg-${i}.mp4`);
+    const ptsFactor = (seg.targetDur / seg.rawDur).toFixed(6);
+    // Exact input-decoded trim -> setpts -> fps per segment (zero -ss/-to/-t ambiguity)
+    execFileSync(
+      'ffmpeg',
+      [
+        '-y',
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-i',
+        rawMp4,
+        '-an',
+        '-vf',
+        `trim=start=${seg.startSec.toFixed(3)}:end=${seg.endSec.toFixed(3)},setpts=(PTS-STARTPTS)*${ptsFactor},fps=${targetFps}`,
+        '-c:v',
+        'libx264',
+        '-preset',
+        'ultrafast',
+        '-crf',
+        '16',
+        '-pix_fmt',
+        'yuv420p',
+        segPath,
+      ],
+      { stdio: 'inherit' },
+    );
+    const actualDur = ffprobeInfo(segPath).duration_sec;
+    normalizedTimingMs[seg.scene] = Math.round(cursorSec * 1000);
+    cursorSec += actualDur;
+    segPaths.push(segPath);
+  }
+
+  // Filter-graph concat cleanly joins re-encoded segments with zero H.264 bitstream header warnings
+  const concatInputs = segPaths.flatMap((p) => ['-i', p]);
+  const concatFilter = `${segPaths.map((_, i) => `[${i}:v:0]`).join('')}concat=n=${segPaths.length}:v=1:a=0[vout]`;
+  execFileSync(
+    'ffmpeg',
+    [
+      '-y',
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      ...concatInputs,
+      '-filter_complex',
+      concatFilter,
+      '-map',
+      '[vout]',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'ultrafast',
+      '-crf',
+      '16',
+      '-pix_fmt',
+      'yuv420p',
+      outMp4,
+    ],
+    { stdio: 'inherit' },
+  );
+
+  return {
+    normalizedTimingMs,
+    durationSec: ffprobeInfo(outMp4).duration_sec,
+  };
+}
+
+async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.dir) throw new Error('--dir is required');
   const allowFallback = Boolean(args['allow-fallback']);
@@ -87,6 +237,11 @@ function main() {
     throw new Error(`Missing demo.ts or scenes.json in ${args.dir}`);
   }
 
+  const scenes = JSON.parse(fs.readFileSync(files.scenesPath, 'utf8'));
+  const hasKineticCaptions = scenes.some((s) => Boolean(s.caption || s.vo_text));
+  const hasVoText = scenes.some((s) => Boolean((s.vo_text || s.text || '').trim()));
+  const wantsSceneRetiming = scenes.some((s) => Number(s.target_sec) > 0);
+
   const toolsNodeModules = resolveToolsNodeModules();
   const outDir = resolveVideoOutDir(product, videoId);
   fs.mkdirSync(outDir, { recursive: true });
@@ -95,20 +250,38 @@ function main() {
   const targetW = qc.width || 1080;
   const targetH = qc.height || 1920;
   const targetFps = Math.max(30, qc.min_fps || 30);
-  const verticalMode = spec.vertical_mode || productConfig.vertical_mode || 'focus-crop-1080x1920';
 
-  const captureW = verticalMode === 'portrait-1080x1920' ? 540 : 1920;
-  const captureH = verticalMode === 'portrait-1080x1920' ? 960 : 1080;
-  const dsf = verticalMode === 'portrait-1080x1920' ? 2 : 1;
+  const verticalMode =
+    scenes.find((s) => s.vertical_mode)?.vertical_mode ||
+    spec.vertical_mode ||
+    productConfig.vertical_mode ||
+    'focus-crop-1080x1920';
+
+  let captureW = 1920;
+  let captureH = 1080;
+  let dsf = 1;
+  if (verticalMode === 'native-portrait-1080x1920') {
+    captureW = 1080;
+    captureH = 1920;
+    dsf = 1;
+  } else if (verticalMode === 'portrait-1080x1920') {
+    captureW = 540;
+    captureH = 960;
+    dsf = 2;
+  }
 
   // 1. Run @argo-video/cli in isolated temp stage directory
   const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), `shorts-render-${product}-${videoId}-`));
-  let rawCapturedMp4;
   try {
     fs.symlinkSync(toolsNodeModules, path.join(stageDir, 'node_modules'));
     fs.mkdirSync(path.join(stageDir, 'demos'), { recursive: true });
     fs.copyFileSync(files.demoPath, path.join(stageDir, 'demos', `${videoId}.demo.ts`));
-    fs.copyFileSync(files.scenesPath, path.join(stageDir, 'demos', `${videoId}.scenes.json`));
+    const argoScenes = scenes.map((s) => {
+      const clean = { scene: s.scene };
+      if (s.overlay) clean.overlay = s.overlay;
+      return clean;
+    });
+    fs.writeFileSync(path.join(stageDir, 'demos', `${videoId}.scenes.json`), JSON.stringify(argoScenes, null, 2));
 
     const argoConfig = `export default {
   baseURL: ${JSON.stringify(productConfig.base_url)},
@@ -125,7 +298,7 @@ function main() {
     contextOptions: { ignoreHTTPSErrors: true }
   },
   export: {
-    preset: 'fast',
+    preset: 'ultrafast',
     crf: 18
   },
   overlays: {
@@ -145,12 +318,14 @@ function main() {
       },
     });
 
-    rawCapturedMp4 = path.join(stageDir, 'videos', `${videoId}.mp4`);
+    const rawCapturedMp4 = path.join(stageDir, 'videos', `${videoId}.mp4`);
     if (!fs.existsSync(rawCapturedMp4)) {
       throw new Error(`Expected argo output missing: ${rawCapturedMp4}`);
     }
+    const rawInfo = ffprobeInfo(rawCapturedMp4);
+    const rawTimingMs = readTimingMs(stageDir, videoId);
 
-    // 2. Check optional music bed & VO / hybrid clip
+    // 2. Check human inputs & optional staged human VO WAV
     const productOutRoot = path.join(resolveOutDir(), product);
     let fallbackUsed = false;
     for (const inp of spec.human_inputs || []) {
@@ -161,31 +336,143 @@ function main() {
         fallbackUsed = true;
       }
     }
+    const humanVoRel = spec.audio_plan?.vo_human_wav;
+    const humanVoPath = humanVoRel ? path.join(productOutRoot, humanVoRel) : null;
+    const hasHumanVo = Boolean(humanVoPath && fs.existsSync(humanVoPath));
 
-    const bedPath = path.join(repoRoot(), 'assets', 'bed-108bpm.mp3');
-    const hasBed = fs.existsSync(bedPath);
-    const finalMp4 = path.join(outDir, 'final.mp4');
-    const vf = buildVerticalFilter(verticalMode, targetW, targetH);
-
-    const ffArgs = ['-y', '-hide_banner', '-loglevel', 'error', '-i', rawCapturedMp4];
-    if (hasBed) {
-      ffArgs.push('-stream_loop', '-1', '-i', bedPath);
+    // 3. Generate Kokoro-82M neural VO clips first so scene retiming guarantees zero VO overlap
+    let voClips = [];
+    let voMode = 'none';
+    if (hasHumanVo) {
+      voMode = 'human-wav';
+    } else if (hasVoText) {
+      voMode = 'kokoro-82m-local';
+      voClips = await generateSceneVoiceovers({
+        scenes,
+        toolsNodeModules,
+        outDir: stageDir,
+        voice: spec.audio_plan?.tts_voice || 'am_michael',
+        speed: spec.audio_plan?.tts_speed || 1.16,
+      });
     }
-    ffArgs.push('-vf', vf, '-r', String(targetFps), '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart');
-    if (hasBed) {
-      ffArgs.push('-map', '0:v:0', '-map', '1:a:0', '-af', 'volume=-22dB', '-c:a', 'aac', '-b:a', '192k', '-shortest');
+    const voClipsByScene = new Map(voClips.map((c) => [c.scene, c]));
+
+    // 4. Optional per-scene speed normalization (silky-smooth motion + exact duration)
+    let activeVideoMp4 = rawCapturedMp4;
+    let timingMsByScene = rawTimingMs;
+    let timelineDurationSec = rawInfo.duration_sec;
+    if (wantsSceneRetiming) {
+      const retimedMp4 = path.join(stageDir, 'retimed.mp4');
+      const retimed = retimeVideoPerScene({
+        rawMp4: rawCapturedMp4,
+        outMp4: retimedMp4,
+        rawDurationSec: rawInfo.duration_sec,
+        scenes,
+        rawTimingMs,
+        voClipsByScene,
+        targetFps,
+        stageDir,
+      });
+      activeVideoMp4 = retimedMp4;
+      timingMsByScene = retimed.normalizedTimingMs;
+      timelineDurationSec = retimed.durationSec;
+    }
+
+    // 5. Build studio audio track synced to normalized scene marks
+    const sfxEvents = [];
+    for (let i = 0; i < scenes.length; i++) {
+      const s = scenes[i];
+      if (!s.sfx) continue;
+      const cue = typeof s.sfx === 'string' ? s.sfx : s.sfx.cue;
+      const offsetSec = typeof s.sfx === 'object' && Number.isFinite(s.sfx.at) ? s.sfx.at : 0.08;
+      const markSec =
+        timingMsByScene && Number.isFinite(timingMsByScene[s.scene])
+          ? timingMsByScene[s.scene] / 1000
+          : (i * timelineDurationSec) / Math.max(1, scenes.length);
+      sfxEvents.push({ cue, atSec: markSec + offsetSec });
+    }
+
+    const masterAudioWav = path.join(stageDir, 'master-audio.wav');
+    let voPlacements = [];
+    const useStudioAudio = hasHumanVo || voClips.length > 0 || sfxEvents.length > 0;
+    if (useStudioAudio) {
+      const mixed = buildMasterAudioTrack({
+        durationSec: timelineDurationSec,
+        timingMsByScene,
+        voClips,
+        humanVoPath: hasHumanVo ? humanVoPath : null,
+        sfxEvents,
+        stageDir,
+        outWavPath: masterAudioWav,
+        musicBaseDb: spec.audio_plan?.music_bed?.base_gain_db ?? -25,
+        sfxDb: spec.audio_plan?.sfx_gain_db ?? -16,
+      });
+      voPlacements = mixed.voPlacements;
+    }
+
+    // 6. Burn kinetic ASS subtitles directly into safe zone
+    let vf = buildVerticalFilter(verticalMode, targetW, targetH);
+    let captionsMode = 'argo-overlay';
+    if (hasKineticCaptions) {
+      const assPath = path.join(stageDir, 'captions.ass');
+      const count = writeKineticAssSubtitles({
+        outPath: assPath,
+        durationSec: timelineDurationSec,
+        scenes,
+        timingMsByScene,
+        voPlacements,
+        width: targetW,
+        height: targetH,
+      });
+      if (count > 0) {
+        vf = `${vf},ass=${escapeFfmpegFilterPath(assPath)}`;
+        captionsMode = 'ass-kinetic';
+      }
+    }
+
+    // 7. Encode final 1080x1920 MP4
+    const finalMp4 = path.join(outDir, 'final.mp4');
+    const bedFallback = path.join(repoRoot(), 'assets', 'bed-108bpm.mp3');
+    const ffArgs = ['-y', '-hide_banner', '-loglevel', 'error', '-i', activeVideoMp4];
+    if (useStudioAudio) {
+      ffArgs.push('-i', masterAudioWav);
+    } else if (fs.existsSync(bedFallback)) {
+      ffArgs.push('-stream_loop', '-1', '-i', bedFallback);
+    }
+    ffArgs.push(
+      '-vf', vf,
+      '-r', String(targetFps),
+      '-c:v', 'libx264',
+      '-preset', 'fast',
+      '-crf', '18',
+      '-pix_fmt', 'yuv420p',
+      '-movflags', '+faststart',
+    );
+    if (useStudioAudio) {
+      ffArgs.push('-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '192k', '-shortest');
+    } else if (fs.existsSync(bedFallback)) {
+      ffArgs.push('-map', '0:v:0', '-map', '1:a:0', '-af', 'volume=-25dB', '-c:a', 'aac', '-b:a', '192k', '-shortest');
     } else {
       ffArgs.push('-an');
     }
     ffArgs.push(finalMp4);
     execFileSync('ffmpeg', ffArgs, { stdio: 'inherit' });
 
-    // 3. Extract cover.png (midpoint hero frame) and 4x3 contact-sheet.png
+    // 8. Extract hero cover.png (prefer section slice beat) and 4x3 contact-sheet.png
     const info = ffprobeInfo(finalMp4);
     const coverPng = path.join(outDir, 'cover.png');
     const contactSheetPng = path.join(outDir, 'contact-sheet.png');
-    const midSec = Math.max(0.2, info.duration_sec * 0.5).toFixed(2);
-    execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-ss', midSec, '-i', finalMp4, '-frames:v', '1', coverPng]);
+    let coverSec = Math.max(0.2, info.duration_sec * 0.5);
+    if (timingMsByScene?.m_sec_start !== undefined) {
+      coverSec = Math.min(info.duration_sec - 0.5, timingMsByScene.m_sec_start / 1000 + 3.2);
+    }
+    execFileSync('ffmpeg', [
+      '-y', '-hide_banner', '-loglevel', 'error',
+      '-ss', coverSec.toFixed(2),
+      '-i', finalMp4,
+      '-frames:v', '1',
+      coverPng,
+    ]);
 
     const sampleFps = Math.max(0.1, 12 / Math.max(1, info.duration_sec)).toFixed(4);
     execFileSync('ffmpeg', [
@@ -196,7 +483,7 @@ function main() {
       contactSheetPng,
     ]);
 
-    // 4. Copy iteration & review files into output bundle
+    // 9. Copy review files into output bundle
     fs.copyFileSync(files.demoPath, path.join(outDir, 'demo.ts'));
     fs.copyFileSync(files.scenesPath, path.join(outDir, 'scenes.json'));
     if (fs.existsSync(files.postCopyPath)) {
@@ -206,13 +493,18 @@ function main() {
       fs.copyFileSync(files.voScriptPath, path.join(outDir, 'vo-script.txt'));
     }
 
-    // 5. Write provenance-bound qc-receipt.json
+    // 10. Write provenance-bound qc-receipt.json
     const blackRatio = measureBlackRatio(finalMp4, info.duration_sec);
     const receipt = {
       schema_version: 'shorts.qc-receipt.v1',
       product,
       video_id: videoId,
       vertical_mode: verticalMode,
+      vo_mode: voMode,
+      vo_scene_count: voClips.length,
+      sfx_count: sfxEvents.length,
+      captions_mode: captionsMode,
+      retimed: wantsSceneRetiming,
       fallback_used: fallbackUsed,
       demo_sha256: sha256File(files.demoPath),
       scenes_sha256: sha256File(files.scenesPath),
@@ -236,4 +528,7 @@ function main() {
   }
 }
 
-main();
+main().catch((err) => {
+  console.error(err?.stack || err?.message || String(err));
+  process.exit(1);
+});
