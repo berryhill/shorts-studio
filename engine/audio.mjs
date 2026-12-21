@@ -47,6 +47,27 @@ export function synthesizeSfxWav(cue, filePath) {
   const rand = deterministicNoise(
     [...String(cue)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 17),
   );
+  if (cue === 'key_click') {
+    const dur = 0.045;
+    const n = Math.floor(SR * dur);
+    const L = new Float32Array(n);
+    const R = new Float32Array(n);
+    const baseHz = 950 + (rand() * 0.5 + 0.5) * 420;
+    for (let i = 0; i < n; i++) {
+      const t = i / SR;
+      const env = Math.exp(-t * 150);
+      const thock =
+        (Math.sin(2 * Math.PI * baseHz * t) * 0.45 +
+          Math.sin(2 * Math.PI * 260 * t) * 0.35 * Math.exp(-t * 90) +
+          rand() * 0.25 * Math.exp(-t * 280)) *
+        env *
+        0.48;
+      L[i] = thock;
+      R[i] = thock * 0.96;
+    }
+    writeWavStereo(filePath, L, R);
+    return dur;
+  }
   if (cue === 'mech_tick') {
     const dur = 0.08;
     const n = Math.floor(SR * dur);
@@ -213,6 +234,19 @@ export function normalizeSpeechText(text) {
     .trim();
 }
 
+function padWavSilence(wavBuf, padSec = 0.14) {
+  // Append trailing silence so Kokoro final syllables never clip at buffer boundary
+  if (wavBuf.length < 44) return wavBuf;
+  const sampleRate = wavBuf.readUInt32LE(24) || 24000;
+  const blockAlign = wavBuf.readUInt16LE(32) || 2;
+  const padBytes = Math.round(sampleRate * padSec) * blockAlign;
+  const out = Buffer.concat([wavBuf, Buffer.alloc(padBytes)]);
+  out.writeUInt32LE(out.length - 8, 4);
+  const dataSize = wavBuf.readUInt32LE(40) + padBytes;
+  out.writeUInt32LE(dataSize, 40);
+  return out;
+}
+
 export function probeAudioDuration(audioPath) {
   const raw = execFileSync(
     'ffprobe',
@@ -245,7 +279,7 @@ export async function generateSceneVoiceovers({
     const displayText = (entry.vo_text || entry.text || '').trim();
     const spokenText = normalizeSpeechText(displayText);
     const wavPath = path.join(outDir, `vo-${i}-${entry.scene}.wav`);
-    const wavBuf = await engine.generate(spokenText, { voice, speed });
+    const wavBuf = padWavSilence(await engine.generate(spokenText, { voice, speed }), 0.14);
     fs.writeFileSync(wavPath, wavBuf);
     const durationSec = probeAudioDuration(wavPath);
     results.push({
@@ -338,18 +372,19 @@ export function buildMasterAudioTrack({
     mixLabels.push('[vo]');
   }
 
-  // SFX cues synced to scene starts
-  const sfxLinear = Math.pow(10, sfxDb / 20).toFixed(4);
+  // SFX cues synced to scene starts (and optional per-cue volumeDb override)
   for (let i = 0; i < (sfxEvents || []).length; i++) {
     const ev = sfxEvents[i];
     const sfxPath = path.join(stageDir, `sfx-${i}-${ev.cue}.wav`);
     synthesizeSfxWav(ev.cue, sfxPath);
     const delayMs = Math.max(0, Math.round(ev.atSec * 1000));
+    const gainDb = Number.isFinite(ev.gainDb) ? ev.gainDb : sfxDb;
+    const gainLin = Math.pow(10, gainDb / 20).toFixed(4);
     const idx = inputs.length / 2;
     inputs.push('-i', sfxPath);
     const lbl = `sfx${i}`;
     filterParts.push(
-      `[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${sfxLinear},adelay=${delayMs}|${delayMs}[${lbl}]`,
+      `[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${gainLin},adelay=${delayMs}|${delayMs}[${lbl}]`,
     );
     mixLabels.push(`[${lbl}]`);
   }

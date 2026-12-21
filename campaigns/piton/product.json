@@ -5,7 +5,7 @@
   "base_url": "https://silas-workstation.taild7c550.ts.net:8445",
   "health_url": "https://silas-workstation.taild7c550.ts.net:8445/",
   "capture_mode": "browser-ui",
-  "vertical_mode": "native-portrait-1080x1920",
+  "vertical_mode": "cinema-desktop-1080x1920",
   "default_fps": 30,
   "ui_selectors": {
     "focus_mode_button": "button:has-text('Focus')",

@@ -7,6 +7,18 @@ Product-agnostic, multi-product vertical **9:16 Shorts factory** orchestrated by
 - **One Graph, many products:** All 4 Charters in `aegis/` allowlist `repo.allow:berryhill/shorts-studio` only. Product-specific URLs, framing modes, and factual guardrails live strictly under `campaigns/<product>/`.
 - **Fail-closed provenance:** `engine/render.mjs` stamps `demo_sha256`, `scenes_sha256`, `spec_sha256`, and `final_mp4_sha256` into `$SHORTS_OUT_DIR/<product>/<video_id>/qc-receipt.json`; `engine/verify-qc.mjs` independently hashes candidate source files and runs `ffprobe` + `blackdetect`.
 
+## Start a New Short from a 1-Line Prompt / Idea
+
+```sh
+# 1. Authenticate as principal (15-minute fresh window)
+eval "$(/home/silas/.local/bin/aegis --config /home/silas/.aegis/aegis.yaml auth login)"
+
+# 2. Launch a brand-new Short from a 1-line prompt (creates spec on an isolated branch,
+#    opens the video with an animated typing Prompt Hook, lets Aegis author demo.ts/VO/captions,
+#    captures live UI, renders 1080x1920 MP4, and runs independent QC):
+node aegis/new-short.mjs --product piton --prompt "Build a reinforced concrete pier foundation with rebar X-Ray and zero clashes — in Chrome." --video pier-xray --run
+```
+
 ## Live Aegis `shorts-factory-v2` Bootstrap & Run
 
 ```bash

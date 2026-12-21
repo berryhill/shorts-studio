@@ -25,13 +25,13 @@ export function buildSubmitPayload({
     throw new Error('product and video are required');
   }
   const specPath = `campaigns/${product}/specs/${video}.spec.json`;
-  const prevCwd = process.cwd();
-  let ctx;
-  try {
-    process.chdir(SCRIPT_REPO_ROOT);
-    ctx = loadCampaignContext({ product, specPath });
-  } finally {
-    process.chdir(prevCwd);
+  const productConfigPath = `campaigns/${product}/product.json`;
+  const guardrailsPath = `campaigns/${product}/guardrails.json`;
+  if (!fs.existsSync(path.join(SCRIPT_REPO_ROOT, productConfigPath))) {
+    throw new Error(`Missing product config: ${productConfigPath}`);
+  }
+  if (!fs.existsSync(path.join(SCRIPT_REPO_ROOT, guardrailsPath))) {
+    throw new Error(`Missing guardrails config: ${guardrailsPath}`);
   }
   const vdir = `campaigns/${product}/${video}/`;
 
@@ -47,7 +47,11 @@ export function buildSubmitPayload({
   // Include any already-authored campaign files in context_files so check-first
   // editorial review (model.advice.v1) and Laya grading (decision.rubric.v1)
   // always inspect the full authoritative script/captions/copy even on Pass 0.
-  const contextFiles = [ctx.productConfigPath, ctx.guardrailsPath, specPath];
+  const contextFiles = [productConfigPath, guardrailsPath, specPath];
+  const guideRel = `campaigns/${product}/authoring-guide.md`;
+  if (fs.existsSync(path.join(SCRIPT_REPO_ROOT, guideRel))) {
+    contextFiles.push(guideRel);
+  }
   for (const name of AUTHORED_FILES) {
     const rel = `${vdir}${name}`;
     if (fs.existsSync(path.join(SCRIPT_REPO_ROOT, rel))) {

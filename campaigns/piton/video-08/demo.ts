@@ -35,7 +35,7 @@ function easeInOutCubic(t: number): number {
 }
 
 test('video-08', async ({ page, narration }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
 
   // 1. Open existing Nested Bench Vise starter project (or create once if absent)
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -107,14 +107,14 @@ test('video-08', async ({ page, narration }) => {
     }
   };
 
-  // Fit model cleanly centered, then zoom closer so Bench Vise fills ~75% of portrait hero box
+  // Fit model cleanly centered on 1920x1080 desktop viewport (cinema camera handles zoom/pan!)
   await page.evaluate(() => {
     window.pitonBridge?.setCamera?.('iso');
     window.pitonBridge?.setCamera?.('fit');
   });
   await page.waitForTimeout(450);
-  await zoomCloser(6);
-  await page.waitForTimeout(450);
+  await zoomCloser(2);
+  await page.waitForTimeout(400);
 
   const dragOrbit = async (dxTotal: number, dyTotal: number, steps: number, stepMs: number) => {
     const box = await canvas.boundingBox();
@@ -139,10 +139,10 @@ test('video-08', async ({ page, narration }) => {
   await narration.startRecording(page);
 
   // =========================================================================
-  // SCENE 1 (target 6.4s): Live SE(3) Kinematics — lead-screw 0 -> 1080 -> 360 deg
+  // SCENE 1 (target 5.6s): Live SE(3) Kinematics — lead-screw 0 -> 1080 -> 360 deg
   // =========================================================================
   narration.mark('m_drive_start');
-  const driveUp = 16;
+  const driveUp = 11;
   for (let i = 1; i <= driveUp; i++) {
     const deg = 1080 * easeInOutCubic(i / driveUp);
     await page.evaluate((v) => {
@@ -154,9 +154,9 @@ test('video-08', async ({ page, narration }) => {
         pivot: [30, 0, 26],
       });
     }, deg);
-    await page.waitForTimeout(40);
+    await page.waitForTimeout(30);
   }
-  const driveBack = 12;
+  const driveBack = 8;
   for (let i = 1; i <= driveBack; i++) {
     const deg = 1080 - 720 * easeInOutCubic(i / driveBack);
     await page.evaluate((v) => {
@@ -168,62 +168,62 @@ test('video-08', async ({ page, narration }) => {
         pivot: [30, 0, 26],
       });
     }, deg);
-    await page.waitForTimeout(40);
+    await page.waitForTimeout(30);
   }
-  await dragOrbit(90, -16, 8, 35);
+  await dragOrbit(90, -16, 6, 30);
 
   // =========================================================================
-  // SCENE 2 (target 7.4s): Smooth Exploded View ramp 0 -> 1.0 + orbit + reassemble
+  // SCENE 2 (target 6.6s): Smooth Exploded View ramp 0 -> 1.0 + orbit + reassemble
   // =========================================================================
   narration.mark('m_explode_start');
   await page.evaluate(() => {
     window.pitonBridge?.driveMotion?.({ occurrenceId: 'lead-screw', mode: 'reset' });
   });
-  const expOut = 14;
+  const expOut = 10;
   for (let i = 1; i <= expOut; i++) {
     const f = easeInOutCubic(i / expOut);
     await page.evaluate((val) => {
       window.pitonBridge?.setExplodedView?.(val);
     }, f);
-    await page.waitForTimeout(40);
+    await page.waitForTimeout(30);
   }
-  await dragOrbit(-140, 20, 10, 40);
-  const expIn = 10;
+  await dragOrbit(-140, 20, 7, 30);
+  const expIn = 7;
   for (let i = 1; i <= expIn; i++) {
     const f = 1 - easeInOutCubic(i / expIn);
     await page.evaluate((val) => {
       window.pitonBridge?.setExplodedView?.(val);
     }, f);
-    await page.waitForTimeout(40);
+    await page.waitForTimeout(30);
   }
 
   // =========================================================================
-  // SCENE 3 (target 7.2s): Multi-Color OCCT Section Slice sweep XZ +34 -> -6 -> +2
-  // (stays inside solid geometry so interior stencil caps shine the whole beat)
+  // SCENE 3 (target 6.4s): Multi-Color OCCT Section Slice sweep XZ +22 -> -6 -> +2
+  // (starts already biting cleanly into solid geometry — zero paper-thin frames)
   // =========================================================================
   narration.mark('m_sec_start');
-  const secSweep = 16;
+  const secSweep = 10;
   for (let i = 0; i <= secSweep; i++) {
-    const offset = 34 - 40 * easeInOutCubic(i / secSweep);
+    const offset = 22 - 28 * easeInOutCubic(i / secSweep);
     await page.evaluate((off) => {
       window.pitonBridge?.setSectionView?.({ enabled: true, plane: 'XZ', offset: off, flip: false });
     }, offset);
-    await page.waitForTimeout(45);
+    await page.waitForTimeout(35);
   }
-  const secCenter = 8;
+  const secCenter = 5;
   for (let i = 1; i <= secCenter; i++) {
     const offset = -6 + 8 * easeInOutCubic(i / secCenter);
     await page.evaluate((off) => {
       window.pitonBridge?.setSectionView?.({ enabled: true, plane: 'XZ', offset: off, flip: false });
     }, offset);
-    await page.waitForTimeout(45);
+    await page.waitForTimeout(35);
   }
-  await dragOrbit(120, -18, 10, 40);
+  await dragOrbit(120, -18, 7, 30);
 
   // =========================================================================
-  // SCENE 4 (target 6.6s): Studio PBR Realistic Finale + Hero Orbit
+  // SCENE 4 (target 5.8s): Studio PBR Realistic Finale + Hero Orbit
+  // Switch viewport BEFORE marking m_pbr_start so white studio snaps right on beat!
   // =========================================================================
-  narration.mark('m_pbr_start');
   await page.evaluate(() => {
     window.pitonBridge?.setSectionView?.({ enabled: false });
     window.pitonBridge?.setViewportStyle?.({
@@ -235,7 +235,9 @@ test('video-08', async ({ page, narration }) => {
     window.pitonBridge?.setCamera?.('fit');
   });
   await page.waitForTimeout(400);
-  await zoomCloser(3);
-  await dragOrbit(190, -24, 14, 45);
-  await page.waitForTimeout(500);
+  await zoomCloser(2);
+  await page.waitForTimeout(150);
+  narration.mark('m_pbr_start');
+  await dragOrbit(190, -24, 10, 35);
+  await page.waitForTimeout(350);
 });
