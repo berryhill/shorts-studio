@@ -26,9 +26,9 @@ fs.chmodSync(keyPath, 0o600);
 process.stdout.write(pub.export({ type: "spki", format: "der" }).subarray(-32).toString("hex"));
 ' "$KEY_FILE")"
 
-if [[ -z "${AEGIS_PRINCIPAL_SESSION:-}" ]]; then
-  eval "$("$AEGIS_BIN" --config "$AEGIS_CONFIG" auth login)"
-fi
+# Always mint a fresh principal session (avoids 403 from stale >15m shell tokens).
+unset AEGIS_PRINCIPAL_SESSION AEGIS_AGENT_ID AEGIS_AGENT_KEY_FILE
+eval "$("$AEGIS_BIN" --config "$AEGIS_CONFIG" auth login)"
 
 "$AEGIS_BIN" \
   --config "$AEGIS_CONFIG" \
