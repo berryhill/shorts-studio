@@ -25,6 +25,7 @@
     "window.pitonBridge.setExplodedView(factor)",
     "window.pitonBridge.setSectionView({ enabled, plane: 'XY'|'XZ'|'YZ', offset, flip })",
     "window.pitonBridge.setViewportStyle({ displayMode: 'engineering'|'shaded'|'realistic', environment: 'dark-cad'|'daylight'|'studio', showEdges, showGrid })",
+    "window.pitonBridge.setAssemblyVisibility({ preset: 'solid'|'rebar-xray'|'cage-only'|'concrete-only' })",
     "window.pitonBridge.setCamera('iso'|'front'|'top'|'fit')"
   ]
 }
