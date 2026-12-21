@@ -38,7 +38,16 @@ await page.waitForFunction(
   null,
   { timeout: 60_000 },
 );
-await page.waitForTimeout(2500); // allow OCCT B-rep meshes to finish WebGL upload
+await page.waitForTimeout(3000); // allow all OCCT B-rep solids (e.g. top I-beams) to finish WebGL upload
+// Wait until checkInterference() succeeds before asserting 0 clashes & starting capture
+await page.waitForFunction(
+  async () => {
+    const clash = await (window as any).pitonBridge?.checkInterference?.();
+    return Boolean(clash?.ok && (clash?.data?.checkedPairCount || 0) > 0);
+  },
+  null,
+  { timeout: 60_000 },
+);
 ```
 **NEVER** check `Object.keys(info).length > 0`! Every `pitonBridge` call returns `{ ok: boolean, data?: ..., error?: ... }`, so `Object.keys` is ALWAYS non-empty even when `ok: false`!
 

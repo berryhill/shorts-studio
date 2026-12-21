@@ -259,8 +259,8 @@ async function main() {
     productConfig.vertical_mode ||
     'focus-crop-1080x1920';
 
-  let captureW = 1920;
-  let captureH = 1080;
+  let captureW = Number(spec.capture_width || 1280);
+  let captureH = Number(spec.capture_height || 720);
   let dsf = 1;
   if (verticalMode === 'native-portrait-1080x1920') {
     captureW = 1080;
@@ -295,9 +295,21 @@ async function main() {
     fps: ${targetFps},
     browser: 'chromium',
     captureMode: 'jpeg-stitch',
+    jpegQuality: 80,
     deviceScaleFactor: ${dsf},
     cursorHighlight: { mode: 'click' },
-    contextOptions: { ignoreHTTPSErrors: true }
+    contextOptions: {
+      ignoreHTTPSErrors: true,
+      launchOptions: {
+        args: [
+          '--use-gl=angle',
+          '--use-angle=vulkan',
+          '--enable-features=Vulkan',
+          '--enable-webgl',
+          '--ignore-gpu-blocklist'
+        ]
+      }
+    }
   },
   export: {
     preset: 'ultrafast',
