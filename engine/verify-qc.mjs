@@ -60,6 +60,49 @@ function measureBlackRatio(mp4Path, durationSec) {
   return durationSec > 0 ? Number((totalBlack / durationSec).toFixed(4)) : 0;
 }
 
+function median(nums) {
+  if (!nums.length) return 0;
+  const sorted = [...nums].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+function measureViewportVisualSignal(mp4Path, durationSec) {
+  const startSec = Math.min(4, Math.max(0, durationSec * 0.2));
+  const spanSec = Math.max(2, durationSec - startSec - 1);
+  const res = spawnSync(
+    'ffmpeg',
+    [
+      '-hide_banner',
+      '-ss', String(Number(startSec.toFixed(2))),
+      '-t', String(Number(spanSec.toFixed(2))),
+      '-i', mp4Path,
+      '-vf', 'fps=1,crop=iw*0.70:ih*0.32:iw*0.15:ih*0.24,signalstats,metadata=print:file=-',
+      '-an',
+      '-f', 'null',
+      '-',
+    ],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  );
+  if (res.status !== 0) {
+    throw new Error(`ffmpeg signalstats failed (exit ${res.status}): ${res.stderr || ''}`);
+  }
+  const combined = `${res.stdout || ''}\n${res.stderr || ''}`;
+  const ymax = [];
+  const satmax = [];
+  for (const m of combined.matchAll(/lavfi\.signalstats\.YMAX=([0-9.]+)/g)) {
+    ymax.push(Number(m[1]));
+  }
+  for (const m of combined.matchAll(/lavfi\.signalstats\.SATMAX=([0-9.]+)/g)) {
+    satmax.push(Number(m[1]));
+  }
+  return {
+    samples: ymax.length,
+    median_ymax: Number(median(ymax).toFixed(1)),
+    median_satmax: Number(median(satmax).toFixed(1)),
+  };
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.dir) throw new Error('--dir is required');
@@ -142,6 +185,16 @@ function main() {
     errors.push(`black_frame_ratio ${blackRatio} > max ${maxBlack}`);
   }
 
+  // 4. Non-empty viewport visual signal gate (catches blank/unloaded 3D grid captures)
+  const signal = measureViewportVisualSignal(finalMp4, info.duration_sec);
+  const minYmax = qc.min_viewport_ymax ?? 140;
+  const minSatmax = qc.min_viewport_satmax ?? 40;
+  if (signal.samples > 0 && signal.median_ymax < minYmax && signal.median_satmax < minSatmax) {
+    errors.push(
+      `empty_viewport_detected: central viewport looks like a blank dark grid (median_ymax=${signal.median_ymax} < ${minYmax} and median_satmax=${signal.median_satmax} < ${minSatmax})`,
+    );
+  }
+
   if (errors.length > 0) {
     console.error('verify-qc FAILED:\n- ' + errors.join('\n- '));
     process.exit(1);
@@ -159,6 +212,7 @@ function main() {
         duration_sec: info.duration_sec,
         size_bytes: info.size_bytes,
         black_frame_ratio: blackRatio,
+        viewport_signal: signal,
         demo_sha256: actualDemoSha,
         final_mp4_sha256: actualMp4Sha,
       },

@@ -111,6 +111,26 @@ function main() {
     errors.push('spec.audio_plan.vo_script is defined, but scenes.json has zero vo_text/text narration entries');
   }
 
+  // 2b. Piton-specific anti-empty-viewport & bridge-API contract checks
+  if (product === 'piton') {
+    if (/\brebar_xray\b/.test(demoSrc)) {
+      errors.push('demo.ts uses invalid preset "rebar_xray" (underscore); Piton requires hyphenated "rebar-xray"');
+    }
+    if (/Object\.keys\s*\(/.test(demoSrc) && demoSrc.includes('inspectAssembly')) {
+      errors.push(
+        'demo.ts must NOT use Object.keys() on pitonBridge.inspectAssembly() (error envelopes also have keys); check res?.ok && (res.data?.assembly?.occurrences?.length || res.data?.occurrences?.length || 0) >= 4',
+      );
+    }
+    if (demoSrc.includes('pitonBridge') && !/(?:\\\/|\/)documents(?:\\\/|\/)/.test(demoSrc)) {
+      errors.push(
+        'demo.ts must navigate into a Piton document (/projects/.../documents/...) and await page.waitForURL(/\\/projects\\/.*\\/documents\\//) so it never records an empty project page',
+      );
+    }
+    if (demoSrc.includes('inspectAssembly') && !/\.ok\b/.test(demoSrc)) {
+      errors.push('demo.ts must verify res?.ok on pitonBridge responses before starting capture');
+    }
+  }
+
   // 3. Guardrails forbidden terms + universal secret/PII/host-path scan across authored files
   const scanTargets = [
     ['demo.ts', demoSrc],
