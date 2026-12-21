@@ -2,10 +2,10 @@
   {
     "scene": "m_drive_start",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "prompt": "Build a bench vise with a live lead screw, exploded view, and multi-color section slice — right inside Chrome.",
+    "prompt": "Build a bench vise with a live lead screw, exploded view, and multi-color section slice.",
     "target_sec": 5.6,
     "caption": "WAIT... THIS IS IN A BROWSER?",
-    "vo_text": "Wait—this isn't SolidWorks or Fusion. It's real parametric CAD running locally in Chrome.",
+    "vo_text": "Wait—this isn't SolidWorks or Fusion. It's real parametric CAD running locally in your browser.",
     "sfx": {
       "cue": "mech_tick",
       "at": 0.1
