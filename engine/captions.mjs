@@ -82,8 +82,8 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Headline,Noto Sans,56,&H00FFFFFF,&H001BB3F5,&H000D1117,&H90000000,-1,0,0,0,100,100,0,0,1,5,3,2,90,90,480,1
-Style: Spoken,Noto Sans,42,&H00F1F5F9,&H001BB3F5,&H000D1117,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,90,90,355,1
+Style: Headline,Noto Sans,56,&H00FFFFFF,&H001BB3F5,&H000D1117,&H90000000,-1,0,0,0,100,100,0,0,1,5,3,2,90,90,455,1
+Style: Spoken,Noto Sans,42,&H00F1F5F9,&H001BB3F5,&H000D1117,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,90,90,335,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

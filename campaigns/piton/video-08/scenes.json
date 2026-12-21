@@ -1,43 +1,68 @@
 [
   {
     "scene": "m_drive_start",
-    "vertical_mode": "native-portrait-1080x1920",
-    "target_sec": 6.4,
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "prompt": "Build a bench vise with a live lead screw, exploded view, and multi-color section slice — right inside Chrome.",
+    "target_sec": 5.6,
     "caption": "WAIT... THIS IS IN A BROWSER?",
     "vo_text": "Wait—this isn't SolidWorks or Fusion. It's real parametric CAD running locally in Chrome.",
     "sfx": {
       "cue": "mech_tick",
       "at": 0.1
-    }
+    },
+    "camera": [
+      { "t": 0.0,  "zoom": 1.02, "cx": 0.50, "cy": 0.50 },
+      { "t": 0.24, "zoom": 1.05, "cx": 0.50, "cy": 0.50 },
+      { "t": 0.68, "zoom": 2.25, "cx": 0.56, "cy": 0.52 },
+      { "t": 1.0,  "zoom": 2.15, "cx": 0.46, "cy": 0.52 }
+    ]
   },
   {
     "scene": "m_explode_start",
-    "target_sec": 7.4,
+    "target_sec": 6.6,
     "caption": "LIVE MATES + EXPLODED VIEWS",
-    "vo_text": "OpenCASCADE in WebAssembly, live mechanical mates you can actually drive, and smooth exploded assemblies.",
+    "vo_text": "OpenCASCADE in WebAssembly, live mechanical mates you can drive, and smooth exploded assemblies.",
     "sfx": {
       "cue": "air_whoosh",
       "at": 0.1
-    }
+    },
+    "camera": [
+      { "t": 0.0,  "zoom": 2.10, "cx": 0.48, "cy": 0.52 },
+      { "t": 0.40, "zoom": 1.32, "cx": 0.50, "cy": 0.48 },
+      { "t": 0.78, "zoom": 1.55, "cx": 0.55, "cy": 0.50 },
+      { "t": 1.0,  "zoom": 1.50, "cx": 0.49, "cy": 0.52 }
+    ]
   },
   {
     "scene": "m_sec_start",
-    "target_sec": 7.2,
+    "target_sec": 6.4,
     "caption": "MULTI-COLOR OCCT SECTION SLICE",
     "vo_text": "Sweep a multi-color section plane right through the moving parts—exact interference checks built in.",
     "sfx": {
       "cue": "air_slice",
       "at": 0.1
-    }
+    },
+    "camera": [
+      { "t": 0.0,  "zoom": 1.55, "cx": 0.50, "cy": 0.52 },
+      { "t": 0.35, "zoom": 2.40, "cx": 0.47, "cy": 0.53 },
+      { "t": 0.80, "zoom": 2.30, "cx": 0.55, "cy": 0.53 },
+      { "t": 1.0,  "zoom": 2.05, "cx": 0.50, "cy": 0.52 }
+    ]
   },
   {
     "scene": "m_pbr_start",
-    "target_sec": 6.4,
+    "target_sec": 5.8,
     "caption": "OPEN-SOURCE BROWSER CAD. PITON.",
     "vo_text": "Zero install, zero cloud lock-in. Follow along—next we scale up to full walls and real land.",
     "sfx": {
       "cue": "confirm_chime",
-      "at": 0.2
-    }
+      "at": 0.15
+    },
+    "camera": [
+      { "t": 0.0,  "zoom": 2.15, "cx": 0.50, "cy": 0.52 },
+      { "t": 0.48, "zoom": 1.50, "cx": 0.53, "cy": 0.50 },
+      { "t": 0.88, "zoom": 1.02, "cx": 0.50, "cy": 0.50 },
+      { "t": 1.0,  "zoom": 1.02, "cx": 0.50, "cy": 0.50 }
+    ]
   }
 ]

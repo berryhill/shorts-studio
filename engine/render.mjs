@@ -7,7 +7,9 @@ import {
   buildMasterAudioTrack,
   generateSceneVoiceovers,
 } from './audio.mjs';
+import { applyDesktopCinemaCamera } from './camera.mjs';
 import { writeKineticAssSubtitles } from './captions.mjs';
+import { renderPromptHookIntro } from './prompt-hook.mjs';
 import {
   loadCampaignContext,
   parseArgs,
@@ -149,7 +151,7 @@ function retimeVideoPerScene({
     const rawDur = Math.max(0.25, endSec - startSec);
     const voDur = voClipsByScene.get(s.scene)?.durationSec || 0;
     const requestedTarget = Number(s.target_sec || 0);
-    const targetDur = Math.max(requestedTarget || rawDur, voDur > 0 ? voDur + 0.32 : 0.5);
+    const targetDur = Math.max(requestedTarget || rawDur, voDur > 0 ? voDur + 0.2 : 0.5);
     segments.push({ scene: s.scene, startSec, endSec, rawDur, targetDur });
   }
 
@@ -352,7 +354,7 @@ async function main() {
         toolsNodeModules,
         outDir: stageDir,
         voice: spec.audio_plan?.tts_voice || 'am_michael',
-        speed: spec.audio_plan?.tts_speed || 1.16,
+        speed: spec.audio_plan?.tts_speed || 1.2,
       });
     }
     const voClipsByScene = new Map(voClips.map((c) => [c.scene, c]));
@@ -378,8 +380,114 @@ async function main() {
       timelineDurationSec = retimed.durationSec;
     }
 
-    // 5. Build studio audio track synced to normalized scene marks
+    // 4a. Optional Desktop Cinema Pan-and-Zoom Camera (1920x1080 desktop -> dynamic 1080x1920 scan/zoom)
+    let alreadyVertical1080x1920 = false;
+    if (verticalMode === 'cinema-desktop-1080x1920') {
+      const cinemaMp4 = path.join(stageDir, 'cinema-desktop.mp4');
+      applyDesktopCinemaCamera({
+        inMp4: activeVideoMp4,
+        outMp4: cinemaMp4,
+        durationSec: timelineDurationSec,
+        scenes,
+        timingMsByScene,
+        targetW,
+        targetH,
+        fps: targetFps,
+        desktopW: captureW,
+        desktopH: captureH,
+      });
+      activeVideoMp4 = cinemaMp4;
+      timelineDurationSec = ffprobeInfo(cinemaMp4).duration_sec;
+      alreadyVertical1080x1920 = true;
+    }
+
+    // 4b. Optional animated Prompt / Idea Hook intro (2.4s) prepended over blurred frame 0
+    const promptHookText =
+      spec.prompt ||
+      spec.prompt_hook?.text ||
+      scenes.find((s) => s.prompt)?.prompt ||
+      '';
+    const promptHookBadge =
+      spec.prompt_hook?.badge ||
+      `${(productConfig.product_id || product).toUpperCase()}  ·  PROMPT → LIVE BUILD`;
+    let introDurationSec = 0;
+    let promptHookMeta = null;
+    if (promptHookText) {
+      const firstFrameJpg = path.join(stageDir, 'first-frame.jpg');
+      execFileSync('ffmpeg', [
+        '-y', '-hide_banner', '-loglevel', 'error',
+        '-i', activeVideoMp4,
+        '-frames:v', '1',
+        '-q:v', '3',
+        firstFrameJpg,
+      ]);
+      const hookMp4 = path.join(stageDir, 'prompt-hook.mp4');
+      promptHookMeta = await renderPromptHookIntro({
+        promptText: promptHookText,
+        badgeText: promptHookBadge,
+        firstFrameJpgPath: firstFrameJpg,
+        toolsNodeModules,
+        stageDir,
+        outMp4Path: hookMp4,
+        width: targetW,
+        height: targetH,
+        fps: targetFps,
+        durationSec: Number(spec.prompt_hook?.duration_sec || 2.4),
+      });
+      if (promptHookMeta) {
+        let mainVerticalMp4 = activeVideoMp4;
+        if (!alreadyVertical1080x1920) {
+          mainVerticalMp4 = path.join(stageDir, 'main-scaled.mp4');
+          execFileSync('ffmpeg', [
+            '-y', '-hide_banner', '-loglevel', 'error',
+            '-i', activeVideoMp4,
+            '-an',
+            '-vf', `${buildVerticalFilter(verticalMode, targetW, targetH)},fps=${targetFps}`,
+            '-c:v', 'libx264',
+            '-preset', 'ultrafast',
+            '-crf', '16',
+            '-pix_fmt', 'yuv420p',
+            mainVerticalMp4,
+          ]);
+        }
+        const withIntroMp4 = path.join(stageDir, 'with-intro.mp4');
+        execFileSync('ffmpeg', [
+          '-y', '-hide_banner', '-loglevel', 'error',
+          '-i', hookMp4,
+          '-i', mainVerticalMp4,
+          '-filter_complex', '[0:v:0][1:v:0]concat=n=2:v=1:a=0[vout]',
+          '-map', '[vout]',
+          '-c:v', 'libx264',
+          '-preset', 'ultrafast',
+          '-crf', '16',
+          '-pix_fmt', 'yuv420p',
+          withIntroMp4,
+        ]);
+        alreadyVertical1080x1920 = true;
+        introDurationSec = ffprobeInfo(hookMp4).duration_sec;
+        const shiftedTiming = {};
+        for (let i = 0; i < scenes.length; i++) {
+          const sid = scenes[i].scene;
+          const prevMs =
+            timingMsByScene && Number.isFinite(timingMsByScene[sid])
+              ? timingMsByScene[sid]
+              : Math.round(((i * timelineDurationSec) / Math.max(1, scenes.length)) * 1000);
+          shiftedTiming[sid] = prevMs + Math.round(introDurationSec * 1000);
+        }
+        timingMsByScene = shiftedTiming;
+        activeVideoMp4 = withIntroMp4;
+        timelineDurationSec = ffprobeInfo(withIntroMp4).duration_sec;
+      }
+    }
+
+    // 5. Build studio audio track synced to normalized scene marks (including typing clicks)
     const sfxEvents = [];
+    if (promptHookMeta) {
+      for (const kt of promptHookMeta.keyClickTimesSec || []) {
+        sfxEvents.push({ cue: 'key_click', atSec: kt, gainDb: -19 });
+      }
+      sfxEvents.push({ cue: 'mech_tick', atSec: promptHookMeta.sendClickSec, gainDb: -14 });
+    }
     for (let i = 0; i < scenes.length; i++) {
       const s = scenes[i];
       if (!s.sfx) continue;
@@ -388,7 +496,7 @@ async function main() {
       const markSec =
         timingMsByScene && Number.isFinite(timingMsByScene[s.scene])
           ? timingMsByScene[s.scene] / 1000
-          : (i * timelineDurationSec) / Math.max(1, scenes.length);
+          : introDurationSec + (i * (timelineDurationSec - introDurationSec)) / Math.max(1, scenes.length);
       sfxEvents.push({ cue, atSec: markSec + offsetSec });
     }
 
@@ -411,7 +519,9 @@ async function main() {
     }
 
     // 6. Burn kinetic ASS subtitles directly into safe zone
-    let vf = buildVerticalFilter(verticalMode, targetW, targetH);
+    let vf = alreadyVertical1080x1920
+      ? `scale=${targetW}:${targetH}:flags=lanczos,setsar=1`
+      : buildVerticalFilter(verticalMode, targetW, targetH);
     let captionsMode = 'argo-overlay';
     if (hasKineticCaptions) {
       const assPath = path.join(stageDir, 'captions.ass');
@@ -504,6 +614,8 @@ async function main() {
       vo_scene_count: voClips.length,
       sfx_count: sfxEvents.length,
       captions_mode: captionsMode,
+      prompt_hook_enabled: Boolean(promptHookMeta),
+      prompt_hook_text: promptHookText || undefined,
       retimed: wantsSceneRetiming,
       fallback_used: fallbackUsed,
       demo_sha256: sha256File(files.demoPath),
