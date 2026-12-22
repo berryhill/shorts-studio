@@ -139,15 +139,17 @@ function retimeVideoPerScene({
   const segments = [];
   for (let i = 0; i < scenes.length; i++) {
     const s = scenes[i];
-    const startSec =
+    const rawStart =
       rawTimingMs && Number.isFinite(rawTimingMs[s.scene])
         ? Math.max(0, rawTimingMs[s.scene] / 1000)
         : (i * rawDurationSec) / Math.max(1, scenes.length);
+    const startSec = Math.min(Math.max(0, rawDurationSec - 0.35), rawStart);
     const next = scenes[i + 1];
-    const endSec =
+    const rawEnd =
       next && rawTimingMs && Number.isFinite(rawTimingMs[next.scene])
         ? Math.min(rawDurationSec, rawTimingMs[next.scene] / 1000)
         : rawDurationSec;
+    const endSec = Math.min(rawDurationSec, Math.max(startSec + 0.25, rawEnd));
     const rawDur = Math.max(0.25, endSec - startSec);
     const voDur = voClipsByScene.get(s.scene)?.durationSec || 0;
     const requestedTarget = Number(s.target_sec || 0);
@@ -272,6 +274,14 @@ function retimeVideoPerScene({
   return {
     normalizedTimingMs,
     durationSec: ffprobeInfo(outMp4).duration_sec,
+    segments: segments.map((seg) => ({
+      scene: seg.scene,
+      raw_start_sec: Number(seg.startSec.toFixed(3)),
+      raw_end_sec: Number(seg.endSec.toFixed(3)),
+      raw_dur_sec: Number(seg.rawDur.toFixed(3)),
+      target_dur_sec: Number(seg.targetDur.toFixed(3)),
+      tail_realtime_sec: seg.tailReal,
+    })),
   };
 }
 
@@ -371,7 +381,12 @@ async function main() {
     fs.writeFileSync(path.join(stageDir, 'argo.config.mjs'), argoConfig);
 
     const argoBin = path.join(toolsNodeModules, '@argo-video', 'cli', 'bin', 'argo.js');
-    execFileSync(process.execPath, [argoBin, 'pipeline', videoId], {
+    const useDirectRecord =
+      wantsSceneRetiming ||
+      hasKineticCaptions ||
+      hasVoText ||
+      verticalMode === 'cinema-desktop-1080x1920';
+    execFileSync(process.execPath, [argoBin, useDirectRecord ? 'record' : 'pipeline', videoId], {
       cwd: stageDir,
       stdio: 'inherit',
       env: {
@@ -380,9 +395,19 @@ async function main() {
       },
     });
 
-    const rawCapturedMp4 = path.join(stageDir, 'videos', `${videoId}.mp4`);
-    if (!fs.existsSync(rawCapturedMp4)) {
-      throw new Error(`Expected argo output missing: ${rawCapturedMp4}`);
+    const rawCandidates = useDirectRecord
+      ? [
+          path.join(stageDir, '.argo', videoId, 'video.mp4'),
+          path.join(stageDir, '.argo', videoId, 'video.webm'),
+          path.join(stageDir, 'videos', `${videoId}.mp4`),
+        ]
+      : [
+          path.join(stageDir, 'videos', `${videoId}.mp4`),
+          path.join(stageDir, '.argo', videoId, 'video.mp4'),
+        ];
+    const rawCapturedMp4 = rawCandidates.find((p) => fs.existsSync(p));
+    if (!rawCapturedMp4) {
+      throw new Error(`Expected argo output missing; checked: ${rawCandidates.join(', ')}`);
     }
     const rawInfo = ffprobeInfo(rawCapturedMp4);
     const rawTimingMs = readTimingMs(stageDir, videoId);
@@ -423,6 +448,7 @@ async function main() {
     let activeVideoMp4 = rawCapturedMp4;
     let timingMsByScene = rawTimingMs;
     let timelineDurationSec = rawInfo.duration_sec;
+    let retimedSegments = null;
     if (wantsSceneRetiming) {
       const retimedMp4 = path.join(stageDir, 'retimed.mp4');
       const retimed = retimeVideoPerScene({
@@ -438,6 +464,7 @@ async function main() {
       activeVideoMp4 = retimedMp4;
       timingMsByScene = retimed.normalizedTimingMs;
       timelineDurationSec = retimed.durationSec;
+      retimedSegments = retimed.segments;
     }
 
     // 4a. Optional Desktop Cinema Pan-and-Zoom Camera (1920x1080 desktop -> dynamic 1080x1920 scan/zoom)
@@ -692,6 +719,9 @@ async function main() {
       prompt_hook_enabled: Boolean(promptHookMeta),
       prompt_hook_text: promptHookText || undefined,
       retimed: wantsSceneRetiming,
+      raw_duration_sec: rawInfo.duration_sec,
+      raw_timing_ms: rawTimingMs || undefined,
+      retimed_segments: retimedSegments || undefined,
       fallback_used: fallbackUsed,
       demo_sha256: sha256File(files.demoPath),
       scenes_sha256: sha256File(files.scenesPath),

@@ -20,7 +20,7 @@
     "scene": "m_explode_start",
     "target_sec": 6.6,
     "caption": "LIVE MATES + EXPLODED VIEWS",
-    "vo_text": "OpenCASCADE in WebAssembly, live mechanical mates you can drive, and smooth exploded assemblies.",
+    "vo_text": "OpenCASCADE in WebAssembly, live driven mates, and smooth exploded assemblies.",
     "sfx": {
       "cue": "air_whoosh",
       "at": 0.1
@@ -34,7 +34,7 @@
     "scene": "m_sec_start",
     "target_sec": 6.4,
     "caption": "MULTI-COLOR OCCT SECTION SLICE",
-    "vo_text": "Sweep a multi-color section plane right through the moving parts—exact interference checks built in.",
+    "vo_text": "Sweep a multi-color section plane through moving parts with interference checks.",
     "sfx": {
       "cue": "air_slice",
       "at": 0.1
@@ -48,7 +48,7 @@
     "scene": "m_pbr_start",
     "target_sec": 5.8,
     "caption": "OPEN-SOURCE PARAMETRIC CAD. PITON.",
-    "vo_text": "Zero install, zero cloud lock-in. Follow along—next we scale up to full walls and real land.",
+    "vo_text": "Zero install, zero cloud lock-in. Next: full walls and real land.",
     "sfx": {
       "cue": "confirm_chime",
       "at": 0.15
