@@ -90,13 +90,14 @@ async function waitPainted(page: any) {
    - **Caption (REQUIRED EXACT TEXT, 5 words):** `JOIN THE BETA: PITONSTUDIO.COM`
    - **VO (REQUIRED EXACT LINE):** `"Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com."`
 
-## Camera Discipline (Rock-Steady Screen Studio — NO Ship Rocking!)
+## Camera Discipline (Rock-Steady Screen Studio — NO Ship Rocking & Left Tree ALWAYS Unclipped!)
 - **NEVER oscillate zoom in-out-in-out** across scenes (`validate-demo.mjs` rejects `> 2` zoom direction reversals!).
+- **CRITICAL — NEVER clip the left `Files / Parts / Assemblies` (`Tree`) sidebar on build scenes!** On a `1440×810` desktop, the left `Tree` sidebar occupies `0%..18%` and the center 3D viewport occupies `18%..75%`. At `zoom: 1.34, cx: 0.34`, the visible window is `[0%..74.6%]` (`leftEdge = cx - 1/(2*zoom) <= 0`), framing **100% of the left Parts/Assemblies file tree AND 100% of the center 3D viewport edge-to-edge!** (`validate-demo.mjs` hard-fails any `m_build_*` scene where `cx - 1/(2*zoom) > 0.02` or `zoom > 1.40`!)
 - Use this exact steady camera curve:
-  1. `m_ai_prompt`: Hold **dead steady** on Piton AI (`zoom: 2.30, cx: 0.86, cy: 0.64`) from `t: 0` to `t: 0.82`, then **ONE** smooth transition (`t: 0.82 -> 1.0`) to `zoom: 1.32, cx: 0.36, cy: 0.50` (framing BOTH the left Parts/Assemblies file tree AND the center 3D viewport side-by-side!).
-  2. `m_build_part1`, `m_build_part2`, `m_build_assembly`: **HOLD STEADY** framing the left file tree + 3D viewport (`cx: 0.36, cy: 0.50`, gentle monotonic zoom `1.32 -> 1.36 -> 1.40 -> 1.44` — **zero** zoom rocking!).
-  3. `m_explode_verify` (Focus mode centered): Hold steady (`zoom: 1.55, cx: 0.50, cy: 0.50`).
-  4. `m_outro` (full 3-pane workspace restored): Hold `zoom: 1.55` (`t: 0..0.20`), then **ONE** clean pull-out (`t: 0.20 -> 0.85`) to `zoom: 1.02, cx: 0.50, cy: 0.50` and hold steady (`t: 0.85..1.0`).
+  1. `m_ai_prompt`: Hold **dead steady** on Piton AI (`zoom: 1.36, cx: 0.76, cy: 0.64`) from `t: 0` to `t: 0.78`, then **ONE** smooth pan (`t: 0.78 -> 1.0`) to `zoom: 1.34, cx: 0.34, cy: 0.50` (framing 100% of the left Parts/Assemblies file tree + center 3D viewport side-by-side!).
+  2. `m_build_part1`, `m_build_part2`, `m_build_assembly`: **HOLD STEADY** at **`cx: 0.34, cy: 0.50`** with gentle monotonic zoom **`1.34 -> 1.35 -> 1.36`** (`leftEdge <= 0.00`, **zero** zoom rocking, left `PARTS / ASSEMBLIES` sidebar 100% visible on every single frame!).
+  3. `m_explode_verify` (Focus mode centered): Hold steady (`zoom: 1.52 -> 1.55, cx: 0.50, cy: 0.50`).
+  4. `m_outro` (full 3-pane workspace restored): Hold `zoom: 1.55` (`t: 0..0.20`), then **ONE** clean pull-out (`t: 0.20 -> 0.80`) to `zoom: 1.02, cx: 0.50, cy: 0.50` and hold steady (`t: 0.80..1.0`).
 
 ## Exact `window.pitonBridge` Contracts (Never Violate!)
 - `inspectAssembly()`, `inspectPart()`, and `checkInterference()` are **async** (`await` them!) and return `{ ok: boolean, data?: ..., error?: string }`.
