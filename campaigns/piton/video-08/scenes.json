@@ -4,8 +4,8 @@
     "vertical_mode": "cinema-desktop-1080x1920",
     "prompt": "Build a bench vise with a live lead screw, exploded view, and multi-color section slice.",
     "target_sec": 5.6,
-    "caption": "WAIT... THIS IS IN A BROWSER?",
-    "vo_text": "Wait—this isn't SolidWorks or Fusion. It's real parametric CAD running locally in your browser.",
+    "caption": "REAL PARAMETRIC CAD. LIVE.",
+    "vo_text": "Wait—this isn't SolidWorks or Fusion. It's real parametric CAD running locally.",
     "sfx": {
       "cue": "mech_tick",
       "at": 0.1
@@ -52,7 +52,7 @@
   {
     "scene": "m_pbr_start",
     "target_sec": 5.8,
-    "caption": "OPEN-SOURCE BROWSER CAD. PITON.",
+    "caption": "OPEN-SOURCE PARAMETRIC CAD. PITON.",
     "vo_text": "Zero install, zero cloud lock-in. Follow along—next we scale up to full walls and real land.",
     "sfx": {
       "cue": "confirm_chime",
