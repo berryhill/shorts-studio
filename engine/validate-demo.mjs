@@ -181,6 +181,37 @@ function main() {
         'demo.ts must type the prompt into the real Piton AI chat composer (textarea[placeholder*="Message Piton"]) and click Send — do not skip the real Piton AI panel',
       );
     }
+    if (wantsNativeAiPrompt && !/(?:pressSequentially|\.type\()/.test(demoSrc)) {
+      errors.push(
+        'demo.ts must type the prompt character-by-character using pressSequentially() or .type() so viewers see live typing (never use .fill() on the Piton AI composer)',
+      );
+    }
+    if (wantsNativeAiPrompt && !/__pitonForceBuildAnimations|animate=1/.test(demoSrc)) {
+      errors.push(
+        'demo.ts must enable Piton Studio native build animations via page.addInitScript(() => { (window as any).__pitonForceBuildAnimations = true; }) and ?animate=1 so sketch-trace, boss extrude sweep, and assembly fly-in animations play live',
+      );
+    }
+    const mentionsExplode = scenes.some((s) =>
+      /\bexplod/i.test(`${s.caption || ''} ${s.vo_text || ''} ${s.text || ''}`),
+    );
+    if (mentionsExplode && !demoSrc.includes('setExplodedView')) {
+      errors.push('scenes.json mentions exploded view, but demo.ts never calls pitonBridge.setExplodedView(...)');
+    }
+    if (wantsNativeAiPrompt) {
+      const lastScene = scenes[scenes.length - 1] || {};
+      const lastVo = String(lastScene.vo_text || lastScene.text || '');
+      if (!/piton studio/i.test(lastVo) || !/january\s+2027/i.test(lastVo)) {
+        errors.push(
+          'Final scene vo_text must include the required brand outro: "Welcome to Piton Studio, to be open-sourced January 2027."',
+        );
+      }
+      if (fs.existsSync(files.postCopyPath)) {
+        const postCopy = fs.readFileSync(files.postCopyPath, 'utf8');
+        if (!/pitonstudio\.com/i.test(postCopy)) {
+          errors.push('post-copy.md must link to pitonstudio.com');
+        }
+      }
+    }
   }
 
   // 3. Guardrails forbidden terms + universal secret/PII/host-path scan across authored files

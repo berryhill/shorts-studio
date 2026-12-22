@@ -152,7 +152,8 @@ function retimeVideoPerScene({
     const voDur = voClipsByScene.get(s.scene)?.durationSec || 0;
     const requestedTarget = Number(s.target_sec || 0);
     const targetDur = Math.max(requestedTarget || rawDur, voDur > 0 ? voDur + 0.2 : 0.5);
-    segments.push({ scene: s.scene, startSec, endSec, rawDur, targetDur });
+    const tailReal = Math.max(0, Number(s.tail_realtime_sec || 0));
+    segments.push({ scene: s.scene, startSec, endSec, rawDur, targetDur, tailReal });
   }
 
   const normalizedTimingMs = {};
@@ -161,32 +162,79 @@ function retimeVideoPerScene({
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i];
     const segPath = path.join(stageDir, `seg-${i}.mp4`);
-    const ptsFactor = (seg.targetDur / seg.rawDur).toFixed(6);
-    // Exact input-decoded trim -> setpts -> fps per segment (zero -ss/-to/-t ambiguity)
-    execFileSync(
-      'ffmpeg',
-      [
-        '-y',
-        '-hide_banner',
-        '-loglevel',
-        'error',
-        '-i',
-        rawMp4,
-        '-an',
-        '-vf',
-        `trim=start=${seg.startSec.toFixed(3)}:end=${seg.endSec.toFixed(3)},setpts=(PTS-STARTPTS)*${ptsFactor},fps=${targetFps}`,
-        '-c:v',
-        'libx264',
-        '-preset',
-        'ultrafast',
-        '-crf',
-        '16',
-        '-pix_fmt',
-        'yuv420p',
-        segPath,
-      ],
-      { stdio: 'inherit' },
-    );
+    // When a long AI build scene specifies tail_realtime_sec (e.g. 2.4s), time-lapse
+    // the thinking head cleanly and play the final tailReal seconds (where Piton's
+    // native Sketch-Trace + Extrude-Sweep / Assembly Fly-In animation occurs!) at 1.0x real time.
+    const useSplitTail =
+      seg.tailReal > 0.3 &&
+      seg.rawDur > seg.targetDur + 0.8 &&
+      seg.rawDur > seg.tailReal + 0.6 &&
+      seg.targetDur > seg.tailReal + 0.6;
+
+    if (useSplitTail) {
+      const splitSec = seg.endSec - seg.tailReal;
+      const headRaw = Math.max(0.25, splitSec - seg.startSec);
+      const headTarget = Math.max(0.5, seg.targetDur - seg.tailReal);
+      const headPts = (headTarget / headRaw).toFixed(6);
+      const fc = [
+        `[0:v]trim=start=${seg.startSec.toFixed(3)}:end=${splitSec.toFixed(3)},setpts=(PTS-STARTPTS)*${headPts},fps=${targetFps}[h]`,
+        `[0:v]trim=start=${splitSec.toFixed(3)}:end=${seg.endSec.toFixed(3)},setpts=PTS-STARTPTS,fps=${targetFps}[t]`,
+        `[h][t]concat=n=2:v=1:a=0[vout]`,
+      ].join(';');
+      execFileSync(
+        'ffmpeg',
+        [
+          '-y',
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-i',
+          rawMp4,
+          '-an',
+          '-filter_complex',
+          fc,
+          '-map',
+          '[vout]',
+          '-c:v',
+          'libx264',
+          '-preset',
+          'ultrafast',
+          '-crf',
+          '16',
+          '-pix_fmt',
+          'yuv420p',
+          segPath,
+        ],
+        { stdio: 'inherit' },
+      );
+    } else {
+      const ptsFactor = (seg.targetDur / seg.rawDur).toFixed(6);
+      // Exact input-decoded trim -> setpts -> fps per segment (zero -ss/-to/-t ambiguity)
+      execFileSync(
+        'ffmpeg',
+        [
+          '-y',
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-i',
+          rawMp4,
+          '-an',
+          '-vf',
+          `trim=start=${seg.startSec.toFixed(3)}:end=${seg.endSec.toFixed(3)},setpts=(PTS-STARTPTS)*${ptsFactor},fps=${targetFps}`,
+          '-c:v',
+          'libx264',
+          '-preset',
+          'ultrafast',
+          '-crf',
+          '16',
+          '-pix_fmt',
+          'yuv420p',
+          segPath,
+        ],
+        { stdio: 'inherit' },
+      );
+    }
     const actualDur = ffprobeInfo(segPath).duration_sec;
     normalizedTimingMs[seg.scene] = Math.round(cursorSec * 1000);
     cursorSec += actualDur;
