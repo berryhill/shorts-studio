@@ -78,7 +78,10 @@ async function waitPainted(page: any) {
    - Do NOT put `2200ms` sleeps inside the loop — `seenDocs` catches every Part 1 → Part 2 → Assembly transition within 150ms, and `"tail_realtime_sec": 2.4` on `m_build_part1`, `m_build_part2`, and `m_build_assembly` automatically plays the native extrude/fly-in tail at 1.0x real time!
    - Guarantee ordered fallback marks (`m_build_part2`, `m_build_assembly`) after the loop only if fewer than 3 docs opened.
 6. **Scene 5 — `m_explode_verify` (`target_sec: 4.6`, `sfx: "mech_tick"`) — REAL, UNMISTAKABLE EXPLODED VIEW:**
-   - **BEFORE** calling `narration.mark('m_explode_verify')`: click `Focus`, run `setCamera('iso')` + `setCamera('fit')`, verify `inspectAssembly()` (`const occs = res?.data?.assembly?.occurrences ?? res?.data?.occurrences ?? [];` -> `res?.ok && occs.length >= 2`) + `checkInterference()` (`res?.ok`), and **`await waitPainted(page); await page.waitForTimeout(250); await waitPainted(page);`** so Focus mode is 100% painted before the mark!
+   - **BEFORE** calling `narration.mark('m_explode_verify')`:
+     1. Click `Focus` and run `setCamera('iso')` + `setCamera('fit')`.
+     2. **Poll `inspectAssembly()` up to 15s (every 400ms) until OCCT WASM finishes solving (`res?.ok && (res?.data?.assembly?.occurrences?.length ?? 0) >= 2`)** — newly opened Assemblies take ~2–4s to solve in OCCT WASM, so calling `checkInterference()` immediately before `res.data.assembly.occurrences.length >= 2` returns `"At least 2 active components are required"`!
+     3. Once solved (`occs.length >= 2`), call `checkInterference()` (`res?.ok`), and **`await waitPainted(page); await page.waitForTimeout(250); await waitPainted(page);`** so Focus mode is 100% painted before the mark!
    - Call `narration.mark('m_explode_verify');`.
    - **IMMEDIATELY** ramp `setExplodedView(0 -> 1.0)` over `14` smooth steps (`60ms` each + `waitPainted`), **HOLD wide open at `1.0`** while doing a **SLOW, smooth turntable orbit** (`95px` total drag spread over `24` steps × `85ms` = `2.0s` — NEVER whip-spin fast!), then smoothly reassemble `1.0 -> 0` over `12` steps (`50ms` each), then `await waitPainted(page);`.
 7. **Scene 6 — `m_outro` (`target_sec: 4.8`, `sfx: "confirm_chime"`) — REQUIRED BRAND OUTRO:**
@@ -97,7 +100,9 @@ async function waitPainted(page: any) {
 
 ## Exact `window.pitonBridge` Contracts (Never Violate!)
 - `inspectAssembly()`, `inspectPart()`, and `checkInterference()` are **async** (`await` them!) and return `{ ok: boolean, data?: ..., error?: string }`.
-- `inspectAssembly()` occurrences may be at `res?.data?.assembly?.occurrences ?? res?.data?.occurrences ?? []` — handle both!
+- **EXACT `inspectAssembly()` envelope:** `{ ok: true, data: { project, assembly: { occurrences: [...], operations: [...], explodeSteps: [...] } } }`.
+  - **ALWAYS read `res?.data?.assembly?.occurrences`** — NEVER omit `.data` (`res?.assembly?.occurrences` and `res?.occurrences` are ALWAYS `undefined`!).
+  - Wait up to 15s (polling every 400ms) for `res?.ok && (res?.data?.assembly?.occurrences?.length ?? 0) >= 2` before calling `checkInterference()` because OCCT WASM takes ~2–4s to solve newly opened Assemblies.
 - **NEVER** check `Object.keys(info).length > 0` — always check `res?.ok`.
 - `setAssemblyVisibility` presets are hyphenated: `'solid' | 'rebar-xray' | 'cage-only' | 'concrete-only'`.
 - `setExplodedView(factor)` takes `0..1` (`1.0` = full exploded separation).
