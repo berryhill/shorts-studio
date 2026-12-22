@@ -83,11 +83,11 @@ async function waitPainted(page: any) {
      3. Once solved (`occs.length >= 2`), call `checkInterference()` (`res?.ok`), and **`await waitPainted(page); await page.waitForTimeout(250); await waitPainted(page);`** so Focus mode is 100% painted before the mark!
    - Call `narration.mark('m_explode_verify');`.
    - **IMMEDIATELY** ramp `setExplodedView(0 -> 1.0)` over `14` smooth steps (`60ms` each + `waitPainted`), **HOLD wide open at `1.0`** while doing a **SLOW, smooth turntable orbit** (`95px` total drag spread over `24` steps × `85ms` = `2.0s` — NEVER whip-spin fast!), then smoothly reassemble `1.0 -> 0` over `12` steps (`50ms` each), then `await waitPainted(page);`.
-7. **Scene 6 — `m_outro` (`target_sec: 4.8`, `sfx: "confirm_chime"`) — REQUIRED BRAND OUTRO WITH WEBSITE:**
+7. **Scene 6 — `m_outro` (`target_sec: 5.5`, `sfx: "confirm_chime"`) — REQUIRED BRAND OUTRO WITH BETA CTA:**
    - Before `narration.mark('m_outro')`, click `Focus` again to exit Focus mode so the full 3-pane Piton Studio workspace (left Parts/Assemblies tree + center 3D model + right Piton AI) returns cleanly, then `await waitPainted(page); await page.waitForTimeout(200); await waitPainted(page);`!
    - `narration.mark('m_outro');` — **SLOW, silky hero turntable orbit** (`85px` total drag spread over `26` steps × `95ms` = `~2.5s` with cubic ease-in-out — NEVER fast spinning!) while camera pulls smoothly out to full desktop (`zoom: 1.55 -> 1.02, cx: 0.50, cy: 0.50`), then hold steady `600ms` and finish with `await waitPainted(page);`.
-   - **Caption:** `PITONSTUDIO.COM · JAN 2027`
-   - **VO (REQUIRED EXACT LINE, 11 words):** `"Welcome to Piton Studio, to be open-sourced January 2027 at pitonstudio.com."`
+   - **Caption (REQUIRED EXACT TEXT, 5 words):** `JOIN THE BETA: PITONSTUDIO.COM`
+   - **VO (REQUIRED EXACT LINE):** `"Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com."`
 
 ## Camera Discipline (Rock-Steady Screen Studio — NO Ship Rocking!)
 - **NEVER oscillate zoom in-out-in-out** across scenes (`validate-demo.mjs` rejects `> 2` zoom direction reversals!).
@@ -107,9 +107,9 @@ async function waitPainted(page: any) {
 - `setExplodedView(factor)` takes `0..1` (`1.0` = full exploded separation).
 
 ## Brand & Editorial Guardrails (Strictly Enforced!)
-- Always say **"Piton Studio"** (never bare `"Piton"`) in VO, captions, and `post-copy.md`, and always include **`pitonstudio.com`** in the spoken outro VO, `PITONSTUDIO.COM` in the outro caption, and **`https://pitonstudio.com`** in `post-copy.md`!
-- Always end the final scene VO with: **`"Welcome to Piton Studio, to be open-sourced January 2027 at pitonstudio.com."`**
+- Always say **"Piton Studio"** (never bare `"Piton"`) in VO, captions, and `post-copy.md`, and always include **`JOIN THE BETA: PITONSTUDIO.COM`** on the outro caption, **`Join the beta: https://pitonstudio.com`** in `post-copy.md`, and **`Join the beta at pitonstudio.com`** in the spoken outro VO!
+- Always end the final scene VO with: **`"Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com."`**
 - **Use plain, normal everyday English in VO and captions — NO CAD jargon!** Never say `B-rep`, `OCCT`, `SE(3)`, `topology`, or overly technical wording in spoken VO. Speak like a real maker/builder explaining simply: e.g., *"First, we make the steel bracket."*, *"Next, we make the brass pin."*, *"Then we assemble the parts together—zero clashes."*, *"Pop open an exploded view to check the fit."*
 - **NEVER say "Chrome" or "browser"** anywhere (strictly forbidden!).
-- Keep VO **ultra-punchy (`<= 12` words/scene, target `7–11` words**, captions `<= 6` words) so 6 scenes fit comfortably in `25–30s` (well under `36s`).
+- Keep build-scene VO **ultra-punchy (`<= 12` words/scene, target `7–11` words**, captions `<= 6` words; the final outro scene allows up to 15 words for the beta CTA) so 6 scenes fit comfortably in `26–32s` (well under `36s`).
 - Note: `"Piton"` and `"pitonstudio.com"` stay spelled normally in text; `engine/audio.mjs` automatically pronounces `"Piton Studio"` as `"Pee-tahn Studio"` and `"pitonstudio.com"` as `"Pee-tahn studio dot com"` in TTS.
