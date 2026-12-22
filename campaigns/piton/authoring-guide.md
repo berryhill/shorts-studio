@@ -80,7 +80,8 @@ async function waitPainted(page: any) {
    - **BEFORE** calling `narration.mark('m_explode_verify')`:
      1. Click `Focus` and run `setCamera('iso')` + `setCamera('fit')`.
      2. **Poll `inspectAssembly()` up to 15s (every 400ms) until OCCT WASM finishes solving (`res?.ok && (res?.data?.assembly?.occurrences?.length ?? 0) >= 2`)** — newly opened Assemblies take ~2–4s to solve in OCCT WASM, so calling `checkInterference()` immediately before `res.data.assembly.occurrences.length >= 2` returns `"At least 2 active components are required"`!
-     3. Once solved (`occs.length >= 2`), call `checkInterference()` (`res?.ok`), and **`await waitPainted(page); await page.waitForTimeout(250); await waitPainted(page);`** so Focus mode is 100% painted before the mark!
+     3. **HARD FAIL if `!solved` (`throw new Error('Assembly not solved with >= 2 occurrences')`)** — NEVER swallow an aborted Piton AI turn and silently record a half-built single-part video!
+     4. Once solved (`occs.length >= 2`), call `checkInterference()` (`res?.ok`), and **`await waitPainted(page); await page.waitForTimeout(250); await waitPainted(page);`** so Focus mode is 100% painted before the mark!
    - Call `narration.mark('m_explode_verify');`.
    - **IMMEDIATELY** ramp `setExplodedView(0 -> 1.0)` over `14` smooth steps (`60ms` each + `waitPainted`), **HOLD wide open at `1.0`** while doing a **SLOW, smooth turntable orbit** (`95px` total drag spread over `24` steps × `85ms` = `2.0s` — NEVER whip-spin fast!), then smoothly reassemble `1.0 -> 0` over `12` steps (`50ms` each), then `await waitPainted(page);`.
 7. **Scene 6 — `m_outro` (`target_sec: 5.5`, `sfx: "confirm_chime"`) — REQUIRED BRAND OUTRO WITH BETA CTA:**
