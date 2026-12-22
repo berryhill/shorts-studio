@@ -69,7 +69,9 @@ function main() {
   let observedMaxWords = 0;
   let captionCount = 0;
   const sceneIds = new Set();
-  for (const entry of scenes) {
+  for (let idx = 0; idx < scenes.length; idx++) {
+    const entry = scenes[idx];
+    const isLastScene = idx === scenes.length - 1;
     if (!entry.scene || typeof entry.scene !== 'string') {
       errors.push('Every scenes.json entry requires a string "scene" name');
       continue;
@@ -91,11 +93,12 @@ function main() {
       }
     }
     const voText = (entry.vo_text || entry.text || '').trim();
-    if (maxVoWords > 0 && voText) {
+    const sceneMaxVoWords = isLastScene && maxVoWords > 0 ? Math.max(maxVoWords, 15) : maxVoWords;
+    if (sceneMaxVoWords > 0 && voText) {
       const vwc = wordCount(voText);
-      if (vwc > maxVoWords) {
+      if (vwc > sceneMaxVoWords) {
         errors.push(
-          `Scene "${entry.scene}" vo_text is too wordy (${vwc} words > max ${maxVoWords}); keep it punchy and show-don't-tell: "${voText}"`,
+          `Scene "${entry.scene}" vo_text is too wordy (${vwc} words > max ${sceneMaxVoWords}); keep it punchy and show-don't-tell: "${voText}"`,
         );
       }
     }
@@ -218,9 +221,15 @@ function main() {
     if (wantsNativeAiPrompt) {
       const lastScene = scenes[scenes.length - 1] || {};
       const lastVo = String(lastScene.vo_text || lastScene.text || '');
-      if (!/piton studio/i.test(lastVo) || !/january\s+2027/i.test(lastVo) || !/pitonstudio\.com/i.test(lastVo)) {
+      const lastCaption = String(lastScene.caption || '');
+      if (
+        !/piton studio/i.test(lastVo) ||
+        !/january\s+2027/i.test(lastVo) ||
+        !/pitonstudio\.com/i.test(lastVo) ||
+        !/join the beta/i.test(`${lastCaption} ${lastVo}`)
+      ) {
         errors.push(
-          'Final scene vo_text must include the required brand outro with website: "Welcome to Piton Studio, to be open-sourced January 2027 at pitonstudio.com."',
+          'Final scene must include "Join the beta: pitonstudio.com" and the required brand outro: "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com."',
         );
       }
       for (const entry of scenes) {
