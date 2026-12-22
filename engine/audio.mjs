@@ -222,6 +222,8 @@ export function synthesizeMusicBedWav(durationSec, filePath, bpm = 108) {
 
 export function normalizeSpeechText(text) {
   return String(text || '')
+    .replace(/\bPiton\b/gi, 'Pee-tahn')
+    .replace(/\bB-rep\b/gi, 'bee-rep')
     .replace(/\bCAD\b/g, 'cad')
     .replace(/\bOCCT\b/g, 'OpenCASCADE')
     .replace(/\bSE\(3\)/g, '3D')

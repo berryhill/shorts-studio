@@ -4,18 +4,19 @@
   "max_caption_words": 6,
   "max_vo_words_per_scene": 16,
   "shipped_claims": [
-    "Browser-local OpenCASCADE B-rep CAD in WebAssembly",
-    "Parametric Parts, Assemblies, Mates, Exploded Views, Multi-Color Section Slices",
+    "Local OpenCASCADE parametric B-rep CAD",
+    "AI-assisted Part & Assembly modeling with live Mates, Exploded Views, and Multi-Color Section Slices",
     "Interference & clearance verification",
     "STEP, STL, 3MF print plates, ISO orthographic drawings, BOM & Cut Lists",
     "LiDAR terrain DTM, contours, slope, drainage & watertight terrain STL"
   ],
   "forbidden_terms": [
     "chrome",
+    "browser",
     "DXF",
     "sheet-metal unfold",
     "helical threads",
     "fractional-inch"
   ],
-  "notes": "Never say 'Chrome' (say 'browser' or let the UI speak for itself). Keep VO punchy and show-don't-tell (max 16 words/scene; never recite dimensions, rebar gauges, or part/pair counts). Do not mutate existing user SQLite projects during smoke/demo runs; never expose local host paths, tokens, or private parcel PII."
+  "notes": "NEVER say 'Chrome' or 'browser' / 'in the browser' anywhere. Keep VO punchy and show-don't-tell (max 16 words/scene; explain WHAT each part is and HOW the assembly comes together without reciting spec-sheet numbers). Do not mutate existing user SQLite projects; never expose local host paths, tokens, or private parcel PII."
 }

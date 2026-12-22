@@ -1,4 +1,4 @@
-Wait… that's running locally in a browser tab?
+Wait… this isn't SolidWorks or Fusion?
 
 Real OpenCASCADE B-rep solids, live mechanical mates you can drive, smooth exploded views, and multi-color section slicing—zero install, zero cloud lock-in.
 
