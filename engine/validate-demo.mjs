@@ -211,6 +211,26 @@ function main() {
           'demo.ts must NOT collapse the left Tree (Parts/Assemblies files) sidebar before recording — keep it open so viewers see PRT/ASM files appear live',
         );
       }
+      // Enforce that every build scene camera frame keeps the left Files/Parts/Assemblies Tree sidebar unclipped (leftEdge <= 0.02)
+      for (const entry of scenes) {
+        if (!/^m_build_/i.test(String(entry.scene || ''))) continue;
+        const cams = Array.isArray(entry.camera) ? entry.camera : [];
+        if (cams.length === 0) {
+          errors.push(`Build scene "${entry.scene}" must declare explicit camera keyframes framing the left Files/Parts/Assemblies sidebar (zoom: 1.33..1.36, cx: 0.34)`);
+          continue;
+        }
+        for (const kf of cams) {
+          const z = Number(kf?.zoom ?? 1.0);
+          const cx = Number(kf?.cx ?? 0.5);
+          const leftEdge = cx - 1 / (2 * Math.max(1.0, z));
+          if (leftEdge > 0.02 || z > 1.4) {
+            errors.push(
+              `Build scene "${entry.scene}" camera (zoom=${z}, cx=${cx}, leftEdge=${leftEdge.toFixed(3)}) clips the left Files/Parts/Assemblies sidebar! Use zoom 1.33..1.36 and cx 0.34 so leftEdge <= 0 (showing 100% of the left sidebar + center 3D viewport)`,
+            );
+            break;
+          }
+        }
+      }
     }
     const mentionsExplode = scenes.some((s) =>
       /\bexplod/i.test(`${s.caption || ''} ${s.vo_text || ''} ${s.text || ''}`),
