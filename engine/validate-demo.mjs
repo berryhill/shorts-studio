@@ -225,7 +225,7 @@ function main() {
           const leftEdge = cx - 1 / (2 * Math.max(1.0, z));
           if (leftEdge > 0.02 || z > 1.4) {
             errors.push(
-              `Build scene "${entry.scene}" camera (zoom=${z}, cx=${cx}, leftEdge=${leftEdge.toFixed(3)}) clips the left Files/Parts/Assemblies sidebar! Use zoom 1.33..1.36 and cx 0.34 so leftEdge <= 0 (showing 100% of the left sidebar + center 3D viewport)`,
+              `Build scene "${entry.scene}" camera (zoom=${z}, cx=${cx}, leftEdge=${leftEdge.toFixed(3)}) clips the left Files/Parts/Assemblies sidebar! Fix by setting cx to 0.34 (NOT 0.48) and zoom to 1.34..1.36, e.g. [{ "t": 0.0, "zoom": 1.34, "cx": 0.34, "cy": 0.50 }, { "t": 1.0, "zoom": 1.36, "cx": 0.34, "cy": 0.50 }]`,
             );
             break;
           }
