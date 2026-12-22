@@ -211,56 +211,10 @@ function main() {
           'demo.ts must NOT collapse the left Tree (Parts/Assemblies files) sidebar before recording — keep it open so viewers see PRT/ASM files appear live',
         );
       }
-      // Enforce alternating showcase of BOTH Piton AI agent (Scene 1 close-up + Part 2) AND unclipped Left Tree (Part 1 + Assembly)
-      for (const entry of scenes) {
-        const sid = String(entry.scene || '');
-        const cams = Array.isArray(entry.camera) ? entry.camera : [];
-        if (/^m_ai_prompt$/i.test(sid)) {
-          const first = cams[0];
-          const z = Number(first?.zoom ?? 1.0);
-          const cx = Number(first?.cx ?? 0.5);
-          if (!first || z < 1.65 || cx < 0.74) {
-            errors.push(
-              `Prompt scene "m_ai_prompt" must start zoomed into the Piton AI agent on the right (got zoom=${z}, cx=${cx}). Use [{ "t": 0.0, "zoom": 1.85, "cx": 0.82, "cy": 0.64 }, { "t": 0.78, "zoom": 1.85, "cx": 0.82, "cy": 0.64 }, { "t": 1.0, "zoom": 1.34, "cx": 0.34, "cy": 0.50 }]`,
-            );
-          }
-          continue;
-        }
-        if (/^m_build_part2$/i.test(sid)) {
-          if (cams.length === 0) {
-            errors.push(
-              'Build scene "m_build_part2" must declare camera keyframes framing the 3D viewport + right Piton AI agent: [{ "t": 0.0, "zoom": 1.35, "cx": 0.66, "cy": 0.50 }, { "t": 1.0, "zoom": 1.36, "cx": 0.66, "cy": 0.50 }]',
-            );
-            continue;
-          }
-          for (const kf of cams) {
-            const z = Number(kf?.zoom ?? 1.0);
-            const cx = Number(kf?.cx ?? 0.5);
-            const rightEdge = cx + 1 / (2 * Math.max(1.0, z));
-            if (rightEdge < 0.98 || z > 1.4) {
-              errors.push(
-                `Build scene "m_build_part2" camera (zoom=${z}, cx=${cx}, rightEdge=${rightEdge.toFixed(3)}) must frame the center 3D viewport + right Piton AI agent side-by-side! Set cx to 0.66 and zoom to 1.35..1.36, e.g. [{ "t": 0.0, "zoom": 1.35, "cx": 0.66, "cy": 0.50 }, { "t": 1.0, "zoom": 1.36, "cx": 0.66, "cy": 0.50 }]`,
-              );
-              break;
-            }
-          }
-          continue;
-        }
-        if (!/^m_build_/i.test(sid)) continue;
-        if (cams.length === 0) {
-          errors.push(`Build scene "${sid}" must declare explicit camera keyframes framing the left Files/Parts/Assemblies sidebar (zoom: 1.34..1.36, cx: 0.34)`);
-          continue;
-        }
-        for (const kf of cams) {
-          const z = Number(kf?.zoom ?? 1.0);
-          const cx = Number(kf?.cx ?? 0.5);
-          const leftEdge = cx - 1 / (2 * Math.max(1.0, z));
-          if (leftEdge > 0.02 || z > 1.4) {
-            errors.push(
-              `Build scene "${sid}" camera (zoom=${z}, cx=${cx}, leftEdge=${leftEdge.toFixed(3)}) clips the left Files/Parts/Assemblies sidebar! Fix by setting cx to 0.34 (NOT 0.48) and zoom to 1.34..1.36, e.g. [{ "t": 0.0, "zoom": 1.34, "cx": 0.34, "cy": 0.50 }, { "t": 1.0, "zoom": 1.36, "cx": 0.34, "cy": 0.50 }]`,
-            );
-            break;
-          }
+      // Require canonical 6-scene mark IDs so engine/camera.mjs applies the exact alternating Piton AI + Left Tree choreography deterministically
+      for (const reqScene of ['m_ai_prompt', 'm_build_part1', 'm_build_part2', 'm_build_assembly', 'm_explode_verify', 'm_outro']) {
+        if (!sceneIds.has(reqScene)) {
+          errors.push(`Piton Studio Short scenes.json must include canonical scene "${reqScene}" so camera.mjs locks the exact Piton AI / Left Tree framing`);
         }
       }
     }
