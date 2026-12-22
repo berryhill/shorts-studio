@@ -171,6 +171,16 @@ function main() {
     if (demoSrc.includes('inspectAssembly') && !/\.ok\b/.test(demoSrc)) {
       errors.push('demo.ts must verify res?.ok on pitonBridge responses before starting capture');
     }
+    if (
+      demoSrc.includes('inspectAssembly') &&
+      demoSrc.includes('occurrences') &&
+      (!/\.data\??\.assembly\??\.occurrences/.test(demoSrc) ||
+        /(?:^|[^a-zA-Z0-9_.])(?:res|asm|info|assembly)\??\.assembly\??\.occurrences/.test(demoSrc))
+    ) {
+      errors.push(
+        'demo.ts must read pitonBridge.inspectAssembly() occurrences via res?.data?.assembly?.occurrences (never omit .data — res?.assembly?.occurrences is always undefined)',
+      );
+    }
     const wantsNativeAiPrompt =
       Boolean(spec.prompt) &&
       (spec.prompt_hook?.mode === 'native-app' ||

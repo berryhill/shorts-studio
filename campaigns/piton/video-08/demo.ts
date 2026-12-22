@@ -3,7 +3,13 @@ import { test, expect } from '@argo-video/cli';
 declare global {
   interface Window {
     pitonBridge?: {
-      inspectAssembly?: () => Promise<{ ok: boolean; data?: { occurrences?: Array<{ id: string; name: string }> } }>;
+      inspectAssembly?: () => Promise<{
+        ok: boolean;
+        data?: {
+          assembly?: { occurrences?: Array<{ id: string; name: string }> };
+          occurrences?: Array<{ id: string; name: string }>;
+        };
+      }>;
       checkInterference?: () => Promise<{ ok: boolean; data?: { interferenceCount: number; checkedPairCount: number } }>;
       driveMotion?: (req: {
         occurrenceId?: string;
@@ -60,7 +66,8 @@ test('video-08', async ({ page, narration }) => {
   await page.waitForFunction(
     async () => {
       const res = await window.pitonBridge?.inspectAssembly?.();
-      return Boolean(res?.ok && (res.data?.occurrences?.length || 0) >= 6);
+      const occs = res?.data?.assembly?.occurrences ?? res?.data?.occurrences ?? [];
+      return Boolean(res?.ok && occs.length >= 6);
     },
     null,
     { timeout: 60_000 },
