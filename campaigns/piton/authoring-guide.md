@@ -18,7 +18,7 @@ And on each AI build scene (`m_build_part1`, `m_build_part2`, `m_build_assembly`
 
 ## CRITICAL 2: Show Live Typing (NEVER Prepopulated!) & Part-by-Part → Assembly Flow
 1. Create a fresh clean project via `getByRole('button', { name: /Create project/i })` → `getByRole('dialog', { name: 'Create project' })` (never touch existing user projects!).
-2. Collapse the left `Tree` sidebar (`getByRole('button', { name: /Tree/i })`), open the `Piton AI` tab (`getByRole('button', { name: /^Piton AI$/i })`), and wait until `textarea[placeholder*="Message Piton"]` is visible and **empty**.
+2. **KEEP the left `Tree` (Parts/Assemblies files) sidebar OPEN — do NOT collapse `Tree`!** Open the right `Piton AI` tab (`getByRole('button', { name: /^Piton AI$/i })`), and wait until `textarea[placeholder*="Message Piton"]` is visible and **empty**. That way viewers see the real files/parts/assembly tree on the left growing live (`PRT ...` → `PRT ...` → `ASM ...`) while Piton AI builds!
 3. Call `await narration.startRecording(page)`.
 4. **Scene 1 — `m_ai_prompt` (`target_sec: 4.5`, `sfx: "typing_send"`):**
    - Start with the **EMPTY** composer!
@@ -39,17 +39,18 @@ And on each AI build scene (`m_build_part1`, `m_build_part2`, `m_build_assembly`
    - Call `narration.mark('m_explode_verify')`.
    - **IMMEDIATELY** ramp `setExplodedView(0 -> 1.0)` over `12` steps (`55ms` each = `660ms`), **HOLD wide open at `1.0` for `1600ms`** while dragging a smooth orbit around the separated parts so the exploded separation & trail lines are bold and unmistakable, then smoothly reassemble `1.0 -> 0` over `10` steps (`45ms` each)!
 7. **Scene 6 — `m_outro` (`target_sec: 5.2`, `sfx: "confirm_chime"`) — REQUIRED BRAND OUTRO:**
-   - `narration.mark('m_outro')` — smooth hero orbit on the finished assembly while camera pulls smoothly out to full desktop (`zoom: 1.60 -> 1.02, cx: 0.50, cy: 0.50`).
+   - Before `narration.mark('m_outro')`, click `Focus` again to exit Focus mode so the full 3-pane Piton Studio workspace (left Parts/Assemblies tree + center 3D model + right Piton AI) returns cleanly!
+   - `narration.mark('m_outro')` — smooth hero orbit on the finished assembly while camera pulls smoothly out to full desktop (`zoom: 1.55 -> 1.02, cx: 0.50, cy: 0.50`).
    - **Caption:** `PITONSTUDIO.COM · JAN 2027`
    - **VO (REQUIRED EXACT LINE):** `"Welcome to Piton Studio, to be open-sourced January 2027."`
 
 ## Camera Discipline (Rock-Steady Screen Studio — NO Ship Rocking!)
 - **NEVER oscillate zoom in-out-in-out** across scenes (`validate-demo.mjs` rejects `> 2` zoom direction reversals!).
 - Use this exact steady camera curve:
-  1. `m_ai_prompt`: Hold **dead steady** on Piton AI (`zoom: 2.35, cx: 0.86, cy: 0.64`) from `t: 0` to `t: 0.82`, then **ONE** smooth transition (`t: 0.82 -> 1.0`) to `zoom: 1.48, cx: 0.38, cy: 0.52`.
-  2. `m_build_part1`, `m_build_part2`, `m_build_assembly`: **HOLD STEADY** on the 3D CAD viewport (`cx: 0.38, cy: 0.52`, gentle monotonic zoom `1.48 -> 1.52 -> 1.56 -> 1.60` — **zero** zoom rocking!).
-  3. `m_explode_verify` (Focus mode centered): Hold steady (`zoom: 1.60, cx: 0.50, cy: 0.50`).
-  4. `m_outro`: Hold `zoom: 1.60` (`t: 0..0.20`), then **ONE** clean pull-out (`t: 0.20 -> 0.85`) to `zoom: 1.02, cx: 0.50, cy: 0.50` and hold steady (`t: 0.85..1.0`).
+  1. `m_ai_prompt`: Hold **dead steady** on Piton AI (`zoom: 2.30, cx: 0.86, cy: 0.64`) from `t: 0` to `t: 0.82`, then **ONE** smooth transition (`t: 0.82 -> 1.0`) to `zoom: 1.32, cx: 0.36, cy: 0.50` (framing BOTH the left Parts/Assemblies file tree AND the center 3D viewport side-by-side!).
+  2. `m_build_part1`, `m_build_part2`, `m_build_assembly`: **HOLD STEADY** framing the left file tree + 3D viewport (`cx: 0.36, cy: 0.50`, gentle monotonic zoom `1.32 -> 1.36 -> 1.40 -> 1.44` — **zero** zoom rocking!).
+  3. `m_explode_verify` (Focus mode centered): Hold steady (`zoom: 1.55, cx: 0.50, cy: 0.50`).
+  4. `m_outro` (full 3-pane workspace restored): Hold `zoom: 1.55` (`t: 0..0.20`), then **ONE** clean pull-out (`t: 0.20 -> 0.85`) to `zoom: 1.02, cx: 0.50, cy: 0.50` and hold steady (`t: 0.85..1.0`).
 
 ## Exact `window.pitonBridge` Contracts (Never Violate!)
 - `inspectAssembly()`, `inspectPart()`, and `checkInterference()` are **async** (`await` them!) and return `{ ok: boolean, data?: ..., error?: string }`.

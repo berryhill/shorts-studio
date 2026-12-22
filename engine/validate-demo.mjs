@@ -191,6 +191,14 @@ function main() {
         'demo.ts must enable Piton Studio native build animations via page.addInitScript(() => { (window as any).__pitonForceBuildAnimations = true; }) and ?animate=1 so sketch-trace, boss extrude sweep, and assembly fly-in animations play live',
       );
     }
+    if (wantsNativeAiPrompt) {
+      const preRec = demoSrc.split('narration.startRecording')[0] || '';
+      if (/name:\s*\/Tree\/i/.test(preRec) && /\.click\(\)/.test(preRec.slice(preRec.search(/name:\s*\/Tree\/i/)))) {
+        errors.push(
+          'demo.ts must NOT collapse the left Tree (Parts/Assemblies files) sidebar before recording — keep it open so viewers see PRT/ASM files appear live',
+        );
+      }
+    }
     const mentionsExplode = scenes.some((s) =>
       /\bexplod/i.test(`${s.caption || ''} ${s.vo_text || ''} ${s.text || ''}`),
     );
