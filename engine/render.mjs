@@ -11,6 +11,11 @@ import { applyDesktopCinemaCamera } from './camera.mjs';
 import { writeKineticAssSubtitles } from './captions.mjs';
 import { renderPromptHookIntro } from './prompt-hook.mjs';
 import {
+  decodeVideoProxy,
+  resolveExactSceneTimings,
+  trimBuildSceneDeadAir,
+} from './sync.mjs';
+import {
   loadCampaignContext,
   parseArgs,
   repoRoot,
@@ -132,6 +137,7 @@ function retimeVideoPerScene({
   rawDurationSec,
   scenes,
   rawTimingMs,
+  proxy,
   voClipsByScene,
   targetFps,
   stageDir,
@@ -143,19 +149,46 @@ function retimeVideoPerScene({
       rawTimingMs && Number.isFinite(rawTimingMs[s.scene])
         ? Math.max(0, rawTimingMs[s.scene] / 1000)
         : (i * rawDurationSec) / Math.max(1, scenes.length);
-    const startSec = Math.min(Math.max(0, rawDurationSec - 0.35), rawStart);
+    const baseStartSec = Math.min(Math.max(0, rawDurationSec - 0.35), rawStart);
     const next = scenes[i + 1];
     const rawEnd =
       next && rawTimingMs && Number.isFinite(rawTimingMs[next.scene])
         ? Math.min(rawDurationSec, rawTimingMs[next.scene] / 1000)
         : rawDurationSec;
-    const endSec = Math.min(rawDurationSec, Math.max(startSec + 0.25, rawEnd));
-    const rawDur = Math.max(0.25, endSec - startSec);
+    const baseEndSec = Math.min(rawDurationSec, Math.max(baseStartSec + 0.25, rawEnd));
     const voDur = voClipsByScene.get(s.scene)?.durationSec || 0;
     const requestedTarget = Number(s.target_sec || 0);
-    const targetDur = Math.max(requestedTarget || rawDur, voDur > 0 ? voDur + 0.2 : 0.5);
+    // +0.35s guarantees markSec + 0.08 >= previous VO cursorSec (voDur + 0.30) with zero VO cascade lag
+    const targetDur = Math.max(requestedTarget || (baseEndSec - baseStartSec), voDur > 0 ? voDur + 0.35 : 0.5);
     const tailReal = Math.max(0, Number(s.tail_realtime_sec || 0));
-    segments.push({ scene: s.scene, startSec, endSec, rawDur, targetDur, tailReal });
+
+    let startSec = baseStartSec;
+    let endSec = baseEndSec;
+    let trimInfo = null;
+    if (proxy && tailReal > 0 && baseEndSec - baseStartSec > targetDur + 2.0) {
+      trimInfo = trimBuildSceneDeadAir({
+        proxy,
+        startSec: baseStartSec,
+        endSec: baseEndSec,
+        targetDur,
+      });
+      if (trimInfo) {
+        startSec = trimInfo.activeStart;
+        endSec = trimInfo.activeEnd;
+      }
+    }
+    const rawDur = Math.max(0.25, endSec - startSec);
+    segments.push({
+      scene: s.scene,
+      baseStartSec,
+      baseEndSec,
+      startSec,
+      endSec,
+      rawDur,
+      targetDur,
+      tailReal,
+      trimInfo,
+    });
   }
 
   const normalizedTimingMs = {};
@@ -276,11 +309,19 @@ function retimeVideoPerScene({
     durationSec: ffprobeInfo(outMp4).duration_sec,
     segments: segments.map((seg) => ({
       scene: seg.scene,
+      mark_start_sec: Number(seg.baseStartSec.toFixed(3)),
+      mark_end_sec: Number(seg.baseEndSec.toFixed(3)),
       raw_start_sec: Number(seg.startSec.toFixed(3)),
       raw_end_sec: Number(seg.endSec.toFixed(3)),
       raw_dur_sec: Number(seg.rawDur.toFixed(3)),
       target_dur_sec: Number(seg.targetDur.toFixed(3)),
       tail_realtime_sec: seg.tailReal,
+      ...(seg.trimInfo
+        ? {
+            action_pop_sec: seg.trimInfo.popSec,
+            action_settle_sec: seg.trimInfo.settleSec,
+          }
+        : {}),
     })),
   };
 }
@@ -410,7 +451,23 @@ async function main() {
       throw new Error(`Expected argo output missing; checked: ${rawCandidates.join(', ')}`);
     }
     const rawInfo = ffprobeInfo(rawCapturedMp4);
-    const rawTimingMs = readTimingMs(stageDir, videoId);
+    const wallTimingMs = readTimingMs(stageDir, videoId);
+    let videoProxy = null;
+    let rawTimingMs = wallTimingMs;
+    let syncDiagnostics = null;
+    if (wantsSceneRetiming) {
+      videoProxy = decodeVideoProxy(rawCapturedMp4);
+      const thumbsDir = path.join(stageDir, '.argo', videoId, 'thumbs');
+      const synced = resolveExactSceneTimings({
+        proxy: videoProxy,
+        rawDurationSec: rawInfo.duration_sec,
+        scenes,
+        rawTimingMs: wallTimingMs,
+        thumbsDir,
+      });
+      rawTimingMs = synced.timingMs;
+      syncDiagnostics = synced.diagnostics;
+    }
 
     // 2. Check human inputs & optional staged human VO WAV
     const productOutRoot = path.join(resolveOutDir(), product);
@@ -457,6 +514,7 @@ async function main() {
         rawDurationSec: rawInfo.duration_sec,
         scenes,
         rawTimingMs,
+        proxy: videoProxy,
         voClipsByScene,
         targetFps,
         stageDir,
@@ -593,10 +651,10 @@ async function main() {
         const typingSpan = Math.min(2.3, Number(s.typing_sec || 2.1));
         const clicks = 13;
         for (let k = 0; k < clicks; k++) {
-          const kt = markSec + 0.14 + (k / Math.max(1, clicks - 1)) * typingSpan;
+          const kt = markSec + 0.06 + (k / Math.max(1, clicks - 1)) * typingSpan;
           sfxEvents.push({ cue: 'key_click', atSec: kt, gainDb: -19 });
         }
-        sfxEvents.push({ cue: 'mech_tick', atSec: markSec + 0.14 + typingSpan + 0.16, gainDb: -13 });
+        sfxEvents.push({ cue: 'mech_tick', atSec: markSec + 0.06 + typingSpan + 0.14, gainDb: -13 });
       } else {
         sfxEvents.push({ cue, atSec: markSec + offsetSec });
       }
@@ -720,7 +778,9 @@ async function main() {
       prompt_hook_text: promptHookText || undefined,
       retimed: wantsSceneRetiming,
       raw_duration_sec: rawInfo.duration_sec,
+      wall_timing_ms: wallTimingMs || undefined,
       raw_timing_ms: rawTimingMs || undefined,
+      sync_diagnostics: syncDiagnostics || undefined,
       retimed_segments: retimedSegments || undefined,
       fallback_used: fallbackUsed,
       demo_sha256: sha256File(files.demoPath),

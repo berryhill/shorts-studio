@@ -18,5 +18,5 @@
     "helical threads",
     "fractional-inch"
   ],
-  "notes": "Always call the product 'Piton Studio' (never bare 'Piton') and link to pitonstudio.com. End EVERY Short with: 'Welcome to Piton Studio, to be open-sourced January 2027.' NEVER say 'Chrome' or 'browser' / 'in the browser'. Keep VO ultra-punchy (max 12 words/scene, targeting 8-11 words so 6 scenes fit cleanly in 25-30s). Enable native Piton Studio build animations (?animate=1 + __pitonForceBuildAnimations=true). Do not mutate existing user SQLite projects; never expose local host paths, tokens, or private parcel PII."
+  "notes": "Always call the product 'Piton Studio' (never bare 'Piton') and include pitonstudio.com in BOTH spoken outro VO and post-copy. End EVERY Short with: 'Welcome to Piton Studio, to be open-sourced January 2027 at pitonstudio.com.' Use plain everyday language in VO and captions (no CAD jargon like B-rep, OCCT, or SE(3) — say 'we make the parts, then we assemble them'). NEVER say 'Chrome' or 'browser' / 'in the browser'. Keep VO ultra-punchy (max 12 words/scene, targeting 8-11 words so 6 scenes fit cleanly in 25-30s). Enable native Piton Studio build animations (?animate=1 + __pitonForceBuildAnimations=true). Do not mutate existing user SQLite projects; never expose local host paths, tokens, or private parcel PII."
 }
