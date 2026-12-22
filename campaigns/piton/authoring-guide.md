@@ -37,10 +37,10 @@ And on each AI build scene (`m_build_part1`, `m_build_part2`, `m_build_assembly`
 6. **Scene 5 — `m_explode_verify` (`target_sec: 5.0`, `sfx: "mech_tick"`) — REAL, UNMISTAKABLE EXPLODED VIEW:**
    - **BEFORE** calling `narration.mark('m_explode_verify')`: click `Focus`, run `setViewportStyle({ displayMode: 'shaded', environment: 'dark-cad', showGrid: true })`, `setCamera('iso')`, `setCamera('fit')`, and verify `inspectAssembly()` (`ok: true`, `occs.length >= 2`) + `checkInterference()` (`ok: true`, `interferenceCount === 0`) so setup takes zero seconds of the scene!
    - Call `narration.mark('m_explode_verify')`.
-   - **IMMEDIATELY** ramp `setExplodedView(0 -> 1.0)` over `12` steps (`55ms` each = `660ms`), **HOLD wide open at `1.0` for `1600ms`** while dragging a smooth orbit around the separated parts so the exploded separation & trail lines are bold and unmistakable, then smoothly reassemble `1.0 -> 0` over `10` steps (`45ms` each)!
+   - **IMMEDIATELY** ramp `setExplodedView(0 -> 1.0)` over `14` smooth steps (`60ms` each = `840ms`), **HOLD wide open at `1.0`** while doing a **SLOW, smooth turntable orbit** (`95px` total drag spread over `24` steps × `85ms` = `2.0s` — NEVER whip-spin fast!), then smoothly reassemble `1.0 -> 0` over `12` steps (`50ms` each)!
 7. **Scene 6 — `m_outro` (`target_sec: 5.2`, `sfx: "confirm_chime"`) — REQUIRED BRAND OUTRO:**
    - Before `narration.mark('m_outro')`, click `Focus` again to exit Focus mode so the full 3-pane Piton Studio workspace (left Parts/Assemblies tree + center 3D model + right Piton AI) returns cleanly!
-   - `narration.mark('m_outro')` — smooth hero orbit on the finished assembly while camera pulls smoothly out to full desktop (`zoom: 1.55 -> 1.02, cx: 0.50, cy: 0.50`).
+   - `narration.mark('m_outro')` — **SLOW, silky hero turntable orbit** (`85px` total drag spread over `26` steps × `95ms` = `~2.5s` with cubic ease-in-out — NEVER fast spinning!) while camera pulls smoothly out to full desktop (`zoom: 1.55 -> 1.02, cx: 0.50, cy: 0.50`), then hold steady `800ms`.
    - **Caption:** `PITONSTUDIO.COM · JAN 2027`
    - **VO (REQUIRED EXACT LINE):** `"Welcome to Piton Studio, to be open-sourced January 2027."`
 
