@@ -218,10 +218,18 @@ function main() {
     if (wantsNativeAiPrompt) {
       const lastScene = scenes[scenes.length - 1] || {};
       const lastVo = String(lastScene.vo_text || lastScene.text || '');
-      if (!/piton studio/i.test(lastVo) || !/january\s+2027/i.test(lastVo)) {
+      if (!/piton studio/i.test(lastVo) || !/january\s+2027/i.test(lastVo) || !/pitonstudio\.com/i.test(lastVo)) {
         errors.push(
-          'Final scene vo_text must include the required brand outro: "Welcome to Piton Studio, to be open-sourced January 2027."',
+          'Final scene vo_text must include the required brand outro with website: "Welcome to Piton Studio, to be open-sourced January 2027 at pitonstudio.com."',
         );
+      }
+      for (const entry of scenes) {
+        const spoken = `${entry.caption || ''} ${entry.vo_text || ''} ${entry.text || ''}`;
+        if (/\bb-?rep\b|\bocct\b|\bse\(3\)\b/i.test(spoken)) {
+          errors.push(
+            `Scene "${entry.scene}" uses heavy CAD jargon (B-rep/OCCT/SE(3)) in spoken VO/captions; use plain everyday language ("we make the parts, then we assemble them")`,
+          );
+        }
       }
       if (fs.existsSync(files.postCopyPath)) {
         const postCopy = fs.readFileSync(files.postCopyPath, 'utf8');
