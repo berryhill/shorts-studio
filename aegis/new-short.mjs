@@ -92,7 +92,7 @@ function main() {
   const branch = String(args.branch || `idea/${product}-${videoId}`);
   const badge = String(args.badge || `${product.toUpperCase()}  ·  PROMPT → LIVE BUILD`);
   const minSec = Number(args['min-sec'] || 18);
-  const maxSec = Number(args['max-sec'] || 32);
+  const maxSec = Number(args['max-sec'] || 36);
 
   const nativePrompt = productCfg.prompt_mode === 'native-app';
   const spec = {
