@@ -93,11 +93,13 @@ async function waitPainted(page: any) {
 ## Camera Discipline (Rock-Steady Screen Studio — NO Ship Rocking & Left Tree ALWAYS Unclipped!)
 - **NEVER oscillate zoom in-out-in-out** across scenes (`validate-demo.mjs` rejects `> 2` zoom direction reversals!).
 - **CRITICAL — NEVER clip the left `Files / Parts / Assemblies` (`Tree`) sidebar on build scenes!** On a `1440×810` desktop, the left `Tree` sidebar occupies `0%..18%` and the center 3D viewport occupies `18%..75%`. At `zoom: 1.34, cx: 0.34`, the visible window is `[0%..74.6%]` (`leftEdge = cx - 1/(2*zoom) <= 0`), framing **100% of the left Parts/Assemblies file tree AND 100% of the center 3D viewport edge-to-edge!** (`validate-demo.mjs` hard-fails any `m_build_*` scene where `cx - 1/(2*zoom) > 0.02` or `zoom > 1.40`!)
-- Use this exact steady camera curve:
-  1. `m_ai_prompt`: Hold **dead steady** on Piton AI (`zoom: 1.36, cx: 0.76, cy: 0.64`) from `t: 0` to `t: 0.78`, then **ONE** smooth pan (`t: 0.78 -> 1.0`) to `zoom: 1.34, cx: 0.34, cy: 0.50` (framing 100% of the left Parts/Assemblies file tree + center 3D viewport side-by-side!).
-  2. `m_build_part1`, `m_build_part2`, `m_build_assembly`: **HOLD STEADY** at **`cx: 0.34, cy: 0.50`** with gentle monotonic zoom **`1.34 -> 1.35 -> 1.36`** (`leftEdge <= 0.00`, **zero** zoom rocking, left `PARTS / ASSEMBLIES` sidebar 100% visible on every single frame!).
-  3. `m_explode_verify` (Focus mode centered): Hold steady (`zoom: 1.52 -> 1.55, cx: 0.50, cy: 0.50`).
-  4. `m_outro` (full 3-pane workspace restored): Hold `zoom: 1.55` (`t: 0..0.20`), then **ONE** clean pull-out (`t: 0.20 -> 0.80`) to `zoom: 1.02, cx: 0.50, cy: 0.50` and hold steady (`t: 0.80..1.0`).
+- Use this exact steady camera JSON verbatim in `scenes.json` (do NOT change `cx` from `0.34` on build scenes!):
+  - `m_ai_prompt`: `[{ "t": 0.0, "zoom": 1.36, "cx": 0.76, "cy": 0.64 }, { "t": 0.78, "zoom": 1.36, "cx": 0.76, "cy": 0.64 }, { "t": 1.0, "zoom": 1.34, "cx": 0.34, "cy": 0.50 }]`
+  - `m_build_part1`: `[{ "t": 0.0, "zoom": 1.34, "cx": 0.34, "cy": 0.50 }, { "t": 1.0, "zoom": 1.35, "cx": 0.34, "cy": 0.50 }]`
+  - `m_build_part2`: `[{ "t": 0.0, "zoom": 1.35, "cx": 0.34, "cy": 0.50 }, { "t": 1.0, "zoom": 1.36, "cx": 0.34, "cy": 0.50 }]`
+  - `m_build_assembly`: `[{ "t": 0.0, "zoom": 1.36, "cx": 0.34, "cy": 0.50 }, { "t": 1.0, "zoom": 1.36, "cx": 0.34, "cy": 0.50 }]`
+  - `m_explode_verify`: `[{ "t": 0.0, "zoom": 1.52, "cx": 0.50, "cy": 0.50 }, { "t": 1.0, "zoom": 1.55, "cx": 0.50, "cy": 0.50 }]`
+  - `m_outro`: `[{ "t": 0.0, "zoom": 1.55, "cx": 0.50, "cy": 0.50 }, { "t": 0.20, "zoom": 1.55, "cx": 0.50, "cy": 0.50 }, { "t": 0.80, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }, { "t": 1.0, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }]`
 
 ## Exact `window.pitonBridge` Contracts (Never Violate!)
 - `inspectAssembly()`, `inspectPart()`, and `checkInterference()` are **async** (`await` them!) and return `{ ok: boolean, data?: ..., error?: string }`.
