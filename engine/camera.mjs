@@ -34,35 +34,28 @@ function buildPiecewiseExpr(keyframes, fallbackValue) {
 
 /**
  * Default cinema camera trajectory when a scene doesn't declare explicit keyframes:
- * gentle establish -> punch-in scan -> breathe out.
+ * rock-steady holds with purposeful transitions (never seasick in/out rocking).
  */
-function defaultSceneCamera(index) {
-  const presets = [
-    [
-      { t: 0.0, zoom: 1.02, cx: 0.50, cy: 0.50 },
-      { t: 0.25, zoom: 1.05, cx: 0.50, cy: 0.50 },
-      { t: 0.72, zoom: 2.05, cx: 0.56, cy: 0.50 },
-      { t: 1.0, zoom: 1.95, cx: 0.47, cy: 0.50 },
-    ],
-    [
-      { t: 0.0, zoom: 1.85, cx: 0.48, cy: 0.50 },
-      { t: 0.45, zoom: 1.22, cx: 0.50, cy: 0.48 },
-      { t: 0.80, zoom: 1.45, cx: 0.54, cy: 0.48 },
-      { t: 1.0, zoom: 1.35, cx: 0.50, cy: 0.50 },
-    ],
-    [
-      { t: 0.0, zoom: 1.35, cx: 0.50, cy: 0.50 },
-      { t: 0.35, zoom: 2.25, cx: 0.48, cy: 0.50 },
-      { t: 0.82, zoom: 2.15, cx: 0.55, cy: 0.50 },
-      { t: 1.0, zoom: 1.85, cx: 0.50, cy: 0.50 },
-    ],
-    [
-      { t: 0.0, zoom: 1.95, cx: 0.50, cy: 0.50 },
-      { t: 0.50, zoom: 1.45, cx: 0.52, cy: 0.48 },
+function defaultSceneCamera(index, totalScenes = 4) {
+  if (index === 0) {
+    return [
+      { t: 0.0, zoom: 1.04, cx: 0.50, cy: 0.50 },
+      { t: 0.65, zoom: 1.04, cx: 0.50, cy: 0.50 },
+      { t: 1.0, zoom: 1.55, cx: 0.50, cy: 0.50 },
+    ];
+  }
+  if (index === totalScenes - 1) {
+    return [
+      { t: 0.0, zoom: 1.60, cx: 0.50, cy: 0.50 },
+      { t: 0.65, zoom: 1.60, cx: 0.50, cy: 0.50 },
       { t: 1.0, zoom: 1.02, cx: 0.50, cy: 0.50 },
-    ],
+    ];
+  }
+  const z = Number((1.55 + Math.min(0.15, index * 0.04)).toFixed(2));
+  return [
+    { t: 0.0, zoom: z, cx: 0.50, cy: 0.50 },
+    { t: 1.0, zoom: Number((z + 0.03).toFixed(2)), cx: 0.50, cy: 0.50 },
   ];
-  return presets[index % presets.length];
 }
 
 /**
@@ -109,25 +102,30 @@ export function applyDesktopCinemaCamera({
         ? Math.min(durationSec, timingMsByScene[next.scene] / 1000)
         : durationSec;
     const segDur = Math.max(0.2, endSec - startSec);
-    const camList = Array.isArray(s.camera) && s.camera.length > 0 ? s.camera : defaultSceneCamera(i);
+    const camList = Array.isArray(s.camera) && s.camera.length > 0 ? s.camera : defaultSceneCamera(i, scenes.length);
 
-    for (const kf of camList) {
+    for (let k = 0; k < camList.length; k++) {
+      const kf = camList[k];
       const tNorm = Math.max(0, Math.min(1, Number(kf.t ?? 0)));
-      const frame = Math.round((startSec + segDur * tNorm) * fps);
+      let frame = Math.round((startSec + segDur * tNorm) * fps);
       const zoom = Math.max(1.0, Math.min(3.5, Number(kf.zoom ?? 1.0)));
       const cx = Math.max(0.1, Math.min(0.9, Number(kf.cx ?? 0.5)));
       const cy = Math.max(0.1, Math.min(0.9, Number(kf.cy ?? 0.5)));
-      // Deduplicate identical frame indices by keeping latest transition point cleanly
       if (zKeys.length > 0 && zKeys[zKeys.length - 1].frame >= frame) {
-        const bumped = zKeys[zKeys.length - 1].frame + 1;
-        zKeys.push({ frame: bumped, value: zoom });
-        cxKeys.push({ frame: bumped, value: cx });
-        cyKeys.push({ frame: bumped, value: cy });
-      } else {
-        zKeys.push({ frame, value: zoom });
-        cxKeys.push({ frame, value: cx });
-        cyKeys.push({ frame, value: cy });
+        const prevZ = zKeys[zKeys.length - 1].value;
+        const prevCx = cxKeys[cxKeys.length - 1].value;
+        const prevCy = cyKeys[cyKeys.length - 1].value;
+        const bigJump =
+          Math.abs(zoom - prevZ) > 0.08 ||
+          Math.abs(cx - prevCx) > 0.06 ||
+          Math.abs(cy - prevCy) > 0.06;
+        // Ease abrupt inter-scene camera jumps over ~0.45s instead of a jarring 1-frame snap
+        const stepFrames = bigJump ? Math.max(1, Math.min(Math.round(fps * 0.45), Math.round(segDur * fps * 0.35))) : 1;
+        frame = zKeys[zKeys.length - 1].frame + stepFrames;
       }
+      zKeys.push({ frame, value: zoom });
+      cxKeys.push({ frame, value: cx });
+      cyKeys.push({ frame, value: cy });
     }
   }
 

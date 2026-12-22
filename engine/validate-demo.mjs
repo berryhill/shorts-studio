@@ -107,6 +107,38 @@ function main() {
     errors.push('demo.ts must call narration.startRecording(page)');
   }
 
+  // 1b. Anti-ship-rocking camera check: prevent seasick zoom in-out-in-out oscillation
+  const zoomTrack = [];
+  for (const entry of scenes) {
+    if (!Array.isArray(entry.camera)) continue;
+    for (const kf of entry.camera) {
+      if (Number.isFinite(Number(kf?.zoom))) {
+        zoomTrack.push(Number(kf.zoom));
+      }
+    }
+  }
+  if (zoomTrack.length >= 4) {
+    let dir = 0;
+    let anchor = zoomTrack[0];
+    let reversals = 0;
+    for (let i = 1; i < zoomTrack.length; i++) {
+      const z = zoomTrack[i];
+      const delta = z - anchor;
+      if (Math.abs(delta) < 0.12) continue;
+      const nextDir = delta > 0 ? 1 : -1;
+      if (dir !== 0 && nextDir !== dir) {
+        reversals++;
+      }
+      dir = nextDir;
+      anchor = z;
+    }
+    if (reversals > 2) {
+      errors.push(
+        `scenes.json camera zoom oscillates too much (${reversals} zoom direction reversals > max 2 — causes seasick rocking); hold steady on each framing and use at most 2 purposeful camera moves`,
+      );
+    }
+  }
+
   // 2. Spec-step fidelity checks (prevent placeholder demos from passing validation)
   for (const step of spec.capture_plan?.steps || []) {
     if (step.marker_start && !sceneIds.has(step.marker_start)) {

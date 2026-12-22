@@ -19,12 +19,19 @@ Do **NOT** cut straight to a finished assembly! Viewers should watch **Piton AI*
 5. **Track Piton AI building each Part & the Final Assembly live (auto-sped up cleanly by `render.mjs`!):**
    - Because Piton's `createPart` and `createAssembly` automatically navigate the viewport to each `/projects/<p>/documents/<docId>` as Piton AI models it, poll `location.pathname` + `[data-testid="chat-stop-button"]` inside a loop (timeout `360_000ms`, `test.setTimeout(480_000)`):
      - Auto-accept any `[data-testid="chat-clarification-accept"]` button if it appears.
-     - **Scene 2 (`m_build_part1`, `target_sec: 5.2`, `sfx: "air_whoosh"`, camera wide `zoom: 1.05`):** Mark when the 1st Part document URL opens (or Piton AI starts modeling Part 1) — VO explains Part 1 while the sped-up capture shows Piton AI creating the 3D geometry live!
-     - **Scene 3 (`m_build_part2`, `target_sec: 5.2`, `sfx: "mech_tick"`, camera `zoom: 1.35` → `1.10`):** Mark when the 2nd Part document URL opens — VO explains the mating Part 2 being modeled live!
-     - **Scene 4 (`m_build_assembly`, `target_sec: 5.6`, `sfx: "air_slice"`, camera wide `zoom: 1.05`):** Mark when the final Assembly document opens (and `inspectAssembly()` reports `res?.ok && occs.length >= 2`) — VO explains Piton mating the parts together into the final assembly!
+     - **Scene 2 (`m_build_part1`, `target_sec: 5.2`, `sfx: "air_whoosh"`, steady viewport `zoom: 1.48 -> 1.52, cx: 0.38, cy: 0.52`):** Mark when the 1st Part document URL opens (or Piton AI starts modeling Part 1) — VO explains Part 1 while the sped-up capture shows Piton AI creating the 3D geometry live!
+     - **Scene 3 (`m_build_part2`, `target_sec: 5.2`, `sfx: "mech_tick"`, steady viewport `zoom: 1.52 -> 1.56, cx: 0.38, cy: 0.52`):** Mark when the 2nd Part document URL opens — VO explains the mating Part 2 being modeled live!
+     - **Scene 4 (`m_build_assembly`, `target_sec: 5.6`, `sfx: "air_slice"`, steady viewport `zoom: 1.56 -> 1.60, cx: 0.38, cy: 0.52`):** Mark when the final Assembly document opens (and `inspectAssembly()` reports `res?.ok && occs.length >= 2`) — VO explains Piton mating the parts together into the final assembly!
      - Note: If Piton AI builds faster or uses fewer document URLs before stopping (`!stopBtn`), make sure EVERY scene mark in `scenes.json` is still emitted cleanly in order (e.g., open Part 1 & Part 2 briefly via the left Tree if needed, or mark sequentially before moving to inspection!) so `narration.mark(...)` is guaranteed for every scene.
 6. **Scene 5 (`m_inspect_finale`, `target_sec: 5.2`, `sfx: "confirm_chime"`):**
    - Click `Focus` to hide sidebars, run `checkInterference()` (`expect(clash?.ok).toBe(true); expect(clash?.data?.interferenceCount).toBe(0);`), smoothly ramp `setExplodedView(0 -> 0.7 -> 0)` or sweep `setSectionView`, and orbit while pulling smoothly out (`zoom: 1.04`) to full desktop!
+
+## Camera Discipline (Rock-Steady Screen Studio — NO Ship Rocking!)
+- **NEVER oscillate zoom in-out-in-out** across scenes (`validate-demo.mjs` rejects `> 2` zoom direction reversals!).
+- Hold the camera **ROCK STEADY** on each subject, moving ONLY on purposeful transitions:
+  1. **Scene 1 (`m_ai_prompt`):** Hold **dead steady** zoomed onto real Piton AI (`zoom: 2.35, cx: 0.86, cy: 0.64`) from `t: 0` to `t: 0.80`, then **ONE** smooth transition (`t: 0.80 -> 1.0`) to `zoom: 1.48, cx: 0.38, cy: 0.52` (framing the 3D CAD viewport cleanly on the left while Piton AI sits on the right).
+  2. **Scenes 2, 3, 4 (Part 1, Part 2, Final Assembly):** **HOLD STEADY** on the 3D CAD viewport (`cx: 0.38, cy: 0.52`, gentle monotonic zoom `1.48 -> 1.52 -> 1.56 -> 1.60` — **zero** jumping back out and zooming back in between parts!).
+  3. **Scene 5 (`m_inspect_finale`, Focus mode centered):** Hold steady (`zoom: 1.60, cx: 0.50, cy: 0.50`) from `t: 0` to `t: 0.68` while orbiting & exploding, then **ONE** clean pull-out (`t: 0.68 -> 1.0`) to `zoom: 1.02, cx: 0.50, cy: 0.50` to show the full desktop.
 
 ## Exact `window.pitonBridge` Contracts (Never Violate!)
 - `window.pitonBridge.inspectAssembly()` and `checkInterference()` are **async** (`await` them!) and return `{ ok: boolean, data?: ..., error?: string }`.
