@@ -90,19 +90,14 @@ async function waitPainted(page: any) {
    - **Caption (REQUIRED EXACT TEXT, 5 words):** `JOIN THE BETA: PITONSTUDIO.COM`
    - **VO (REQUIRED EXACT LINE):** `"Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com."`
 
-## Camera Discipline (Rock-Steady Screen Studio — Showcase BOTH Piton AI Agent AND Left Tree!)
-- **NEVER oscillate zoom in-out-in-out** across scenes (`validate-demo.mjs` rejects `> 2` zoom direction reversals!).
-- **CRITICAL — Feature BOTH the right `Piton AI` agent AND the left `Files / Parts / Assemblies` (`Tree`) sidebar!**
-  - Scene 1 (`m_ai_prompt`) zooms right into the **Piton AI agent** (`zoom: 1.85, cx: 0.82`) so viewers watch live typing up close (`validate-demo.mjs` enforces `zoom >= 1.65` and `cx >= 0.74` on frame 0!).
-  - Scenes 2 & 4 (`m_build_part1`, `m_build_assembly`) frame **100% of the left `Files / Parts / Assemblies` sidebar + center 3D viewport** (`cx: 0.34, zoom: 1.34..1.36`, `leftEdge <= 0.02` enforced!).
-  - Scene 3 (`m_build_part2`) pans smoothly horizontally at the same steady zoom (`cx: 0.66, zoom: 1.35..1.36`, `rightEdge >= 0.98` enforced!) to show the **center 3D viewport + right `Piton AI` agent** working side-by-side — zero zoom rocking!
-- Copy this exact steady camera JSON verbatim in `scenes.json`:
-  - `m_ai_prompt`: `[{ "t": 0.0, "zoom": 1.85, "cx": 0.82, "cy": 0.64 }, { "t": 0.78, "zoom": 1.85, "cx": 0.82, "cy": 0.64 }, { "t": 1.0, "zoom": 1.34, "cx": 0.34, "cy": 0.50 }]`
-  - `m_build_part1`: `[{ "t": 0.0, "zoom": 1.34, "cx": 0.34, "cy": 0.50 }, { "t": 1.0, "zoom": 1.35, "cx": 0.34, "cy": 0.50 }]`
-  - `m_build_part2`: `[{ "t": 0.0, "zoom": 1.35, "cx": 0.66, "cy": 0.50 }, { "t": 1.0, "zoom": 1.36, "cx": 0.66, "cy": 0.50 }]`
-  - `m_build_assembly`: `[{ "t": 0.0, "zoom": 1.36, "cx": 0.34, "cy": 0.50 }, { "t": 1.0, "zoom": 1.36, "cx": 0.34, "cy": 0.50 }]`
-  - `m_explode_verify`: `[{ "t": 0.0, "zoom": 1.52, "cx": 0.50, "cy": 0.50 }, { "t": 1.0, "zoom": 1.55, "cx": 0.50, "cy": 0.50 }]`
-  - `m_outro`: `[{ "t": 0.0, "zoom": 1.55, "cx": 0.50, "cy": 0.50 }, { "t": 0.20, "zoom": 1.55, "cx": 0.50, "cy": 0.50 }, { "t": 0.80, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }, { "t": 1.0, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }]`
+## Camera Discipline (Handled Deterministically by `engine/camera.mjs`!)
+- Just use the exact 6 canonical scene IDs (`m_ai_prompt`, `m_build_part1`, `m_build_part2`, `m_build_assembly`, `m_explode_verify`, `m_outro`) in `scenes.json`! You may omit `camera` (or include the canonical arrays below) — `engine/camera.mjs` automatically locks the exact rock-steady Screen-Studio choreography showcasing **BOTH** the right Piton AI agent AND the unclipped left Files/Parts/Assemblies sidebar:
+  1. `m_ai_prompt`: Close-up on right Piton AI agent typing live (`zoom: 1.85, cx: 0.82`) → smooth glide to Left Tree + 3D.
+  2. `m_build_part1`: 100% unclipped Left `Files / Parts` sidebar + 3D Part 1 (`cx: 0.34, zoom: 1.34..1.35`).
+  3. `m_build_part2`: Steady horizontal pan (`cx: 0.66, zoom: 1.35..1.36`) to 3D Part 2 + right `Piton AI` agent live side-by-side (zero zoom rocking).
+  4. `m_build_assembly`: Steady horizontal pan back to 100% unclipped Left `Files / Parts / Assemblies` sidebar + mated 3D Assembly (`cx: 0.34, zoom: 1.36`).
+  5. `m_explode_verify`: Focus mode centered (`zoom: 1.52..1.55, cx: 0.50`).
+  6. `m_outro`: Clean pull-out (`zoom: 1.55 -> 1.02, cx: 0.50`) revealing all 3 panes with calm slow hero orbit.
 
 ## Exact `window.pitonBridge` Contracts (Never Violate!)
 - `inspectAssembly()`, `inspectPart()`, and `checkInterference()` are **async** (`await` them!) and return `{ ok: boolean, data?: ..., error?: string }`.

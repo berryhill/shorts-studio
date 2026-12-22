@@ -32,6 +32,59 @@ function buildPiecewiseExpr(keyframes, fallbackValue) {
   return expr;
 }
 
+const PITON_STUDIO_SCENE_CAMERAS = {
+  // Close-up on right Piton AI agent typing live, then ONE smooth glide to Left Tree + 3D viewport
+  m_ai_prompt: [
+    { t: 0.0, zoom: 1.85, cx: 0.82, cy: 0.64 },
+    { t: 0.78, zoom: 1.85, cx: 0.82, cy: 0.64 },
+    { t: 1.0, zoom: 1.34, cx: 0.34, cy: 0.50 },
+  ],
+  // 100% unclipped Left Files/Parts sidebar + center 3D viewport
+  m_build_part1: [
+    { t: 0.0, zoom: 1.34, cx: 0.34, cy: 0.50 },
+    { t: 1.0, zoom: 1.35, cx: 0.34, cy: 0.50 },
+  ],
+  // Steady horizontal pan (zero zoom rocking) showing center 3D viewport + right Piton AI agent live
+  m_build_part2: [
+    { t: 0.0, zoom: 1.35, cx: 0.66, cy: 0.50 },
+    { t: 1.0, zoom: 1.36, cx: 0.66, cy: 0.50 },
+  ],
+  // Steady horizontal pan back to unclipped Left Files/Parts/Assemblies tree + mated 3D Assembly
+  m_build_assembly: [
+    { t: 0.0, zoom: 1.36, cx: 0.34, cy: 0.50 },
+    { t: 1.0, zoom: 1.36, cx: 0.34, cy: 0.50 },
+  ],
+  // Focus mode centered on axial exploded view
+  m_explode_verify: [
+    { t: 0.0, zoom: 1.52, cx: 0.50, cy: 0.50 },
+    { t: 1.0, zoom: 1.55, cx: 0.50, cy: 0.50 },
+  ],
+  // Full 3-pane workspace pull-out with calm slow hero orbit
+  m_outro: [
+    { t: 0.0, zoom: 1.55, cx: 0.50, cy: 0.50 },
+    { t: 0.20, zoom: 1.55, cx: 0.50, cy: 0.50 },
+    { t: 0.80, zoom: 1.02, cx: 0.50, cy: 0.50 },
+    { t: 1.0, zoom: 1.02, cx: 0.50, cy: 0.50 },
+  ],
+};
+
+/**
+ * Resolve camera keyframes for a scene:
+ * - Named Piton Studio 6-scene Shorts (`m_ai_prompt`, `m_build_part1`, `m_build_part2`,
+ *   `m_build_assembly`, `m_explode_verify`, `m_outro`) deterministically use the canonical
+ *   alternating Piton AI / Left Tree Screen-Studio choreography unless `camera_override: true` is set.
+ */
+function resolveSceneCamera(sceneObj, index, totalScenes) {
+  const sid = String(sceneObj?.scene || '');
+  if (!sceneObj?.camera_override && PITON_STUDIO_SCENE_CAMERAS[sid]) {
+    return PITON_STUDIO_SCENE_CAMERAS[sid];
+  }
+  if (Array.isArray(sceneObj?.camera) && sceneObj.camera.length > 0) {
+    return sceneObj.camera;
+  }
+  return defaultSceneCamera(index, totalScenes);
+}
+
 /**
  * Default cinema camera trajectory when a scene doesn't declare explicit keyframes:
  * rock-steady holds with purposeful transitions (never seasick in/out rocking).
@@ -102,7 +155,7 @@ export function applyDesktopCinemaCamera({
         ? Math.min(durationSec, timingMsByScene[next.scene] / 1000)
         : durationSec;
     const segDur = Math.max(0.2, endSec - startSec);
-    const camList = Array.isArray(s.camera) && s.camera.length > 0 ? s.camera : defaultSceneCamera(i, scenes.length);
+    const camList = resolveSceneCamera(s, i, scenes.length);
 
     for (let k = 0; k < camList.length; k++) {
       const kf = camList[k];
