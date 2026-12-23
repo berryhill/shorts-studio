@@ -1,0 +1,63 @@
+{
+  "schema_version": "shorts.prompt-spec.v1",
+  "product": "piton",
+  "video_id": "french-cleat-rack",
+  "title": "Build a 3/4-inch plywood slotted drill rack as Part 1, a matching 45-degree beve",
+  "prompt": "Build a 3/4-inch plywood slotted drill rack as Part 1, a matching 45-degree beveled French cleat wall bar as Part 2, then mate them into a clash-free Assembly with a 75mm vertical lift-off explodeStep. Commit each step directly.",
+  "locked_scenes": {
+    "m_ai_prompt": {
+      "vo_text": "Watch Piton Studio build a French-cleat drill rack from one prompt.",
+      "caption": "ONE PROMPT. FULL 3D DRILL RACK."
+    },
+    "m_build_part1": {
+      "vo_text": "First, we make the slotted plywood drill rack in 3D.",
+      "caption": "PART 1: PLYWOOD DRILL RACK"
+    },
+    "m_build_part2": {
+      "vo_text": "Next, we make the beveled French cleat bar sized to fit.",
+      "caption": "PART 2: 45-DEGREE FRENCH CLEAT"
+    },
+    "m_build_assembly": {
+      "vo_text": "Then we assemble both parts together and check for clashes.",
+      "caption": "PARTS MATED. ZERO CLASHES."
+    },
+    "m_explode_verify": {
+      "vo_text": "Now lift the rack off the cleat in an exploded view.",
+      "caption": "EXPLODED VIEW. ZERO CLASHES."
+    },
+    "m_outro": {
+      "vo_text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+      "caption": "JOIN THE BETA: PITONSTUDIO.COM"
+    }
+  },
+  "prompt_hook": {
+    "enabled": false,
+    "mode": "native-app",
+    "text": "Build a 3/4-inch plywood slotted drill rack as Part 1, a matching 45-degree beveled French cleat wall bar as Part 2, then mate them into a clash-free Assembly with a 75mm vertical lift-off explodeStep. Commit each step directly."
+  },
+  "execution_mode": "fully_autonomous",
+  "vertical_mode": "cinema-desktop-1080x1920",
+  "human_inputs": [],
+  "audio_plan": {
+    "tts_voice": "am_michael",
+    "tts_speed": 1.2,
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "base_gain_db": -25,
+      "outro_gain_db": -18
+    },
+    "sfx_gain_db": -16
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 18,
+    "max_duration_sec": 36,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}
