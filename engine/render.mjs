@@ -165,7 +165,17 @@ function retimeVideoPerScene({
     let startSec = baseStartSec;
     let endSec = baseEndSec;
     let trimInfo = null;
-    if (proxy && tailReal > 0 && baseEndSec - baseStartSec > 3.5) {
+    if (Array.isArray(s.raw_window) && s.raw_window.length === 2) {
+      startSec = Math.max(0, Math.min(rawDurationSec - 0.25, Number(s.raw_window[0])));
+      endSec = Math.max(startSec + 0.25, Math.min(rawDurationSec, Number(s.raw_window[1])));
+      trimInfo = {
+        activeStart: startSec,
+        activeEnd: endSec,
+        popSec: Number(startSec.toFixed(3)),
+        settleSec: Number(endSec.toFixed(3)),
+        mode: 'explicit-raw-window',
+      };
+    } else if (proxy && tailReal > 0 && baseEndSec - baseStartSec > 3.5) {
       trimInfo = trimBuildSceneDeadAir({
         proxy,
         startSec: baseStartSec,
