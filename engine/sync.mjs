@@ -321,11 +321,13 @@ export function trimBuildSceneDeadAir({
 
       const popSec = firstSolidStart / sampleFps;
       const runEndSec = runEndIdx / sampleFps;
-      // Start 0.5s before first CAD pixels so viewer sees the empty canvas -> live Sketch-Trace -> Extrude Sweep!
+      // Start 0.55s before first CAD pixels so viewer sees empty canvas -> live Sketch-Trace -> Extrude Sweep!
       const activeStart = Math.max(startSec, popSec - 0.55);
-      // Cap window right around targetDur (pure ~1.0x real time!) so we NEVER 17x fast-forward past the extrude!
-      const idealEnd = activeStart + Math.max(targetDur, 4.4);
-      const activeEnd = Math.min(runEndSec, Math.max(popSec + 1.8, idealEnd));
+      // Capture ~2.25-2.55s around the first CAD appearance (Sketch-Trace + Extrude Sweep / Assembly Fly-In)
+      // so retimeVideoPerScene stretches it to silky ~0.5x slow-mo across targetDur (4.4-4.6s).
+      const idealWindow = Math.min(Math.max(2.2, targetDur * 0.52), 2.55);
+      const idealEnd = activeStart + idealWindow;
+      const activeEnd = Math.min(runEndSec, Math.max(popSec + 1.5, idealEnd));
 
       if (activeEnd - activeStart >= 1.2) {
         return {
