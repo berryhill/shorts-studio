@@ -184,8 +184,11 @@ function main() {
         'demo.ts must read pitonBridge.inspectAssembly() occurrences via res?.data?.assembly?.occurrences (never omit .data — res?.assembly?.occurrences is always undefined)',
       );
     }
+    const specFormat = String(spec.format || '').trim();
+    const isTwoPartTemplate = !specFormat || specFormat === 'two-part-assembly';
     const wantsNativeAiPrompt =
       Boolean(spec.prompt) &&
+      specFormat !== 'layers-xray-showcase' &&
       (spec.prompt_hook?.mode === 'native-app' ||
         spec.prompt_hook?.enabled === false ||
         (productConfig.prompt_mode === 'native-app' && spec.prompt_hook?.enabled !== true));
@@ -204,18 +207,29 @@ function main() {
         'demo.ts must enable Piton Studio native build animations via page.addInitScript(() => { (window as any).__pitonForceBuildAnimations = true; }) and ?animate=1 so sketch-trace, boss extrude sweep, and assembly fly-in animations play live',
       );
     }
-    if (wantsNativeAiPrompt) {
+    if (wantsNativeAiPrompt && isTwoPartTemplate) {
       const preRec = demoSrc.split('narration.startRecording')[0] || '';
       if (/name:\s*\/Tree\/i/.test(preRec) && /\.click\(\)/.test(preRec.slice(preRec.search(/name:\s*\/Tree\/i/)))) {
         errors.push(
           'demo.ts must NOT collapse the left Tree (Parts/Assemblies files) sidebar before recording — keep it open so viewers see PRT/ASM files appear live',
         );
       }
-      // Require canonical 6-scene mark IDs so engine/camera.mjs applies the exact alternating Piton AI + Left Tree choreography deterministically
+      // Require canonical 6-scene mark IDs for two-part-assembly shorts so camera.mjs locks the exact Piton AI / Left Tree framing
       for (const reqScene of ['m_ai_prompt', 'm_build_part1', 'm_build_part2', 'm_build_assembly', 'm_explode_verify', 'm_outro']) {
         if (!sceneIds.has(reqScene)) {
           errors.push(`Piton Studio Short scenes.json must include canonical scene "${reqScene}" so camera.mjs locks the exact Piton AI / Left Tree framing`);
         }
+      }
+    }
+    if (specFormat === 'layers-xray-showcase') {
+      if (!/(?:manageAssemblyLayers|setAssemblyVisibility)/.test(demoSrc)) {
+        errors.push('layers-xray-showcase demo.ts must exercise CAD Layers (manageAssemblyLayers) or X-Ray visibility (setAssemblyVisibility)');
+      }
+      if (!demoSrc.includes('setSectionView')) {
+        errors.push('layers-xray-showcase demo.ts must exercise live section cutting via pitonBridge.setSectionView(...)');
+      }
+      if (!sceneIds.has('m_outro')) {
+        errors.push('layers-xray-showcase scenes.json must end with canonical scene "m_outro"');
       }
     }
     const mentionsExplode = scenes.some((s) =>
@@ -229,7 +243,8 @@ function main() {
         'demo.ts has m_explode_verify but never verifies assembly.explodeSteps before calling setExplodedView(...) — check res?.data?.assembly?.explodeSteps (and patch+commit an axial explodeStep fallback if empty) so Scene 5 never silently orbits an unexploded assembly',
       );
     }
-    if (wantsNativeAiPrompt) {
+    const enforceStudioBrandOutro = wantsNativeAiPrompt || Boolean(specFormat);
+    if (enforceStudioBrandOutro) {
       const lastScene = scenes[scenes.length - 1] || {};
       const lastVo = String(lastScene.vo_text || lastScene.text || '');
       const lastCaption = String(lastScene.caption || '');

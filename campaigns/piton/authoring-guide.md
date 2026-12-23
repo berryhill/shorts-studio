@@ -1,10 +1,16 @@
 # Piton Studio Shorts Authoring Guide (For Aegis `author_driver` & Human Authors)
 
-When authoring a brand-new **Piton Studio** 9:16 Short from a 1-line `spec.prompt`, produce 4 files strictly inside `campaigns/piton/<video_id>/`:
+When authoring a brand-new **Piton Studio** 9:16 Short, produce 4 files strictly inside `campaigns/piton/<video_id>/`:
 - `demo.ts` — Playwright `@argo-video/cli` script
-- `scenes.json` — 6 scene entries with `vertical_mode: "cinema-desktop-1080x1920"`, `target_sec` (`4.0–4.6s` each so total is `25–30s`, strictly `< 36s`), optional `tail_realtime_sec`, rock-steady `camera` keyframes (`[{ t, zoom, cx, cy }]`), `caption` (`<= 6` words), `vo_text` (1 ultra-punchy natural sentence, **`<= 12` words**, ideally `8–11` words!), and `sfx` (`typing_send` | `mech_tick` | `air_whoosh` | `air_slice` | `confirm_chime`)
+- `scenes.json` — 5–6 scene entries with `vertical_mode: "cinema-desktop-1080x1920"`, `target_sec` (`4.0–5.5s` each so total is `24–32s`, strictly `< 36s`), optional `tail_realtime_sec`, rock-steady `camera` keyframes (`[{ t, zoom, cx, cy }]`, at most 2 zoom direction reversals), `caption` (`<= 6` words), `vo_text` (1 ultra-punchy natural sentence, **`<= 12` words**, ideally `8–11` words; final outro `<= 15` words), and `sfx` (`typing_send` | `mech_tick` | `air_whoosh` | `air_slice` | `confirm_chime`)
 - `vo-script.txt` — concatenated plain-text VO
 - `post-copy.md` — short social caption calling the product **Piton Studio**, linking **`https://pitonstudio.com`**, and obeying `campaigns/piton/guardrails.json`
+
+## Supported Short Formats (Never Repeat the Same Format Back-to-Back!)
+Choose the format that matches `spec.format` so every Piton Studio Short feels visually distinct and instantly recognizable in Frame 1:
+1. **`layers-xray-showcase` (Visual Peel-Back & Blueprint):** Open directly on a recognizable finished 3D build in Frame 1 (NO empty-grid typing opener!), click the top-right **CAD Layers HUD** (`Ghost/X-Ray` + `Hide`) to strip away exterior sheathing/concrete and expose internal framing or rebar, drive real moving hardware (e.g., hinged door swing), cut a live multi-color **Section Slice**, pop open the **2D Engineering Drawing (ISO A3)** blueprint, and end on `m_outro`.
+2. **`motion-study` (Controlled Motion & Contact):** Open directly on a moving mechanism in Frame 1 (`piton_manage_motion` + Motion Timeline HUD), inspect real 3D contact/snag-free travel, tweak a parameter live, and replay.
+3. **`two-part-assembly` (Default Prompt-to-Assembly):** The classic 6-scene live Piton AI prompt build (`m_ai_prompt → m_build_part1 → m_build_part2 → m_build_assembly → m_explode_verify → m_outro`) documented below.
 
 ## CRITICAL 1: Enable Piton Studio's Native Extrude & Assembly Fly-In Animations + Zero Compositor Lag!
 Piton Studio has built-in native **Sketch-Trace (280ms) → Boss Extrude Sweep (400ms) → Accent Pulse (350ms)** and **Assembly Fly-In (500ms) → Mate Pulse (250ms)** animations — normally skipped under headless `navigator.webdriver`. You MUST enable them BEFORE `page.goto`:

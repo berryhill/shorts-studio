@@ -1,0 +1,82 @@
+[
+  {
+    "scene": "m_hero_wall",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.0,
+    "caption": "WHAT'S INSIDE THIS WALL?",
+    "text": "Behind this exterior sheathing is every stud, header, and hinge in 3D.",
+    "vo_text": "Behind this exterior sheathing is every stud, header, and hinge in 3D.",
+    "sfx": "air_whoosh",
+    "camera": [
+      { "t": 0.0, "zoom": 1.18, "cx": 0.50, "cy": 0.49 },
+      { "t": 1.0, "zoom": 1.12, "cx": 0.52, "cy": 0.47 }
+    ]
+  },
+  {
+    "scene": "m_layers_xray",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.8,
+    "caption": "ONE CLICK. X-RAY THE WALL.",
+    "text": "Tap one layer to X-ray the sheathing and reveal every timber stud.",
+    "vo_text": "Tap one layer to X-ray the sheathing and reveal every timber stud.",
+    "sfx": "mech_tick",
+    "camera": [
+      { "t": 0.0, "zoom": 1.08, "cx": 0.52, "cy": 0.47 },
+      { "t": 1.0, "zoom": 1.08, "cx": 0.52, "cy": 0.47 }
+    ]
+  },
+  {
+    "scene": "m_door_swing",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.6,
+    "caption": "REAL HINGES. ZERO CLASHES.",
+    "text": "Even the glass entry door swings open cleanly on real hinges.",
+    "vo_text": "Even the glass entry door swings open cleanly on real hinges.",
+    "sfx": "air_whoosh",
+    "camera": [
+      { "t": 0.0, "zoom": 1.44, "cx": 0.50, "cy": 0.49 },
+      { "t": 1.0, "zoom": 1.44, "cx": 0.50, "cy": 0.49 }
+    ]
+  },
+  {
+    "scene": "m_section_slice",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.6,
+    "caption": "SLICE THROUGH EVERY JOINT.",
+    "text": "Cut a live section right through the wall to inspect every joint.",
+    "vo_text": "Cut a live section right through the wall to inspect every joint.",
+    "sfx": "air_slice",
+    "camera": [
+      { "t": 0.0, "zoom": 1.44, "cx": 0.50, "cy": 0.49 },
+      { "t": 1.0, "zoom": 1.44, "cx": 0.50, "cy": 0.49 }
+    ]
+  },
+  {
+    "scene": "m_2d_blueprint",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.4,
+    "caption": "INSTANT 2D SHOP BLUEPRINT.",
+    "text": "One click exports a full dimensioned 2D blueprint and lumber cut list.",
+    "vo_text": "One click exports a full dimensioned 2D blueprint and lumber cut list.",
+    "sfx": "mech_tick",
+    "camera": [
+      { "t": 0.0, "zoom": 1.03, "cx": 0.50, "cy": 0.50 },
+      { "t": 1.0, "zoom": 1.03, "cx": 0.50, "cy": 0.50 }
+    ]
+  },
+  {
+    "scene": "m_outro",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "camera_override": true,
+    "target_sec": 5.2,
+    "caption": "JOIN THE BETA: PITONSTUDIO.COM",
+    "text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "vo_text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "sfx": "confirm_chime",
+    "camera": [
+      { "t": 0.0, "zoom": 1.04, "cx": 0.50, "cy": 0.50 },
+      { "t": 0.65, "zoom": 1.02, "cx": 0.50, "cy": 0.50 },
+      { "t": 1.0, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }
+    ]
+  }
+]
