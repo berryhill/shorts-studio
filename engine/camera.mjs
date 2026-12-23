@@ -54,15 +54,15 @@ const PITON_STUDIO_SCENE_CAMERAS = {
     { t: 0.0, zoom: 1.36, cx: 0.66, cy: 0.50 },
     { t: 1.0, zoom: 1.36, cx: 0.66, cy: 0.50 },
   ],
-  // Center Focus-mode Exploded View wide enough (1.35x) so exploded pin stays 100% in frame
+  // Center Exploded View wide enough (1.32x) so wide-open exploded pin stays 100% in frame
   m_explode_verify: [
-    { t: 0.0, zoom: 1.35, cx: 0.50, cy: 0.50 },
-    { t: 1.0, zoom: 1.35, cx: 0.50, cy: 0.50 },
+    { t: 0.0, zoom: 1.32, cx: 0.50, cy: 0.50 },
+    { t: 1.0, zoom: 1.32, cx: 0.50, cy: 0.50 },
   ],
   // Full 3-pane workspace pull-out with calm slow hero orbit
   m_outro: [
-    { t: 0.0, zoom: 1.35, cx: 0.50, cy: 0.50 },
-    { t: 0.18, zoom: 1.35, cx: 0.50, cy: 0.50 },
+    { t: 0.0, zoom: 1.32, cx: 0.50, cy: 0.50 },
+    { t: 0.18, zoom: 1.32, cx: 0.50, cy: 0.50 },
     { t: 0.78, zoom: 1.02, cx: 0.50, cy: 0.50 },
     { t: 1.0, zoom: 1.02, cx: 0.50, cy: 0.50 },
   ],

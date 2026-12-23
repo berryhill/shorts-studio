@@ -271,20 +271,23 @@ export function trimBuildSceneDeadAir({
     if (f > peakCadFrac) peakCadFrac = f;
   }
 
-  // Primary path: bright CAD geometry present in dark-cad viewport (steel, brass, assemblies, concrete)
+  // Primary path: bright CAD geometry present in dark-cad viewport (steel, brass, assemblies, concrete).
+  // Piton Studio's native Sketch-Trace -> Boss Extrude Sweep -> Assembly Fly-In animations ALWAYS play
+  // on the FIRST time solid CAD geometry appears in a document (not minutes later on silent rev reloads!).
   if (peakCadFrac >= 0.012) {
     const completeFloor = Math.max(0.008, peakCadFrac * 0.58);
-    const activeFloor = Math.max(0.005, peakCadFrac * 0.22);
-    const minStableFrames = Math.max(3, Math.round(0.8 * sampleFps));
+    const activeFloor = Math.max(0.004, peakCadFrac * 0.18);
+    const minSolidFrames = Math.max(5, Math.round(1.4 * sampleFps));
 
-    // 1. Find the LAST contiguous run of complete 3D geometry (skips any trailing Focus/reload blank flash!)
-    let lastCompleteIdx = -1;
+    // 1. Find the FIRST contiguous solid geometry run (>= 1.4s above completeFloor)
+    //    so we capture the real live Sketch-Trace / Extrude Sweep / Fly-In animation at 1.0x!
+    let firstSolidStart = -1;
     let streak = 0;
-    for (let k = endIdx - 1; k >= startIdx; k--) {
+    for (let k = startIdx; k < endIdx; k++) {
       if (cadFrac[k - startIdx] >= completeFloor) {
         streak++;
-        if (streak >= minStableFrames) {
-          lastCompleteIdx = k + streak - 1;
+        if (streak >= minSolidFrames) {
+          firstSolidStart = k - streak + 1;
           break;
         }
       } else {
@@ -292,15 +295,23 @@ export function trimBuildSceneDeadAir({
       }
     }
 
-    if (lastCompleteIdx >= startIdx) {
-      // 2. Walk backwards from lastCompleteIdx across the FINAL contiguous non-empty geometry run
-      //    (tolerating up to 1 single dropped frame) so we automatically skip BOTH leading blank
-      //    AI thinking AND any earlier draft's "Loading review geometry" black-out!
-      let runStartIdx = lastCompleteIdx;
-      let missRun = 0;
-      for (let k = lastCompleteIdx; k >= startIdx; k--) {
-        if (cadFrac[k - startIdx] >= activeFloor) {
+    if (firstSolidStart >= startIdx) {
+      // Walk back slightly across the Sketch-Trace / initial sweep leading into firstSolidStart
+      let runStartIdx = firstSolidStart;
+      for (let k = firstSolidStart - 1; k >= startIdx; k--) {
+        if (cadFrac[k - startIdx] >= activeFloor || firstSolidStart - k <= Math.round(0.6 * sampleFps)) {
           runStartIdx = k;
+        } else {
+          break;
+        }
+      }
+
+      // Walk forward while the part stays continuously visible (stops BEFORE any revision reload / Focus blackout!)
+      let runEndIdx = firstSolidStart;
+      let missRun = 0;
+      for (let k = firstSolidStart; k < endIdx; k++) {
+        if (cadFrac[k - startIdx] >= activeFloor) {
+          runEndIdx = k;
           missRun = 0;
         } else {
           missRun++;
@@ -308,36 +319,23 @@ export function trimBuildSceneDeadAir({
         }
       }
 
-      // 3. Find where geometry finishes changing inside [runStartIdx .. lastCompleteIdx]
-      let settleIdx = lastCompleteIdx;
-      const refOff = lastCompleteIdx * frameBytes;
-      for (let k = lastCompleteIdx - 1; k >= runStartIdx; k--) {
-        const d = regionMad(buf, k * frameBytes, buf, refOff, width, x0, y0, x1, y1);
-        if (d > 2.2) {
-          settleIdx = Math.min(lastCompleteIdx, k + 1);
-          break;
-        }
-      }
+      const popSec = firstSolidStart / sampleFps;
+      const runEndSec = runEndIdx / sampleFps;
+      // Start 0.5s before first CAD pixels so viewer sees the empty canvas -> live Sketch-Trace -> Extrude Sweep!
+      const activeStart = Math.max(startSec, popSec - 0.55);
+      // Cap window right around targetDur (pure ~1.0x real time!) so we NEVER 17x fast-forward past the extrude!
+      const idealEnd = activeStart + Math.max(targetDur, 4.4);
+      const activeEnd = Math.min(runEndSec, Math.max(popSec + 1.8, idealEnd));
 
-      const popSec = runStartIdx / sampleFps;
-      const settleSec = settleIdx / sampleFps;
-      const completeEndSec = lastCompleteIdx / sampleFps;
-
-      // Short 0.45s lead-in so viewer sees Piton AI commit -> part pops/builds right on Beat 1!
-      const activeStart = Math.max(startSec, popSec - 0.45);
-      // Hold cleanly on the finished completed 3D part/assembly (never extending past completeEndSec!)
-      const desiredEnd = Math.max(settleSec + 2.4, activeStart + Math.max(targetDur, 4.4));
-      const activeEnd = Math.min(completeEndSec, Math.max(settleSec + 0.6, desiredEnd));
-
-      if (activeEnd - activeStart >= 0.8) {
+      if (activeEnd - activeStart >= 1.2) {
         return {
           activeStart,
           activeEnd,
           popSec: Number(popSec.toFixed(3)),
-          settleSec: Number(settleSec.toFixed(3)),
-          completeEndSec: Number(completeEndSec.toFixed(3)),
+          settleSec: Number(Math.min(activeEnd, popSec + 1.6).toFixed(3)),
+          completeEndSec: Number(runEndSec.toFixed(3)),
           peakCadFrac: Number(peakCadFrac.toFixed(4)),
-          mode: 'cad-bright-run',
+          mode: 'cad-first-anim',
         };
       }
     }
