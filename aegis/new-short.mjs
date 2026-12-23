@@ -37,6 +37,7 @@ Options:
   --min-sec <n>            Min duration QC bound in seconds (default: 18)
   --max-sec <n>            Max duration QC bound in seconds (default: 32)
   --branch <name>          Git branch to push spec to (default: idea/<product>-<video>)
+  --lock-scenes-from <p>   Lock exact vo_text + caption per scene from a prior approved scenes.json
   --run                    Immediately run through live Aegis shorts-factory-v2 via aegis/bootstrap.mjs
   --github-identity <id>   Passed through to bootstrap.mjs (default: gh:silaswester)
   --no-push                Only write spec locally in current working tree (skip branch/push)
@@ -95,12 +96,25 @@ function main() {
   const maxSec = Number(args['max-sec'] || 36);
 
   const nativePrompt = productCfg.prompt_mode === 'native-app';
+  let lockedScenes;
+  if (args['lock-scenes-from']) {
+    const srcScenes = JSON.parse(fs.readFileSync(String(args['lock-scenes-from']), 'utf8'));
+    lockedScenes = {};
+    for (const s of srcScenes) {
+      if (!s?.scene) continue;
+      lockedScenes[s.scene] = {
+        ...(s.vo_text || s.text ? { vo_text: String(s.vo_text || s.text).trim() } : {}),
+        ...(s.caption ? { caption: String(s.caption).trim() } : {}),
+      };
+    }
+  }
   const spec = {
     schema_version: 'shorts.prompt-spec.v1',
     product,
     video_id: videoId,
     title: prompt.slice(0, 80),
     prompt,
+    ...(lockedScenes ? { locked_scenes: lockedScenes } : {}),
     prompt_hook: nativePrompt
       ? {
           enabled: false,
