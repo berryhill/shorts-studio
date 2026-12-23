@@ -39,6 +39,7 @@ eval "$("$AEGIS_BIN" --config "$AEGIS_CONFIG" auth login)"
   --public-key "$PUB_HEX" \
   --scope fleet.definitions.read \
   --scope fleet.queue.submit:shorts-factory-v2 \
+  --scope fleet.queue.submit:shorts-iterate-v2 \
   --scope fleet.queue.read
 
 echo ""

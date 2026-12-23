@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from '../engine/lib.mjs';
-import { buildSubmitPayload } from './make-submit.mjs';
+import { buildIterateSubmitPayload, buildSubmitPayload } from './make-submit.mjs';
 
 const AEGIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 
@@ -26,8 +26,14 @@ const CHARTER_FILES = [
 const LOOP_FILES = [
   'shorts-spec-intake.json',
   'shorts-author-driver.json',
+  'shorts-patch-driver.json',
   'shorts-capture-render.json',
   'repo-verify-readonly.json',
+];
+
+const GRAPH_FILES = [
+  'shorts-factory.v2.json',
+  'shorts-iterate.v2.json',
 ];
 
 function usage() {
@@ -46,6 +52,9 @@ Options:
   --github-identity <id>         GitHub identity for repo steps (default: gh:silaswester; or cred:github-shorts-studio)
   --repository <owner/repo>      Shorts repo (default: berryhill/shorts-studio)
   --base-branch <branch>         Base branch (default: main)
+  --graph <id>                   Graph to submit --run against: shorts-factory-v2 (default) | shorts-iterate-v2
+  --mode <mode>                  Iteration mode for shorts-iterate-v2: reuse-raw (default) | recapture
+  --take <take-01>               Optional archived take name for shorts-iterate-v2 reuse-raw
   --run <p:v,p:v>                Comma-separated videos to submit + process (e.g. piton:video-08,aegis:video-01)
   --run-id <slug>                Run ID suffix for queue items (default: r<unix_seconds>)
   --allow-fallback               Allow hybrid specs to render live UI when raw clips are absent
@@ -366,6 +375,9 @@ function main() {
   const githubIdentity = args['github-identity'] || 'gh:silaswester';
   const repository = args.repository || 'berryhill/shorts-studio';
   const baseBranch = args['base-branch'] || 'main';
+  const selectedGraphId = args.graph || 'shorts-factory-v2';
+  const iterateMode = args.mode || 'reuse-raw';
+  const iterateTake = typeof args.take === 'string' && args.take.trim() ? args.take.trim() : null;
   const runTargets = parseRunTargets(args.run);
   const runId = args['run-id'] || `r${Math.floor(Date.now() / 1000)}`;
   const allowFallback = Boolean(args['allow-fallback']);
@@ -502,8 +514,8 @@ function main() {
       charterRefs[id] = { revision: rev, digest };
     }
 
-    // 3. Publish & activate all 4 Loops idempotently.
-    console.error('[3/6] Publishing / verifying 4 Loops ...');
+    // 3. Publish & activate all 5 Loops idempotently.
+    console.error(`[3/6] Publishing / verifying ${LOOP_FILES.length} Loops ...`);
     const loopRefs = {};
     for (const file of LOOP_FILES) {
       const raw = readJson(path.join(AEGIS_DIR, file));
@@ -585,30 +597,8 @@ function main() {
       loopRefs[id] = { revision: rev, digest };
     }
 
-    // 4. Publish & activate shorts-factory-v2 Graph with exact live digests.
-    console.error('[4/6] Publishing / verifying Graph shorts-factory-v2 ...');
-    const graphDoc = readJson(path.join(AEGIS_DIR, 'shorts-factory.v2.json'));
-    // Graph v2 publication is principal-owned; omit agent_id to avoid workspace lookup issues.
-    delete graphDoc.agent_id;
-    for (const node of graphDoc.revision.nodes) {
-      const lRef = loopRefs[node.loop.id];
-      const cRef = charterRefs[node.charter.id];
-      node.loop.revision = lRef.revision;
-      node.loop.digest = lRef.digest;
-      node.charter.revision = cRef.revision;
-      node.charter.digest = cRef.digest;
-      if (node.runtime_id === 'rt-antigravity') {
-        node.runtime_id = rtMap.antigravityRuntime;
-        if (node.id === 'author_driver') node.lane = rtMap.authorLane;
-        else if (node.id === 'capture_and_render') node.lane = rtMap.renderLane;
-      } else if (node.runtime_id === 'rt-gh-laya') {
-        node.runtime_id = rtMap.layaRuntime;
-        if (node.lane === 'rubric') node.lane = rtMap.rubricLane;
-      }
-    }
-
-    const graphId = graphDoc.revision.graph_id;
-    const existingGraph = existingGraphs.get(graphId);
+    // 4. Publish & activate all Shorts Studio Graphs (shorts-factory-v2 & shorts-iterate-v2) with exact live digests.
+    console.error(`[4/6] Publishing / verifying ${GRAPH_FILES.length} Graphs (${GRAPH_FILES.join(', ')}) ...`);
     const graphNodesMatch = (existingNodes = [], targetNodes = []) => {
       if (existingNodes.length !== targetNodes.length) return false;
       for (const tn of targetNodes) {
@@ -631,11 +621,64 @@ function main() {
       return true;
     };
 
-    let graphRef;
-    if (existingGraph && graphNodesMatch(existingGraph.revision?.nodes, graphDoc.revision.nodes)) {
-      const rev = existingGraph.revision.revision;
-      const digest = existingGraph.revision.digest;
-      if (existingGraph.lifecycle?.state !== 'active' || existingGraph.lifecycle?.active_revision !== rev) {
+    const graphRefs = {};
+    for (const graphFileName of GRAPH_FILES) {
+      const graphDoc = readJson(path.join(AEGIS_DIR, graphFileName));
+      // Graph v2 publication is principal-owned; omit agent_id to avoid workspace lookup issues.
+      delete graphDoc.agent_id;
+      for (const node of graphDoc.revision.nodes) {
+        const lRef = loopRefs[node.loop.id];
+        const cRef = charterRefs[node.charter.id];
+        node.loop.revision = lRef.revision;
+        node.loop.digest = lRef.digest;
+        node.charter.revision = cRef.revision;
+        node.charter.digest = cRef.digest;
+        if (node.runtime_id === 'rt-antigravity') {
+          node.runtime_id = rtMap.antigravityRuntime;
+          if (node.id === 'author_driver' || node.id === 'patch_minimal') node.lane = rtMap.authorLane;
+          else if (node.id === 'capture_and_render' || node.id === 'render_iteration') node.lane = rtMap.renderLane;
+        } else if (node.runtime_id === 'rt-gh-laya') {
+          node.runtime_id = rtMap.layaRuntime;
+          if (node.lane === 'rubric') node.lane = rtMap.rubricLane;
+        }
+      }
+
+      const graphId = graphDoc.revision.graph_id;
+      const existingGraph = existingGraphs.get(graphId);
+      let gRef;
+      if (existingGraph && graphNodesMatch(existingGraph.revision?.nodes, graphDoc.revision.nodes)) {
+        const rev = existingGraph.revision.revision;
+        const digest = existingGraph.revision.digest;
+        if (existingGraph.lifecycle?.state !== 'active' || existingGraph.lifecycle?.active_revision !== rev) {
+          aegisJson([
+            'graphs',
+            'activate',
+            graphId,
+            String(rev),
+            '--digest',
+            digest,
+            '--reason',
+            `${graphId} bootstrap`,
+          ]);
+          console.error(`      activated existing ${graphId}:r${rev} (${digest.slice(0, 19)}...)`);
+        } else {
+          console.error(`      reused active ${graphId}:r${rev} (${digest.slice(0, 19)}...)`);
+        }
+        gRef = { id: graphId, revision: rev, digest };
+      } else {
+        if (existingGraph) {
+          const nextRev = existingGraph.revision.revision + 1;
+          graphDoc.revision.revision = nextRev;
+          graphDoc.revision.previous_digest = existingGraph.revision.digest;
+          graphDoc.expected_previous_digest = existingGraph.revision.digest;
+          graphDoc.idempotency_key = `publish-${graphId}-r${nextRev}-${Date.now()}`;
+        } else {
+          graphDoc.idempotency_key = `publish-${graphId}-r1`;
+        }
+        const graphFile = writeTmpJson(tmpDir, graphFileName, graphDoc);
+        const published = aegisJson(['graphs', 'publish', graphFile]).data;
+        const rev = published.revision.revision;
+        const digest = published.revision.digest;
         aegisJson([
           'graphs',
           'activate',
@@ -644,59 +687,54 @@ function main() {
           '--digest',
           digest,
           '--reason',
-          'shorts-factory-v2 bootstrap',
+          `${graphId} bootstrap`,
         ]);
-        console.error(`      activated existing ${graphId}:r${rev} (${digest.slice(0, 19)}...)`);
-      } else {
-        console.error(`      reused active ${graphId}:r${rev} (${digest.slice(0, 19)}...)`);
+        console.error(`      published & active ${graphId}:r${rev} (${digest.slice(0, 19)}...)`);
+        gRef = { id: graphId, revision: rev, digest };
       }
-      graphRef = { id: graphId, revision: rev, digest };
-    } else {
-      if (existingGraph) {
-        const nextRev = existingGraph.revision.revision + 1;
-        graphDoc.revision.revision = nextRev;
-        graphDoc.revision.previous_digest = existingGraph.revision.digest;
-        graphDoc.expected_previous_digest = existingGraph.revision.digest;
-        graphDoc.idempotency_key = `publish-${graphId}-r${nextRev}-${Date.now()}`;
-      } else {
-        graphDoc.idempotency_key = `publish-${graphId}-r1`;
-      }
-      const graphFile = writeTmpJson(tmpDir, 'shorts-factory.v2.json', graphDoc);
-      const published = aegisJson(['graphs', 'publish', graphFile]).data;
-      const rev = published.revision.revision;
-      const digest = published.revision.digest;
-      aegisJson([
-        'graphs',
-        'activate',
-        graphId,
-        String(rev),
-        '--digest',
-        digest,
-        '--reason',
-        'shorts-factory-v2 bootstrap',
-      ]);
-      console.error(`      published & active ${graphId}:r${rev} (${digest.slice(0, 19)}...)`);
-      graphRef = { id: graphId, revision: rev, digest };
+      graphRefs[graphId] = gRef;
+    }
+
+    const graphRef = graphRefs[selectedGraphId];
+    if (!graphRef) {
+      throw new Error(`Unknown --graph "${selectedGraphId}" (available: ${Object.keys(graphRefs).join(', ')})`);
     }
 
     // 5. Optional submission & execution of --run targets.
     const runs = [];
     if (runTargets.length > 0) {
-      console.error(`[5/6] Submitting ${runTargets.length} Graph run(s) (github_identity=${githubIdentity}) ...`);
+      console.error(`[5/6] Submitting ${runTargets.length} Graph run(s) to ${graphRef.id} (github_identity=${githubIdentity}) ...`);
       for (const { product, video } of runTargets) {
-        const submitPayload = buildSubmitPayload({
-          product,
-          video,
-          run: runId,
-          allowFallback,
-          agentId,
-          githubIdentity,
-          repository,
-          baseBranch,
-          graphId: graphRef.id,
-          graphRevision: graphRef.revision,
-          graphDigest: graphRef.digest,
-        });
+        const submitPayload =
+          graphRef.id === 'shorts-iterate-v2'
+            ? buildIterateSubmitPayload({
+                product,
+                video,
+                mode: iterateMode,
+                take: iterateTake,
+                run: runId,
+                allowFallback,
+                agentId,
+                githubIdentity,
+                repository,
+                baseBranch,
+                graphId: graphRef.id,
+                graphRevision: graphRef.revision,
+                graphDigest: graphRef.digest,
+              })
+            : buildSubmitPayload({
+                product,
+                video,
+                run: runId,
+                allowFallback,
+                agentId,
+                githubIdentity,
+                repository,
+                baseBranch,
+                graphId: graphRef.id,
+                graphRevision: graphRef.revision,
+                graphDigest: graphRef.digest,
+              });
         const submitFile = writeTmpJson(tmpDir, `submit-${product}-${video}.json`, submitPayload);
         const decision = aegisJson(['graphs', 'submit', submitFile]).data;
         if (!decision?.accepted) {
@@ -758,6 +796,7 @@ function main() {
       charters: charterRefs,
       loops: loopRefs,
       graph: graphRef,
+      graphs: graphRefs,
       runs,
     };
     console.log(JSON.stringify(result, null, 2));

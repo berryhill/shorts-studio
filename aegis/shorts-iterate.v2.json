@@ -1,0 +1,442 @@
+{
+  "idempotency_key": "publish-shorts-iterate-v2-1",
+  "revision": {
+    "schema_version": "aegis.graph.revision.v2",
+    "graph_id": "shorts-iterate-v2",
+    "revision": 1,
+    "inputs": [
+      {
+        "id": "audit_check_commands",
+        "type": "array",
+        "required": true
+      },
+      {
+        "id": "base_branch",
+        "type": "string",
+        "required": false
+      },
+      {
+        "id": "context_files",
+        "type": "array",
+        "required": false
+      },
+      {
+        "id": "github_identity",
+        "type": "string",
+        "required": true
+      },
+      {
+        "id": "patch_check_commands",
+        "type": "array",
+        "required": true
+      },
+      {
+        "id": "render_commands",
+        "type": "array",
+        "required": true
+      },
+      {
+        "id": "render_writable_prefixes",
+        "type": "array",
+        "required": true
+      },
+      {
+        "id": "repository",
+        "type": "string",
+        "required": true
+      },
+      {
+        "id": "spec_file",
+        "type": "string",
+        "required": true
+      },
+      {
+        "id": "verify_qc_commands",
+        "type": "array",
+        "required": true
+      },
+      {
+        "id": "writable_files",
+        "type": "array",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "qc_receipt",
+        "type": "artifact",
+        "required": true
+      }
+    ],
+    "nodes": [
+      {
+        "id": "audit_baseline",
+        "loop": {
+          "schema_version": "aegis.reference.revision.v1",
+          "id": "shorts-spec-intake",
+          "revision": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "charter": {
+          "schema_version": "aegis.reference.revision.v1",
+          "id": "ch-shorts-intake",
+          "revision": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "stanza_id": "intake",
+        "runtime_id": "rt-gh-laya",
+        "lane": "rubric",
+        "inputs": [
+          {
+            "id": "base_branch",
+            "type": "string",
+            "required": false
+          },
+          {
+            "id": "check_commands",
+            "type": "array",
+            "required": true
+          },
+          {
+            "id": "github_identity",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "repository",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "spec_file",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "outputs": [
+          {
+            "id": "intake_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "patch_minimal",
+        "loop": {
+          "schema_version": "aegis.reference.revision.v1",
+          "id": "shorts-patch-driver",
+          "revision": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "charter": {
+          "schema_version": "aegis.reference.revision.v1",
+          "id": "ch-shorts-author",
+          "revision": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "stanza_id": "author",
+        "runtime_id": "rt-antigravity",
+        "lane": "neon-medium",
+        "inputs": [
+          {
+            "id": "base_branch",
+            "type": "string",
+            "required": false
+          },
+          {
+            "id": "check_commands",
+            "type": "array",
+            "required": true
+          },
+          {
+            "id": "context_files",
+            "type": "array",
+            "required": false
+          },
+          {
+            "id": "github_identity",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "repository",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "upstream",
+            "type": "artifact",
+            "required": true
+          },
+          {
+            "id": "writable_files",
+            "type": "array",
+            "required": true
+          }
+        ],
+        "outputs": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "render_iteration",
+        "loop": {
+          "schema_version": "aegis.reference.revision.v1",
+          "id": "shorts-capture-render",
+          "revision": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "charter": {
+          "schema_version": "aegis.reference.revision.v1",
+          "id": "ch-shorts-renderer",
+          "revision": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "stanza_id": "render",
+        "runtime_id": "rt-antigravity",
+        "lane": "neon-medium",
+        "inputs": [
+          {
+            "id": "base_branch",
+            "type": "string",
+            "required": false
+          },
+          {
+            "id": "capture_commands",
+            "type": "array",
+            "required": true
+          },
+          {
+            "id": "context_files",
+            "type": "array",
+            "required": false
+          },
+          {
+            "id": "github_identity",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "qc_commands",
+            "type": "array",
+            "required": true
+          },
+          {
+            "id": "repository",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "upstream",
+            "type": "artifact",
+            "required": true
+          },
+          {
+            "id": "writable_prefixes",
+            "type": "array",
+            "required": true
+          }
+        ],
+        "outputs": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "verify_delta_qc",
+        "loop": {
+          "schema_version": "aegis.reference.revision.v1",
+          "id": "repo-verify-readonly",
+          "revision": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "charter": {
+          "schema_version": "aegis.reference.revision.v1",
+          "id": "ch-shorts-verifier",
+          "revision": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "stanza_id": "verify-qc",
+        "runtime_id": "rt-gh-laya",
+        "lane": "rubric",
+        "inputs": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          },
+          {
+            "id": "check_commands",
+            "type": "array",
+            "required": true
+          },
+          {
+            "id": "context_files",
+            "type": "array",
+            "required": false
+          }
+        ],
+        "outputs": [
+          {
+            "id": "test_receipt",
+            "type": "artifact",
+            "required": true
+          }
+        ]
+      }
+    ],
+    "input_mappings": [
+      {
+        "graph_input": "audit_check_commands",
+        "to_node_id": "audit_baseline",
+        "to_port": "check_commands"
+      },
+      {
+        "graph_input": "base_branch",
+        "to_node_id": "audit_baseline",
+        "to_port": "base_branch"
+      },
+      {
+        "graph_input": "github_identity",
+        "to_node_id": "audit_baseline",
+        "to_port": "github_identity"
+      },
+      {
+        "graph_input": "repository",
+        "to_node_id": "audit_baseline",
+        "to_port": "repository"
+      },
+      {
+        "graph_input": "spec_file",
+        "to_node_id": "audit_baseline",
+        "to_port": "spec_file"
+      },
+      {
+        "graph_input": "base_branch",
+        "to_node_id": "patch_minimal",
+        "to_port": "base_branch"
+      },
+      {
+        "graph_input": "context_files",
+        "to_node_id": "patch_minimal",
+        "to_port": "context_files"
+      },
+      {
+        "graph_input": "github_identity",
+        "to_node_id": "patch_minimal",
+        "to_port": "github_identity"
+      },
+      {
+        "graph_input": "patch_check_commands",
+        "to_node_id": "patch_minimal",
+        "to_port": "check_commands"
+      },
+      {
+        "graph_input": "repository",
+        "to_node_id": "patch_minimal",
+        "to_port": "repository"
+      },
+      {
+        "graph_input": "writable_files",
+        "to_node_id": "patch_minimal",
+        "to_port": "writable_files"
+      },
+      {
+        "graph_input": "base_branch",
+        "to_node_id": "render_iteration",
+        "to_port": "base_branch"
+      },
+      {
+        "graph_input": "context_files",
+        "to_node_id": "render_iteration",
+        "to_port": "context_files"
+      },
+      {
+        "graph_input": "github_identity",
+        "to_node_id": "render_iteration",
+        "to_port": "github_identity"
+      },
+      {
+        "graph_input": "render_commands",
+        "to_node_id": "render_iteration",
+        "to_port": "capture_commands"
+      },
+      {
+        "graph_input": "render_writable_prefixes",
+        "to_node_id": "render_iteration",
+        "to_port": "writable_prefixes"
+      },
+      {
+        "graph_input": "repository",
+        "to_node_id": "render_iteration",
+        "to_port": "repository"
+      },
+      {
+        "graph_input": "verify_qc_commands",
+        "to_node_id": "render_iteration",
+        "to_port": "qc_commands"
+      },
+      {
+        "graph_input": "context_files",
+        "to_node_id": "verify_delta_qc",
+        "to_port": "context_files"
+      },
+      {
+        "graph_input": "verify_qc_commands",
+        "to_node_id": "verify_delta_qc",
+        "to_port": "check_commands"
+      }
+    ],
+    "dependencies": [
+      {
+        "id": "audit-to-patch",
+        "from_node_id": "audit_baseline",
+        "to_node_id": "patch_minimal",
+        "mappings": [
+          {
+            "from_port": "intake_receipt",
+            "to_port": "upstream"
+          }
+        ]
+      },
+      {
+        "id": "patch-to-render",
+        "from_node_id": "patch_minimal",
+        "to_node_id": "render_iteration",
+        "mappings": [
+          {
+            "from_port": "candidate",
+            "to_port": "upstream"
+          }
+        ]
+      },
+      {
+        "id": "render-to-verify",
+        "from_node_id": "render_iteration",
+        "to_node_id": "verify_delta_qc",
+        "mappings": [
+          {
+            "from_port": "candidate",
+            "to_port": "candidate"
+          }
+        ]
+      }
+    ],
+    "output_mappings": [
+      {
+        "from_node_id": "verify_delta_qc",
+        "from_port": "test_receipt",
+        "graph_output": "qc_receipt"
+      }
+    ],
+    "admission_rules": []
+  }
+}

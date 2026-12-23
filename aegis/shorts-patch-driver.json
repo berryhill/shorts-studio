@@ -1,0 +1,584 @@
+{
+  "agent_id": "principal",
+  "idempotency_key": "publish-shorts-patch-driver-1",
+  "revision": {
+    "repository": {
+      "repository_input": "repository",
+      "base_branch_input": "base_branch",
+      "candidate_input": "upstream",
+      "writable_files_input": "writable_files",
+      "context_files_input": "context_files",
+      "max_changed_paths": 4,
+      "max_proposals": 3,
+      "delivery_mode": "local_only",
+      "github_identity_input": "github_identity"
+    },
+    "schema_version": "aegis.loop.revision.v8",
+    "loop_id": "shorts-patch-driver",
+    "revision": 1,
+    "inputs": [
+      {
+        "id": "base_branch",
+        "type": "string",
+        "required": false
+      },
+      {
+        "id": "check_commands",
+        "type": "array",
+        "required": true
+      },
+      {
+        "id": "context_files",
+        "type": "array",
+        "required": false
+      },
+      {
+        "id": "github_identity",
+        "type": "string",
+        "required": true
+      },
+      {
+        "id": "repository",
+        "type": "string",
+        "required": true
+      },
+      {
+        "id": "upstream",
+        "type": "artifact",
+        "required": true
+      },
+      {
+        "id": "writable_files",
+        "type": "array",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "candidate",
+        "type": "artifact",
+        "required": true
+      }
+    ],
+    "entry_step_id": "prepare_worktree",
+    "steps": [
+      {
+        "id": "apply_edits",
+        "kind": "action",
+        "operation": {
+          "ref": "repo.edit.apply.v1",
+          "authority": "repo.write",
+          "role": "controller",
+          "instructions": "Apply strictly scoped surgical iteration edits inside approved writable_files in the isolated ephemeral worktree."
+        },
+        "input_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "check_repair_budget",
+        "kind": "gate",
+        "operation": {
+          "ref": "budget.remaining.v1",
+          "authority": "value.inspect",
+          "role": "controller",
+          "instructions": "Check whether another bounded surgical repair pass remains within max_proposals."
+        },
+        "input_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "gate": {
+          "mode": "exclusive"
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "freeze_candidate",
+        "kind": "action",
+        "operation": {
+          "ref": "repo.commit.candidate.v1",
+          "authority": "repo.commit",
+          "role": "controller",
+          "instructions": "Commit strictly scoped iteration patch into one clean candidate commit."
+        },
+        "input_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "prepare_worktree",
+        "kind": "action",
+        "operation": {
+          "ref": "repo.worktree.prepare.v1",
+          "authority": "repo.worktree",
+          "role": "controller",
+          "instructions": "Prepare an isolated ephemeral worktree of berryhill/shorts-studio from pinned iteration base_branch after baseline audit."
+        },
+        "input_ports": [
+          {
+            "id": "upstream",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "propose_edit",
+        "kind": "action",
+        "operation": {
+          "ref": "repo.edit.propose.v1",
+          "authority": "model.turn",
+          "role": "writer",
+          "instructions": "Apply ONLY the minimal surgical edit requested in feedback.md and iteration.json (provided in context_files) strictly within approved writable_files. Preserve every untouched scene (caption, vo_text, text, target_sec, raw_window, source_take, camera), every working capture guard, and every non-targeted file verbatim. If scenes.json VO changed, keep vo-script.txt in sync. Obey guardrails.json (<=6-word captions, <=12-word VO per build scene, exact Piton Studio outro, zero secrets/host paths). Output ONLY the raw JSON edit proposal object matching the exact required schema, with no markdown fences or commentary."
+        },
+        "input_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "read_context",
+        "kind": "action",
+        "operation": {
+          "ref": "repo.context.read.v1",
+          "authority": "repo.read",
+          "role": "observer",
+          "instructions": "Read iteration.json, feedback.md, baseline scenes.json / demo.ts / vo-script.txt / post-copy.md, spec JSON, and guardrails.json."
+        },
+        "input_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "run_checks",
+        "kind": "gate",
+        "operation": {
+          "check_name": "shorts-iteration-guard-check",
+          "ref": "repo.check.v1",
+          "authority": "repo.check",
+          "role": "verifier",
+          "instructions": "Run engine/validate-demo.mjs and engine/validate-iteration.mjs --require-delta to prove the surgical patch satisfies all guardrails, preserves untouched scenes verbatim, preserves demo.ts in reuse-raw mode, and introduces a real requested delta.",
+          "commands_input": "check_commands"
+        },
+        "input_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "gate": {
+          "mode": "exclusive"
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "seal_failed_candidate",
+        "kind": "gate",
+        "operation": {
+          "check_name": "seal-shorts-patch-failed",
+          "ref": "repo.check.v1",
+          "authority": "repo.check",
+          "role": "verifier",
+          "instructions": "Emit fast diagnostic failure artifact before failing closed.",
+          "commands": [
+            [
+              "node",
+              "--version"
+            ]
+          ]
+        },
+        "input_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "gate": {
+          "mode": "exclusive"
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "seal_verified_candidate",
+        "kind": "gate",
+        "operation": {
+          "check_name": "seal-shorts-patch",
+          "ref": "repo.check.v1",
+          "authority": "repo.check",
+          "role": "verifier",
+          "instructions": "Re-run deterministic demo + iteration regression checks against the candidate worktree and seal immutable aegis.graph.repo-candidate.v1 artifact.",
+          "commands_input": "check_commands"
+        },
+        "input_ports": [
+          {
+            "id": "value",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "gate": {
+          "mode": "exclusive"
+        },
+        "evidence_claims": [
+          {
+            "claim": "shorts-patch-verified",
+            "media_type": "application/json",
+            "expected_digest": "",
+            "verifier_id": "aegis.repo.check",
+            "policy_version": "repo.check.v1"
+          }
+        ]
+      },
+      {
+        "id": "terminal_failed",
+        "kind": "terminal",
+        "input_ports": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "terminal": {
+          "outcome": "failed",
+          "output_mappings": [
+            {
+              "source_port": "candidate",
+              "target_port": "candidate"
+            }
+          ]
+        },
+        "evidence_claims": []
+      },
+      {
+        "id": "terminal_success",
+        "kind": "terminal",
+        "input_ports": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "output_ports": [
+          {
+            "id": "candidate",
+            "type": "artifact",
+            "required": true
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "terminal": {
+          "outcome": "succeeded",
+          "output_mappings": [
+            {
+              "source_port": "candidate",
+              "target_port": "candidate"
+            }
+          ]
+        },
+        "evidence_claims": []
+      }
+    ],
+    "transitions": [
+      {
+        "id": "t-apply-commit",
+        "from_step_id": "apply_edits",
+        "to_step_id": "freeze_candidate",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 3
+      },
+      {
+        "id": "t-budget-retry",
+        "from_step_id": "check_repair_budget",
+        "to_step_id": "propose_edit",
+        "condition": "remaining",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 2
+      },
+      {
+        "id": "t-budget-stop",
+        "from_step_id": "check_repair_budget",
+        "to_step_id": "seal_failed_candidate",
+        "condition": "exhausted",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-check-fail",
+        "from_step_id": "run_checks",
+        "to_step_id": "check_repair_budget",
+        "condition": "fail",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 3
+      },
+      {
+        "id": "t-check-pass",
+        "from_step_id": "run_checks",
+        "to_step_id": "seal_verified_candidate",
+        "condition": "pass",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-commit-check",
+        "from_step_id": "freeze_candidate",
+        "to_step_id": "run_checks",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 3
+      },
+      {
+        "id": "t-ctx-prop",
+        "from_step_id": "read_context",
+        "to_step_id": "propose_edit",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-failseal-fail",
+        "from_step_id": "seal_failed_candidate",
+        "to_step_id": "terminal_failed",
+        "condition": "fail",
+        "mappings": [
+          {
+            "source_port": "candidate",
+            "target_port": "candidate"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-failseal-pass",
+        "from_step_id": "seal_failed_candidate",
+        "to_step_id": "terminal_failed",
+        "condition": "pass",
+        "mappings": [
+          {
+            "source_port": "candidate",
+            "target_port": "candidate"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-prop-apply",
+        "from_step_id": "propose_edit",
+        "to_step_id": "apply_edits",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 3
+      },
+      {
+        "id": "t-seal-fail",
+        "from_step_id": "seal_verified_candidate",
+        "to_step_id": "terminal_failed",
+        "condition": "fail",
+        "mappings": [
+          {
+            "source_port": "candidate",
+            "target_port": "candidate"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-seal-ok",
+        "from_step_id": "seal_verified_candidate",
+        "to_step_id": "terminal_success",
+        "condition": "pass",
+        "mappings": [
+          {
+            "source_port": "candidate",
+            "target_port": "candidate"
+          }
+        ],
+        "max_traversals": 1
+      },
+      {
+        "id": "t-wt-ctx",
+        "from_step_id": "prepare_worktree",
+        "to_step_id": "read_context",
+        "mappings": [
+          {
+            "source_port": "value",
+            "target_port": "value"
+          }
+        ],
+        "max_traversals": 1
+      }
+    ],
+    "required_evidence": [
+      {
+        "claim": "shorts-patch-verified",
+        "producer_step_id": "seal_verified_candidate"
+      }
+    ]
+  }
+}
