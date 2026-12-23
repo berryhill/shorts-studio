@@ -338,7 +338,19 @@ async function main() {
     throw new Error(`Missing demo.ts or scenes.json in ${args.dir}`);
   }
 
-  const scenes = JSON.parse(fs.readFileSync(files.scenesPath, 'utf8'));
+  const rawScenes = JSON.parse(fs.readFileSync(files.scenesPath, 'utf8'));
+  const lockedScenes = spec.locked_scenes && typeof spec.locked_scenes === 'object' ? spec.locked_scenes : null;
+  const scenes = lockedScenes
+    ? rawScenes.map((s) => {
+        const lock = lockedScenes[s.scene];
+        if (!lock) return s;
+        return {
+          ...s,
+          ...(lock.vo_text ? { vo_text: lock.vo_text, text: lock.vo_text } : {}),
+          ...(lock.caption ? { caption: lock.caption } : {}),
+        };
+      })
+    : rawScenes;
   const hasKineticCaptions = scenes.some((s) => Boolean(s.caption || s.vo_text));
   const hasVoText = scenes.some((s) => Boolean((s.vo_text || s.text || '').trim()));
   const wantsSceneRetiming = scenes.some((s) => Number(s.target_sec) > 0);
@@ -753,14 +765,22 @@ async function main() {
       contactSheetPng,
     ]);
 
-    // 9. Copy review files into output bundle
+    // 9. Copy review files into output bundle (preserve effective locked VO/captions)
     fs.copyFileSync(files.demoPath, path.join(outDir, 'demo.ts'));
-    fs.copyFileSync(files.scenesPath, path.join(outDir, 'scenes.json'));
+    if (lockedScenes) {
+      fs.writeFileSync(path.join(outDir, 'scenes.json'), JSON.stringify(scenes, null, 2) + '\n');
+      fs.writeFileSync(
+        path.join(outDir, 'vo-script.txt'),
+        scenes.map((s) => (s.vo_text || s.text || '').trim()).filter(Boolean).join('\n') + '\n',
+      );
+    } else {
+      fs.copyFileSync(files.scenesPath, path.join(outDir, 'scenes.json'));
+      if (fs.existsSync(files.voScriptPath)) {
+        fs.copyFileSync(files.voScriptPath, path.join(outDir, 'vo-script.txt'));
+      }
+    }
     if (fs.existsSync(files.postCopyPath)) {
       fs.copyFileSync(files.postCopyPath, path.join(outDir, 'post-copy.md'));
-    }
-    if (fs.existsSync(files.voScriptPath)) {
-      fs.copyFileSync(files.voScriptPath, path.join(outDir, 'vo-script.txt'));
     }
 
     // 10. Write provenance-bound qc-receipt.json
