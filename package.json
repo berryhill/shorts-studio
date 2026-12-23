@@ -7,9 +7,11 @@
   "scripts": {
     "preflight": "node engine/preflight.mjs",
     "validate": "node engine/validate-demo.mjs",
+    "validate-iteration": "node engine/validate-iteration.mjs",
     "render": "node engine/render.mjs",
     "verify-qc": "node engine/verify-qc.mjs",
-    "make-submit": "node aegis/make-submit.mjs"
+    "make-submit": "node aegis/make-submit.mjs",
+    "iterate": "node aegis/iterate-short.mjs"
   },
   "dependencies": {
     "@argo-video/cli": "0.42.1",

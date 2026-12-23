@@ -9,6 +9,7 @@ import {
   resolveVideoOutDir,
   sha256File,
 } from './lib.mjs';
+import { decodeVideoProxy } from './sync.mjs';
 
 function ffprobeInfo(mp4Path) {
   const raw = execFileSync(
@@ -103,6 +104,77 @@ function measureViewportVisualSignal(mp4Path, durationSec) {
   };
 }
 
+/**
+ * Semantic motion gate for Piton Studio m_explode_verify scenes:
+ * verifies that the 3D CAD viewport actually undergoes substantial visual change
+ * (parts pulling apart + orbiting) instead of holding on an unexploded/static assembly.
+ */
+function measureExplodeViewportMotion(mp4Path, receipt, scenes) {
+  const hasExplodeScene = Array.isArray(scenes) && scenes.some((s) => s?.scene === 'm_explode_verify');
+  const segs = Array.isArray(receipt?.retimed_segments) ? receipt.retimed_segments : [];
+  if (!hasExplodeScene || segs.length === 0) return null;
+
+  let cursor = 0;
+  let exStart = -1;
+  let exEnd = -1;
+  for (const seg of segs) {
+    const dur = Number(seg.target_dur_sec || 0);
+    if (seg.scene === 'm_explode_verify') {
+      exStart = cursor;
+      exEnd = cursor + dur;
+      break;
+    }
+    cursor += dur;
+  }
+  if (exStart < 0 || exEnd - exStart < 1.2) return null;
+
+  const sampleFps = 5;
+  const proxy = decodeVideoProxy(mp4Path, { sampleFps, width: 72, height: 128 });
+  if (!proxy || proxy.count < 5) return null;
+
+  const x0 = Math.floor(proxy.width * 0.12);
+  const x1 = Math.floor(proxy.width * 0.88);
+  const y0 = Math.floor(proxy.height * 0.22);
+  const y1 = Math.floor(proxy.height * 0.56);
+
+  const regionMad = (idxA, idxB) => {
+    let sum = 0;
+    let count = 0;
+    const oA = idxA * proxy.frameBytes;
+    const oB = idxB * proxy.frameBytes;
+    for (let y = y0; y < y1; y++) {
+      const row = y * proxy.width * 3;
+      for (let x = x0; x < x1; x++) {
+        const q = row + x * 3;
+        sum +=
+          Math.abs(proxy.buf[oA + q] - proxy.buf[oB + q]) +
+          Math.abs(proxy.buf[oA + q + 1] - proxy.buf[oB + q + 1]) +
+          Math.abs(proxy.buf[oA + q + 2] - proxy.buf[oB + q + 2]);
+        count += 3;
+      }
+    }
+    return count > 0 ? sum / count : 0;
+  };
+
+  const baseIdx = Math.max(0, Math.min(proxy.count - 1, Math.round((exStart + 0.15) * sampleFps)));
+  let maxMad = 0;
+  let peakSec = exStart + 0.15;
+  for (let t = exStart + 0.8; t <= exEnd - 0.35; t += 0.2) {
+    const idx = Math.max(0, Math.min(proxy.count - 1, Math.round(t * sampleFps)));
+    const m = regionMad(baseIdx, idx);
+    if (m > maxMad) {
+      maxMad = m;
+      peakSec = t;
+    }
+  }
+  return {
+    scene_start_sec: Number(exStart.toFixed(2)),
+    scene_end_sec: Number(exEnd.toFixed(2)),
+    max_viewport_mad: Number(maxMad.toFixed(2)),
+    peak_at_sec: Number(peakSec.toFixed(2)),
+  };
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.dir) throw new Error('--dir is required');
@@ -127,6 +199,7 @@ function main() {
   }
 
   const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  const scenes = JSON.parse(fs.readFileSync(files.scenesPath, 'utf8'));
 
   // 1. Strict provenance binding against frozen candidate archive files
   const actualDemoSha = sha256File(files.demoPath);
@@ -195,6 +268,15 @@ function main() {
     );
   }
 
+  // 5. Semantic explode visual motion gate (catches seated/unexploded Scene 5 regressions)
+  const explodeMotion = measureExplodeViewportMotion(finalMp4, receipt, scenes);
+  const minExplodeMad = qc.min_explode_viewport_mad ?? 6.0;
+  if (explodeMotion && explodeMotion.max_viewport_mad < minExplodeMad) {
+    errors.push(
+      `explode_static_or_missing: m_explode_verify viewport visual delta ${explodeMotion.max_viewport_mad} < min ${minExplodeMad} (parts did not visibly pull apart)`,
+    );
+  }
+
   if (errors.length > 0) {
     console.error('verify-qc FAILED:\n- ' + errors.join('\n- '));
     process.exit(1);
@@ -213,6 +295,7 @@ function main() {
         size_bytes: info.size_bytes,
         black_frame_ratio: blackRatio,
         viewport_signal: signal,
+        ...(explodeMotion ? { explode_motion: explodeMotion } : {}),
         demo_sha256: actualDemoSha,
         final_mp4_sha256: actualMp4Sha,
       },

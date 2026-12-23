@@ -126,10 +126,78 @@ function escapeFfmpegFilterPath(p) {
   return String(p).replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
 }
 
+function listAvailableTakes(rawArchiveDir) {
+  const takesRoot = path.join(rawArchiveDir, 'takes');
+  if (!fs.existsSync(takesRoot)) return [];
+  return fs
+    .readdirSync(takesRoot)
+    .filter((name) => fs.existsSync(path.join(takesRoot, name, 'video.mp4')))
+    .sort();
+}
+
+function resolveTakeDir(rawArchiveDir, product, takeRef) {
+  if (!takeRef) return rawArchiveDir;
+  const localTake = path.join(rawArchiveDir, 'takes', String(takeRef));
+  if (fs.existsSync(path.join(localTake, 'video.mp4'))) return localTake;
+  if (String(takeRef).includes('/')) {
+    const [otherVideo, takeName] = String(takeRef).split('/', 2);
+    return path.join(resolveVideoOutDir(product, otherVideo), 'raw-capture', 'takes', takeName);
+  }
+  return path.join(resolveVideoOutDir(product, String(takeRef)), 'raw-capture');
+}
+
+function writeRawSnapshot(destDir, rawCapturedMp4, wallTimingMs, thumbsDir) {
+  fs.mkdirSync(destDir, { recursive: true });
+  fs.copyFileSync(rawCapturedMp4, path.join(destDir, 'video.mp4'));
+  if (wallTimingMs) {
+    fs.writeFileSync(path.join(destDir, 'timing.json'), JSON.stringify(wallTimingMs, null, 2) + '\n');
+  }
+  const destThumbs = path.join(destDir, 'thumbs');
+  fs.rmSync(destThumbs, { recursive: true, force: true });
+  if (thumbsDir && fs.existsSync(thumbsDir)) {
+    fs.cpSync(thumbsDir, destThumbs, { recursive: true });
+  }
+}
+
+/**
+ * Archive raw capture into immutable versioned takes (`raw-capture/takes/take-0N/`)
+ * while keeping top-level `raw-capture/{video.mp4,timing.json,thumbs}` synced to the latest take.
+ * Migrates any pre-existing unversioned `raw-capture/video.mp4` to `take-01` before writing `take-02`.
+ */
+function archiveVersionedTake(rawArchiveDir, rawCapturedMp4, wallTimingMs, thumbsDir) {
+  const takesRoot = path.join(rawArchiveDir, 'takes');
+  fs.mkdirSync(takesRoot, { recursive: true });
+
+  let existingTakes = listAvailableTakes(rawArchiveDir);
+  if (existingTakes.length === 0 && fs.existsSync(path.join(rawArchiveDir, 'video.mp4'))) {
+    const migratedDir = path.join(takesRoot, 'take-01');
+    fs.mkdirSync(migratedDir, { recursive: true });
+    fs.copyFileSync(path.join(rawArchiveDir, 'video.mp4'), path.join(migratedDir, 'video.mp4'));
+    if (fs.existsSync(path.join(rawArchiveDir, 'timing.json'))) {
+      fs.copyFileSync(path.join(rawArchiveDir, 'timing.json'), path.join(migratedDir, 'timing.json'));
+    }
+    if (fs.existsSync(path.join(rawArchiveDir, 'thumbs'))) {
+      fs.cpSync(path.join(rawArchiveDir, 'thumbs'), path.join(migratedDir, 'thumbs'), { recursive: true });
+    }
+    existingTakes = ['take-01'];
+  }
+
+  let maxNum = 0;
+  for (const name of existingTakes) {
+    const m = name.match(/^take-(\d+)$/);
+    if (m) maxNum = Math.max(maxNum, Number(m[1]));
+  }
+  const nextTake = `take-${String(maxNum + 1).padStart(2, '0')}`;
+  writeRawSnapshot(path.join(takesRoot, nextTake), rawCapturedMp4, wallTimingMs, thumbsDir);
+  writeRawSnapshot(rawArchiveDir, rawCapturedMp4, wallTimingMs, thumbsDir);
+  return { activeTake: nextTake, availableTakes: listAvailableTakes(rawArchiveDir) };
+}
+
 /**
  * Speed-normalize captured WebGL video per scene segment so software-WebGL captures
  * play at crisp, silky-smooth broadcast pacing matched to each scene's target_sec
  * (and never shorter than its spoken VO clip + breathing margin).
+ * Supports per-scene `source_take` recycling across versioned takes or sibling videos.
  */
 function retimeVideoPerScene({
   rawMp4,
@@ -138,6 +206,7 @@ function retimeVideoPerScene({
   scenes,
   rawTimingMs,
   proxy,
+  resolveSceneSource,
   voClipsByScene,
   targetFps,
   stageDir,
@@ -145,17 +214,23 @@ function retimeVideoPerScene({
   const segments = [];
   for (let i = 0; i < scenes.length; i++) {
     const s = scenes[i];
+    const sceneSrc = s.source_take && resolveSceneSource ? resolveSceneSource(s.source_take) : null;
+    const segRawMp4 = sceneSrc ? sceneSrc.rawMp4 : rawMp4;
+    const segRawDurTotal = sceneSrc ? sceneSrc.rawDurationSec : rawDurationSec;
+    const segTimingMs = sceneSrc ? sceneSrc.rawTimingMs : rawTimingMs;
+    const segProxy = sceneSrc ? sceneSrc.proxy : proxy;
+
     const rawStart =
-      rawTimingMs && Number.isFinite(rawTimingMs[s.scene])
-        ? Math.max(0, rawTimingMs[s.scene] / 1000)
-        : (i * rawDurationSec) / Math.max(1, scenes.length);
-    const baseStartSec = Math.min(Math.max(0, rawDurationSec - 0.35), rawStart);
+      segTimingMs && Number.isFinite(segTimingMs[s.scene])
+        ? Math.max(0, segTimingMs[s.scene] / 1000)
+        : (i * segRawDurTotal) / Math.max(1, scenes.length);
+    const baseStartSec = Math.min(Math.max(0, segRawDurTotal - 0.35), rawStart);
     const next = scenes[i + 1];
     const rawEnd =
-      next && rawTimingMs && Number.isFinite(rawTimingMs[next.scene])
-        ? Math.min(rawDurationSec, rawTimingMs[next.scene] / 1000)
-        : rawDurationSec;
-    const baseEndSec = Math.min(rawDurationSec, Math.max(baseStartSec + 0.25, rawEnd));
+      next && segTimingMs && Number.isFinite(segTimingMs[next.scene])
+        ? Math.min(segRawDurTotal, segTimingMs[next.scene] / 1000)
+        : segRawDurTotal;
+    const baseEndSec = Math.min(segRawDurTotal, Math.max(baseStartSec + 0.25, rawEnd));
     const voDur = voClipsByScene.get(s.scene)?.durationSec || 0;
     const requestedTarget = Number(s.target_sec || 0);
     // +0.35s guarantees markSec + 0.08 >= previous VO cursorSec (voDur + 0.30) with zero VO cascade lag
@@ -166,8 +241,8 @@ function retimeVideoPerScene({
     let endSec = baseEndSec;
     let trimInfo = null;
     if (Array.isArray(s.raw_window) && s.raw_window.length === 2) {
-      startSec = Math.max(0, Math.min(rawDurationSec - 0.25, Number(s.raw_window[0])));
-      endSec = Math.max(startSec + 0.25, Math.min(rawDurationSec, Number(s.raw_window[1])));
+      startSec = Math.max(0, Math.min(segRawDurTotal - 0.25, Number(s.raw_window[0])));
+      endSec = Math.max(startSec + 0.25, Math.min(segRawDurTotal, Number(s.raw_window[1])));
       trimInfo = {
         activeStart: startSec,
         activeEnd: endSec,
@@ -175,9 +250,9 @@ function retimeVideoPerScene({
         settleSec: Number(endSec.toFixed(3)),
         mode: 'explicit-raw-window',
       };
-    } else if (proxy && tailReal > 0 && baseEndSec - baseStartSec > 3.5) {
+    } else if (segProxy && tailReal > 0 && baseEndSec - baseStartSec > 3.5) {
       trimInfo = trimBuildSceneDeadAir({
-        proxy,
+        proxy: segProxy,
         startSec: baseStartSec,
         endSec: baseEndSec,
         targetDur,
@@ -190,6 +265,8 @@ function retimeVideoPerScene({
     const rawDur = Math.max(0.25, endSec - startSec);
     segments.push({
       scene: s.scene,
+      sourceTake: s.source_take || null,
+      rawMp4: segRawMp4,
       baseStartSec,
       baseEndSec,
       startSec,
@@ -234,7 +311,7 @@ function retimeVideoPerScene({
           '-loglevel',
           'error',
           '-i',
-          rawMp4,
+          seg.rawMp4,
           '-an',
           '-filter_complex',
           fc,
@@ -263,7 +340,7 @@ function retimeVideoPerScene({
           '-loglevel',
           'error',
           '-i',
-          rawMp4,
+          seg.rawMp4,
           '-an',
           '-vf',
           `trim=start=${seg.startSec.toFixed(3)}:end=${seg.endSec.toFixed(3)},setpts=(PTS-STARTPTS)*${ptsFactor},fps=${targetFps}`,
@@ -319,6 +396,7 @@ function retimeVideoPerScene({
     durationSec: ffprobeInfo(outMp4).duration_sec,
     segments: segments.map((seg) => ({
       scene: seg.scene,
+      ...(seg.sourceTake ? { source_take: seg.sourceTake } : {}),
       mark_start_sec: Number(seg.baseStartSec.toFixed(3)),
       mark_end_sec: Number(seg.baseEndSec.toFixed(3)),
       raw_start_sec: Number(seg.startSec.toFixed(3)),
@@ -344,6 +422,7 @@ async function main() {
   if (!args.dir) throw new Error('--dir is required');
   const allowFallback = Boolean(args['allow-fallback']);
   const reuseRaw = Boolean(args['reuse-raw']);
+  const takeArg = typeof args.take === 'string' && args.take.trim() ? args.take.trim() : null;
   const ctx = loadCampaignContext({ product: args.product, specPath: args.spec });
   const { product, videoId, specPath, productConfig, spec } = ctx;
   const files = resolveDemoFiles(args.dir);
@@ -404,15 +483,25 @@ async function main() {
     let rawCapturedMp4 = null;
     let wallTimingMs = null;
     let thumbsDir = null;
+    let activeTake = takeArg || null;
+    let availableTakes = listAvailableTakes(rawArchiveDir);
 
-    if (reuseRaw && fs.existsSync(path.join(rawArchiveDir, 'video.mp4'))) {
-      rawCapturedMp4 = path.join(rawArchiveDir, 'video.mp4');
-      const archivedTiming = path.join(rawArchiveDir, 'timing.json');
+    if (reuseRaw) {
+      const chosenDir = resolveTakeDir(rawArchiveDir, product, takeArg);
+      const chosenMp4 = path.join(chosenDir, 'video.mp4');
+      if (!fs.existsSync(chosenMp4)) {
+        throw new Error(`--reuse-raw requested, but archived raw capture is missing: ${chosenMp4}`);
+      }
+      rawCapturedMp4 = chosenMp4;
+      const archivedTiming = path.join(chosenDir, 'timing.json');
       if (fs.existsSync(archivedTiming)) {
         wallTimingMs = JSON.parse(fs.readFileSync(archivedTiming, 'utf8'));
       }
-      if (fs.existsSync(path.join(rawArchiveDir, 'thumbs'))) {
-        thumbsDir = path.join(rawArchiveDir, 'thumbs');
+      if (fs.existsSync(path.join(chosenDir, 'thumbs'))) {
+        thumbsDir = path.join(chosenDir, 'thumbs');
+      }
+      if (!activeTake && availableTakes.length > 0) {
+        activeTake = availableTakes[availableTakes.length - 1];
       }
     } else {
       fs.symlinkSync(toolsNodeModules, path.join(stageDir, 'node_modules'));
@@ -494,16 +583,11 @@ async function main() {
       wallTimingMs = readTimingMs(stageDir, videoId);
       thumbsDir = path.join(stageDir, '.argo', videoId, 'thumbs');
 
-      // Archive raw desktop capture + marks + thumbnails so future camera/VO/caption tweaks re-render in ~10s!
-      fs.rmSync(rawArchiveDir, { recursive: true, force: true });
-      fs.mkdirSync(rawArchiveDir, { recursive: true });
-      fs.copyFileSync(rawCapturedMp4, path.join(rawArchiveDir, 'video.mp4'));
-      if (wallTimingMs) {
-        fs.writeFileSync(path.join(rawArchiveDir, 'timing.json'), JSON.stringify(wallTimingMs, null, 2) + '\n');
-      }
-      if (fs.existsSync(thumbsDir)) {
-        fs.cpSync(thumbsDir, path.join(rawArchiveDir, 'thumbs'), { recursive: true });
-      }
+      // Archive raw desktop capture + marks + thumbnails into immutable versioned takes/take-0N/
+      // while refreshing top-level raw-capture/ so future iterations recycle takes in ~15s!
+      const archived = archiveVersionedTake(rawArchiveDir, rawCapturedMp4, wallTimingMs, thumbsDir);
+      activeTake = archived.activeTake;
+      availableTakes = archived.availableTakes;
     }
 
     const rawInfo = ffprobeInfo(rawCapturedMp4);
@@ -522,6 +606,40 @@ async function main() {
       rawTimingMs = synced.timingMs;
       syncDiagnostics = synced.diagnostics;
     }
+
+    // Optional per-scene source_take cache (allows splicing best scenes across versioned takes!)
+    const extraTakeCache = new Map();
+    const resolveSceneSource = (takeRef) => {
+      if (!takeRef) return null;
+      if (extraTakeCache.has(takeRef)) return extraTakeCache.get(takeRef);
+      const takeDir = resolveTakeDir(rawArchiveDir, product, takeRef);
+      const takeMp4 = path.join(takeDir, 'video.mp4');
+      if (!fs.existsSync(takeMp4)) {
+        throw new Error(`Scene references missing source_take "${takeRef}": ${takeMp4}`);
+      }
+      const takeInfo = ffprobeInfo(takeMp4);
+      const takeTimingPath = path.join(takeDir, 'timing.json');
+      const takeWallTiming = fs.existsSync(takeTimingPath)
+        ? JSON.parse(fs.readFileSync(takeTimingPath, 'utf8'))
+        : null;
+      const takeThumbs = fs.existsSync(path.join(takeDir, 'thumbs')) ? path.join(takeDir, 'thumbs') : null;
+      const takeProxy = decodeVideoProxy(takeMp4);
+      const takeSynced = resolveExactSceneTimings({
+        proxy: takeProxy,
+        rawDurationSec: takeInfo.duration_sec,
+        scenes,
+        rawTimingMs: takeWallTiming,
+        thumbsDir: takeThumbs,
+      });
+      const entry = {
+        rawMp4: takeMp4,
+        rawDurationSec: takeInfo.duration_sec,
+        proxy: takeProxy,
+        rawTimingMs: takeSynced.timingMs,
+      };
+      extraTakeCache.set(takeRef, entry);
+      return entry;
+    };
 
     // 2. Check human inputs & optional staged human VO WAV
     const productOutRoot = path.join(resolveOutDir(), product);
@@ -569,6 +687,7 @@ async function main() {
         scenes,
         rawTimingMs,
         proxy: videoProxy,
+        resolveSceneSource,
         voClipsByScene,
         targetFps,
         stageDir,
@@ -839,6 +958,9 @@ async function main() {
       prompt_hook_enabled: Boolean(promptHookMeta),
       prompt_hook_text: promptHookText || undefined,
       retimed: wantsSceneRetiming,
+      reuse_raw: reuseRaw,
+      active_take: activeTake || undefined,
+      available_takes: availableTakes.length > 0 ? availableTakes : undefined,
       raw_duration_sec: rawInfo.duration_sec,
       wall_timing_ms: wallTimingMs || undefined,
       raw_timing_ms: rawTimingMs || undefined,
