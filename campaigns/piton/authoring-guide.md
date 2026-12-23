@@ -34,8 +34,8 @@ async function waitPainted(page: any) {
    - `narration.mark('m_ai_prompt');`
    - `await composer.pressSequentially(promptText, { delay: 14 });` (**NEVER** use `.fill()` on the Piton AI composer! Keep `promptText` ~160–200 chars so live typing takes ~2.5–3.0s at 1.0x real time!)
    - Ask Piton AI to build **Part 1**, then **Part 2**, then **create the mated Assembly with explicit `explodeSteps` (large clear axial separation) and check for clashes**, committing each step directly without asking questions.
-   - `await page.waitForTimeout(250); await sendBtn.click(); await page.waitForTimeout(600);`
-   - **IMMEDIATELY call `await waitPainted(page); narration.mark('m_build_part1');` right after `Send` + `600ms`!** NEVER wait for Piton AI inside `m_ai_prompt`!
+   - `await page.waitForTimeout(300); await sendBtn.click(); await page.waitForTimeout(900);`
+   - **IMMEDIATELY call `await waitPainted(page); narration.mark('m_build_part1');` right after `Send` + `900ms`!** NEVER wait for Piton AI inside `m_ai_prompt`!
 5. **Scenes 2–4 — Exact 150ms URL-Only State Machine (NEVER guess `inspectPart()` mesh fields or sleep `2200ms` inside the loop!):**
    - Piton Studio URLs are `/projects/<projectId>/documents/<docId>` (NOT `/part` or `/assembl`). Every created Part or Assembly opens a new unique `<docId>`!
    - Use this exact **150ms polling state machine** (`timeout: 360_000ms`, `test.setTimeout(480_000)`):
@@ -91,13 +91,13 @@ async function waitPainted(page: any) {
    - **VO (REQUIRED EXACT LINE):** `"Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com."`
 
 ## Camera Discipline (Handled Deterministically by `engine/camera.mjs`!)
-- Just use the exact 6 canonical scene IDs (`m_ai_prompt`, `m_build_part1`, `m_build_part2`, `m_build_assembly`, `m_explode_verify`, `m_outro`) in `scenes.json`! You may omit `camera` (or include the canonical arrays below) — `engine/camera.mjs` automatically locks the exact rock-steady Screen-Studio choreography showcasing **BOTH** the right Piton AI agent AND the unclipped left Files/Parts/Assemblies sidebar:
-  1. `m_ai_prompt`: Close-up on right Piton AI agent typing live (`zoom: 1.85, cx: 0.82`) → smooth glide to Left Tree + 3D.
-  2. `m_build_part1`: 100% unclipped Left `Files / Parts` sidebar + 3D Part 1 (`cx: 0.34, zoom: 1.34..1.35`).
-  3. `m_build_part2`: Steady horizontal pan (`cx: 0.66, zoom: 1.35..1.36`) to 3D Part 2 + right `Piton AI` agent live side-by-side (zero zoom rocking).
-  4. `m_build_assembly`: Steady horizontal pan back to 100% unclipped Left `Files / Parts / Assemblies` sidebar + mated 3D Assembly (`cx: 0.34, zoom: 1.36`).
-  5. `m_explode_verify`: Focus mode centered (`zoom: 1.52..1.55, cx: 0.50`).
-  6. `m_outro`: Clean pull-out (`zoom: 1.55 -> 1.02, cx: 0.50`) revealing all 3 panes with calm slow hero orbit.
+- Just use the exact 6 canonical scene IDs (`m_ai_prompt`, `m_build_part1`, `m_build_part2`, `m_build_assembly`, `m_explode_verify`, `m_outro`) in `scenes.json`! You may omit `camera` (or include the canonical arrays below) — `engine/camera.mjs` automatically locks the exact rock-steady Screen-Studio choreography starting **RIGHT FIRST**, then smoothly panning back and forth:
+  1. `m_ai_prompt`: Calm framing on right Piton AI agent typing the full prompt + hitting Send (`zoom: 1.36 -> 1.40, cx: 0.78`).
+  2. `m_build_part1`: **RIGHT FIRST** — 3D Part 1 building live + right `Piton AI` panel (`cx: 0.66, zoom: 1.36`).
+  3. `m_build_part2`: Smooth horizontal pan **LEFT** — unclipped Left `Files / Parts` sidebar + 3D Part 2 completing cleanly (`cx: 0.34, zoom: 1.36`).
+  4. `m_build_assembly`: Smooth horizontal pan **BACK RIGHT** — mated 3D Assembly + right `Piton AI` panel (`cx: 0.66, zoom: 1.36`).
+  5. `m_explode_verify`: Focus mode centered (`zoom: 1.35, cx: 0.50`) so the exploded pin stays 100% inside the frame.
+  6. `m_outro`: Clean pull-out (`zoom: 1.35 -> 1.02, cx: 0.50`) revealing all 3 panes with calm slow hero orbit.
 
 ## Exact `window.pitonBridge` Contracts (Never Violate!)
 - `inspectAssembly()`, `inspectPart()`, and `checkInterference()` are **async** (`await` them!) and return `{ ok: boolean, data?: ..., error?: string }`.

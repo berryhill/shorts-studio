@@ -33,37 +33,37 @@ function buildPiecewiseExpr(keyframes, fallbackValue) {
 }
 
 const PITON_STUDIO_SCENE_CAMERAS = {
-  // Close-up on right Piton AI agent typing live, then ONE smooth glide to Left Tree + 3D viewport
+  // Calm clevis-studio-beta opening on Right Piton AI typing the full prompt + hitting Send
   m_ai_prompt: [
-    { t: 0.0, zoom: 1.85, cx: 0.82, cy: 0.64 },
-    { t: 0.78, zoom: 1.85, cx: 0.82, cy: 0.64 },
-    { t: 1.0, zoom: 1.34, cx: 0.34, cy: 0.50 },
-  ],
-  // 100% unclipped Left Files/Parts sidebar + center 3D viewport
-  m_build_part1: [
-    { t: 0.0, zoom: 1.34, cx: 0.34, cy: 0.50 },
-    { t: 1.0, zoom: 1.35, cx: 0.34, cy: 0.50 },
-  ],
-  // Steady horizontal pan (zero zoom rocking) showing center 3D viewport + right Piton AI agent live
-  m_build_part2: [
-    { t: 0.0, zoom: 1.35, cx: 0.66, cy: 0.50 },
+    { t: 0.0, zoom: 1.36, cx: 0.78, cy: 0.68 },
+    { t: 0.86, zoom: 1.40, cx: 0.78, cy: 0.68 },
     { t: 1.0, zoom: 1.36, cx: 0.66, cy: 0.50 },
   ],
-  // Steady horizontal pan back to unclipped Left Files/Parts/Assemblies tree + mated 3D Assembly
-  m_build_assembly: [
+  // RIGHT FIRST: 3D Part 1 (bracket) building live + Right Piton AI panel side-by-side
+  m_build_part1: [
+    { t: 0.0, zoom: 1.36, cx: 0.66, cy: 0.50 },
+    { t: 1.0, zoom: 1.36, cx: 0.66, cy: 0.50 },
+  ],
+  // Smooth pan LEFT: unclipped Left Files/Parts sidebar + 3D Part 2 (pin) building & completing
+  m_build_part2: [
     { t: 0.0, zoom: 1.36, cx: 0.34, cy: 0.50 },
     { t: 1.0, zoom: 1.36, cx: 0.34, cy: 0.50 },
   ],
-  // Focus mode centered on axial exploded view
+  // Smooth pan BACK RIGHT: 3D mated Assembly + Right Piton AI panel verifying zero clashes
+  m_build_assembly: [
+    { t: 0.0, zoom: 1.36, cx: 0.66, cy: 0.50 },
+    { t: 1.0, zoom: 1.36, cx: 0.66, cy: 0.50 },
+  ],
+  // Center Focus-mode Exploded View wide enough (1.35x) so exploded pin stays 100% in frame
   m_explode_verify: [
-    { t: 0.0, zoom: 1.52, cx: 0.50, cy: 0.50 },
-    { t: 1.0, zoom: 1.55, cx: 0.50, cy: 0.50 },
+    { t: 0.0, zoom: 1.35, cx: 0.50, cy: 0.50 },
+    { t: 1.0, zoom: 1.35, cx: 0.50, cy: 0.50 },
   ],
   // Full 3-pane workspace pull-out with calm slow hero orbit
   m_outro: [
-    { t: 0.0, zoom: 1.55, cx: 0.50, cy: 0.50 },
-    { t: 0.20, zoom: 1.55, cx: 0.50, cy: 0.50 },
-    { t: 0.80, zoom: 1.02, cx: 0.50, cy: 0.50 },
+    { t: 0.0, zoom: 1.35, cx: 0.50, cy: 0.50 },
+    { t: 0.18, zoom: 1.35, cx: 0.50, cy: 0.50 },
+    { t: 0.78, zoom: 1.02, cx: 0.50, cy: 0.50 },
     { t: 1.0, zoom: 1.02, cx: 0.50, cy: 0.50 },
   ],
 };

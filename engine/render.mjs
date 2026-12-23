@@ -165,7 +165,7 @@ function retimeVideoPerScene({
     let startSec = baseStartSec;
     let endSec = baseEndSec;
     let trimInfo = null;
-    if (proxy && tailReal > 0 && baseEndSec - baseStartSec > targetDur + 2.0) {
+    if (proxy && tailReal > 0 && baseEndSec - baseStartSec > 3.5) {
       trimInfo = trimBuildSceneDeadAir({
         proxy,
         startSec: baseStartSec,
@@ -320,6 +320,9 @@ function retimeVideoPerScene({
         ? {
             action_pop_sec: seg.trimInfo.popSec,
             action_settle_sec: seg.trimInfo.settleSec,
+            ...(seg.trimInfo.completeEndSec !== undefined ? { complete_end_sec: seg.trimInfo.completeEndSec } : {}),
+            ...(seg.trimInfo.peakCadFrac !== undefined ? { peak_cad_frac: seg.trimInfo.peakCadFrac } : {}),
+            ...(seg.trimInfo.mode ? { trim_mode: seg.trimInfo.mode } : {}),
           }
         : {}),
     })),
@@ -330,6 +333,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.dir) throw new Error('--dir is required');
   const allowFallback = Boolean(args['allow-fallback']);
+  const reuseRaw = Boolean(args['reuse-raw']);
   const ctx = loadCampaignContext({ product: args.product, specPath: args.spec });
   const { product, videoId, specPath, productConfig, spec } = ctx;
   const files = resolveDemoFiles(args.dir);
@@ -383,20 +387,35 @@ async function main() {
     dsf = 2;
   }
 
-  // 1. Run @argo-video/cli in isolated temp stage directory
+  // 1. Run @argo-video/cli in isolated temp stage directory (or reuse archived raw capture via --reuse-raw)
+  const rawArchiveDir = path.join(outDir, 'raw-capture');
   const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), `shorts-render-${product}-${videoId}-`));
   try {
-    fs.symlinkSync(toolsNodeModules, path.join(stageDir, 'node_modules'));
-    fs.mkdirSync(path.join(stageDir, 'demos'), { recursive: true });
-    fs.copyFileSync(files.demoPath, path.join(stageDir, 'demos', `${videoId}.demo.ts`));
-    const argoScenes = scenes.map((s) => {
-      const clean = { scene: s.scene };
-      if (s.overlay) clean.overlay = s.overlay;
-      return clean;
-    });
-    fs.writeFileSync(path.join(stageDir, 'demos', `${videoId}.scenes.json`), JSON.stringify(argoScenes, null, 2));
+    let rawCapturedMp4 = null;
+    let wallTimingMs = null;
+    let thumbsDir = null;
 
-    const argoConfig = `export default {
+    if (reuseRaw && fs.existsSync(path.join(rawArchiveDir, 'video.mp4'))) {
+      rawCapturedMp4 = path.join(rawArchiveDir, 'video.mp4');
+      const archivedTiming = path.join(rawArchiveDir, 'timing.json');
+      if (fs.existsSync(archivedTiming)) {
+        wallTimingMs = JSON.parse(fs.readFileSync(archivedTiming, 'utf8'));
+      }
+      if (fs.existsSync(path.join(rawArchiveDir, 'thumbs'))) {
+        thumbsDir = path.join(rawArchiveDir, 'thumbs');
+      }
+    } else {
+      fs.symlinkSync(toolsNodeModules, path.join(stageDir, 'node_modules'));
+      fs.mkdirSync(path.join(stageDir, 'demos'), { recursive: true });
+      fs.copyFileSync(files.demoPath, path.join(stageDir, 'demos', `${videoId}.demo.ts`));
+      const argoScenes = scenes.map((s) => {
+        const clean = { scene: s.scene };
+        if (s.overlay) clean.overlay = s.overlay;
+        return clean;
+      });
+      fs.writeFileSync(path.join(stageDir, 'demos', `${videoId}.scenes.json`), JSON.stringify(argoScenes, null, 2));
+
+      const argoConfig = `export default {
   baseURL: ${JSON.stringify(productConfig.base_url)},
   demosDir: 'demos',
   outputDir: 'videos',
@@ -431,45 +450,58 @@ async function main() {
   }
 };
 `;
-    fs.writeFileSync(path.join(stageDir, 'argo.config.mjs'), argoConfig);
+      fs.writeFileSync(path.join(stageDir, 'argo.config.mjs'), argoConfig);
 
-    const argoBin = path.join(toolsNodeModules, '@argo-video', 'cli', 'bin', 'argo.js');
-    const useDirectRecord =
-      wantsSceneRetiming ||
-      hasKineticCaptions ||
-      hasVoText ||
-      verticalMode === 'cinema-desktop-1080x1920';
-    execFileSync(process.execPath, [argoBin, useDirectRecord ? 'record' : 'pipeline', videoId], {
-      cwd: stageDir,
-      stdio: 'inherit',
-      env: {
-        ...process.env,
-        PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || '/home/silas/.cache/ms-playwright',
-      },
-    });
+      const argoBin = path.join(toolsNodeModules, '@argo-video', 'cli', 'bin', 'argo.js');
+      const useDirectRecord =
+        wantsSceneRetiming ||
+        hasKineticCaptions ||
+        hasVoText ||
+        verticalMode === 'cinema-desktop-1080x1920';
+      execFileSync(process.execPath, [argoBin, useDirectRecord ? 'record' : 'pipeline', videoId], {
+        cwd: stageDir,
+        stdio: 'inherit',
+        env: {
+          ...process.env,
+          PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || '/home/silas/.cache/ms-playwright',
+        },
+      });
 
-    const rawCandidates = useDirectRecord
-      ? [
-          path.join(stageDir, '.argo', videoId, 'video.mp4'),
-          path.join(stageDir, '.argo', videoId, 'video.webm'),
-          path.join(stageDir, 'videos', `${videoId}.mp4`),
-        ]
-      : [
-          path.join(stageDir, 'videos', `${videoId}.mp4`),
-          path.join(stageDir, '.argo', videoId, 'video.mp4'),
-        ];
-    const rawCapturedMp4 = rawCandidates.find((p) => fs.existsSync(p));
-    if (!rawCapturedMp4) {
-      throw new Error(`Expected argo output missing; checked: ${rawCandidates.join(', ')}`);
+      const rawCandidates = useDirectRecord
+        ? [
+            path.join(stageDir, '.argo', videoId, 'video.mp4'),
+            path.join(stageDir, '.argo', videoId, 'video.webm'),
+            path.join(stageDir, 'videos', `${videoId}.mp4`),
+          ]
+        : [
+            path.join(stageDir, 'videos', `${videoId}.mp4`),
+            path.join(stageDir, '.argo', videoId, 'video.mp4'),
+          ];
+      rawCapturedMp4 = rawCandidates.find((p) => fs.existsSync(p));
+      if (!rawCapturedMp4) {
+        throw new Error(`Expected argo output missing; checked: ${rawCandidates.join(', ')}`);
+      }
+      wallTimingMs = readTimingMs(stageDir, videoId);
+      thumbsDir = path.join(stageDir, '.argo', videoId, 'thumbs');
+
+      // Archive raw desktop capture + marks + thumbnails so future camera/VO/caption tweaks re-render in ~10s!
+      fs.rmSync(rawArchiveDir, { recursive: true, force: true });
+      fs.mkdirSync(rawArchiveDir, { recursive: true });
+      fs.copyFileSync(rawCapturedMp4, path.join(rawArchiveDir, 'video.mp4'));
+      if (wallTimingMs) {
+        fs.writeFileSync(path.join(rawArchiveDir, 'timing.json'), JSON.stringify(wallTimingMs, null, 2) + '\n');
+      }
+      if (fs.existsSync(thumbsDir)) {
+        fs.cpSync(thumbsDir, path.join(rawArchiveDir, 'thumbs'), { recursive: true });
+      }
     }
+
     const rawInfo = ffprobeInfo(rawCapturedMp4);
-    const wallTimingMs = readTimingMs(stageDir, videoId);
     let videoProxy = null;
     let rawTimingMs = wallTimingMs;
     let syncDiagnostics = null;
     if (wantsSceneRetiming) {
       videoProxy = decodeVideoProxy(rawCapturedMp4);
-      const thumbsDir = path.join(stageDir, '.argo', videoId, 'thumbs');
       const synced = resolveExactSceneTimings({
         proxy: videoProxy,
         rawDurationSec: rawInfo.duration_sec,
