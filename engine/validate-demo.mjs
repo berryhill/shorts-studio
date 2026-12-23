@@ -221,8 +221,13 @@ function main() {
     const mentionsExplode = scenes.some((s) =>
       /\bexplod/i.test(`${s.caption || ''} ${s.vo_text || ''} ${s.text || ''}`),
     );
-    if (mentionsExplode && !demoSrc.includes('setExplodedView')) {
+    if ((mentionsExplode || sceneIds.has('m_explode_verify')) && !demoSrc.includes('setExplodedView')) {
       errors.push('scenes.json mentions exploded view, but demo.ts never calls pitonBridge.setExplodedView(...)');
+    }
+    if (sceneIds.has('m_explode_verify') && !demoSrc.includes('explodeSteps')) {
+      errors.push(
+        'demo.ts has m_explode_verify but never verifies assembly.explodeSteps before calling setExplodedView(...) — check res?.data?.assembly?.explodeSteps (and patch+commit an axial explodeStep fallback if empty) so Scene 5 never silently orbits an unexploded assembly',
+      );
     }
     if (wantsNativeAiPrompt) {
       const lastScene = scenes[scenes.length - 1] || {};
