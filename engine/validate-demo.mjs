@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { loadPronunciationLexicon } from './audio.mjs';
 import {
   loadCampaignContext,
   parseArgs,
@@ -100,6 +101,17 @@ function main() {
         errors.push(
           `Scene "${entry.scene}" vo_text is too wordy (${vwc} words > max ${sceneMaxVoWords}); keep it punchy and show-don't-tell: "${voText}"`,
         );
+      }
+    }
+    if (voText) {
+      const { raw: pronRaw } = loadPronunciationLexicon();
+      for (const h of pronRaw.homograph_guard || []) {
+        const re = new RegExp(`\\b${String(h.word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+        if (re.test(voText)) {
+          errors.push(
+            `Scene "${entry.scene}" vo_text uses TTS homograph "${h.word}" (${h.reason}); reword using ${h.use_instead}: "${voText}"`,
+          );
+        }
       }
     }
   }

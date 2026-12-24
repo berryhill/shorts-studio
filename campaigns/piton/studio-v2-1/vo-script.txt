@@ -1,4 +1,4 @@
-Every single part of this modular studio lives in one 3D model.
+Every single part of this modular studio sits in one 3D model.
 Hide the roof and walls to peel back the entire frame.
 Solo the interior to inspect the loft bed, ladder, kitchen, and bath.
 Ghost the steel frame to trace every water, power, and gas line.

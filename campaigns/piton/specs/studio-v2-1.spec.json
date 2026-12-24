@@ -27,7 +27,7 @@
     ]
   },
   "audio_plan": {
-    "vo_script": "Every single part of this modular studio lives in one 3D model. Hide the roof and walls to peel back the entire frame. Solo the interior to inspect the loft bed, ladder, kitchen, and bath. Ghost the steel frame to trace every water, power, and gas line. Explode the whole studio to verify how every wall and panel fits. Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "vo_script": "Every single part of this modular studio sits in one 3D model. Hide the roof and walls to peel back the entire frame. Solo the interior to inspect the loft bed, ladder, kitchen, and bath. Ghost the steel frame to trace every water, power, and gas line. Explode the whole studio to verify how every wall and panel fits. Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
     "tts_voice": "am_michael",
     "tts_speed": 1.14,
     "music_bed": "synthesized-modern-tech-groove",

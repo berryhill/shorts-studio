@@ -81,5 +81,19 @@
     ["nine", "9"],
     ["ten", "10"],
     ["twenty", "20"]
+  ],
+  "homograph_guard": [
+    { "word": "lives", "reason": "espeak-ng/Kokoro often reads verb 'lives' (/lɪvz/) as plural noun 'lives' (/laɪvz/, rhymes with hives) and Whisper still spells both 'lives'", "use_instead": "sits, runs, stays, or fits" },
+    { "word": "wind", "reason": "ambiguous between air /wɪnd/ and coil /waɪnd/", "use_instead": "breeze, airflow, coil, or turn" },
+    { "word": "wound", "reason": "ambiguous between coiled /waʊnd/ and injury /wuːnd/", "use_instead": "coiled or wrapped" },
+    { "word": "tear", "reason": "ambiguous between rip /tɛər/ and drop /tɪər/", "use_instead": "rip or split" },
+    { "word": "tears", "reason": "ambiguous between rips /tɛərz/ and drops /tɪərz/", "use_instead": "rips or splits" },
+    { "word": "bow", "reason": "ambiguous between bend /baʊ/ and arch /boʊ/", "use_instead": "bend, flex, or arch" },
+    { "word": "bass", "reason": "ambiguous between low audio /beɪs/ and fish /bæs/", "use_instead": "low-end or sub" },
+    { "word": "minute", "reason": "ambiguous between 60 seconds /ˈmɪnɪt/ and tiny /maɪˈnjuːt/", "use_instead": "tiny or 60 seconds" },
+    { "word": "read", "reason": "ambiguous between present /riːd/ and past /rɛd/", "use_instead": "check, inspect, or scan" },
+    { "word": "lead", "reason": "ambiguous between guide /liːd/ and metal /lɛd/", "use_instead": "drive, guide, or threaded (for lead screw, use threaded screw)" },
+    { "word": "resume", "reason": "ambiguous between continue /rɪˈzuːm/ and CV /ˈrɛzəmeɪ/", "use_instead": "continue or restart" },
+    { "word": "invalid", "reason": "ambiguous between bad input /ɪnˈvælɪd/ and sick person /ˈɪnvəlɪd/", "use_instead": "broken or rejected" }
   ]
 }
