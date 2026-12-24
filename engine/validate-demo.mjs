@@ -189,6 +189,7 @@ function main() {
     const wantsNativeAiPrompt =
       Boolean(spec.prompt) &&
       specFormat !== 'layers-xray-showcase' &&
+      specFormat !== 'motion-study' &&
       (spec.prompt_hook?.mode === 'native-app' ||
         spec.prompt_hook?.enabled === false ||
         (productConfig.prompt_mode === 'native-app' && spec.prompt_hook?.enabled !== true));
@@ -230,6 +231,14 @@ function main() {
       }
       if (!sceneIds.has('m_outro')) {
         errors.push('layers-xray-showcase scenes.json must end with canonical scene "m_outro"');
+      }
+    }
+    if (specFormat === 'motion-study') {
+      if (!demoSrc.includes('manageMotionStudy') || !demoSrc.includes('motionStudy')) {
+        errors.push('motion-study demo.ts must author a motionStudy and drive it live via pitonBridge.manageMotionStudy(...)');
+      }
+      if (!sceneIds.has('m_outro')) {
+        errors.push('motion-study scenes.json must end with canonical scene "m_outro"');
       }
     }
     const mentionsExplode = scenes.some((s) =>
