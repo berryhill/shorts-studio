@@ -668,7 +668,7 @@ async function main() {
         toolsNodeModules,
         outDir: stageDir,
         voice: spec.audio_plan?.tts_voice || 'am_michael',
-        speed: spec.audio_plan?.tts_speed || 1.2,
+        speed: spec.audio_plan?.tts_speed || 1.08,
       });
     }
     const voClipsByScene = new Map(voClips.map((c) => [c.scene, c]));
