@@ -1,0 +1,6 @@
+Behind this exterior sheathing is every stud, header, and hinge in 3D.
+Tap one layer to X-ray the sheathing and reveal every timber stud.
+Even the glass entry door swings open cleanly on real hinges.
+Cut a live section right through the wall to inspect every joint.
+One click exports a full dimensioned 2D blueprint and lumber cut list.
+Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.

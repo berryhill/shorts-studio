@@ -1,0 +1,42 @@
+{
+  "schema_version": "shorts.prompt-spec.v1",
+  "product": "piton",
+  "video_id": "framed-wall-layers",
+  "format": "layers-xray-showcase",
+  "title": "X-Ray a Framed 3D Wall: CAD Layers, Live Door Swing, Section Cut & 2D Blueprint",
+  "execution_mode": "fully_autonomous",
+  "vertical_mode": "cinema-desktop-1080x1920",
+  "human_inputs": [],
+  "audio_plan": {
+    "tts_voice": "am_michael",
+    "tts_speed": 1.2,
+    "vo_target_lufs": -14,
+    "music_bed": {
+      "base_gain_db": -25,
+      "outro_gain_db": -18
+    },
+    "sfx_gain_db": -16
+  },
+  "capture_plan": {
+    "steps": [
+      { "id": "hero_wall", "marker_start": "m_hero_wall", "action": "style_and_orbit" },
+      { "id": "layers_xray", "marker_start": "m_layers_xray", "action": "layers_peel_back" },
+      { "id": "door_swing", "marker_start": "m_door_swing", "action": "motion_ramp" },
+      { "id": "section_slice", "marker_start": "m_section_slice", "action": "section_sweep" },
+      { "id": "blueprint_2d", "marker_start": "m_2d_blueprint", "action": "ui_2d_drawing" },
+      { "id": "outro", "marker_start": "m_outro", "action": "brand_outro" }
+    ]
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 18,
+    "max_duration_sec": 36,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "human_review_required_before_post": true
+  }
+}
