@@ -220,20 +220,31 @@ export function synthesizeMusicBedWav(durationSec, filePath, bpm = 108) {
   writeWavStereo(filePath, L, R);
 }
 
+const PRONUNCIATIONS_PATH = new URL('./pronunciations.json', import.meta.url);
+let cachedPronunciations = null;
+
+export function loadPronunciationLexicon() {
+  if (cachedPronunciations) return cachedPronunciations;
+  const raw = JSON.parse(fs.readFileSync(PRONUNCIATIONS_PATH, 'utf8'));
+  const compiled = (raw.spoken_replacements || []).map((rule) => ({
+    re: new RegExp(rule.pattern, rule.flags || 'gi'),
+    replace: String(rule.replace ?? ''),
+  }));
+  cachedPronunciations = {
+    raw,
+    spokenReplacements: compiled,
+    asrEquivalents: raw.asr_equivalents || [],
+  };
+  return cachedPronunciations;
+}
+
 export function normalizeSpeechText(text) {
-  return String(text || '')
-    .replace(/\bpitonstudio\.com\b/gi, 'Pee-tahn studio dot com')
-    .replace(/\bPiton\b/gi, 'Pee-tahn')
-    .replace(/\bvise\b/gi, 'vice')
-    .replace(/\bvises\b/gi, 'vices')
-    .replace(/\bB-rep\b/gi, 'solid CAD')
-    .replace(/\bCAD\b/g, 'cad')
-    .replace(/\bOCCT\b/g, 'OpenCASCADE')
-    .replace(/\bSE\(3\)/g, '3D')
-    .replace(/\bPBR\b/g, 'physically based')
-    .replace(/\bSTEP\b/g, 'step')
-    .replace(/\bSTL\b/g, 'S-T-L')
-    .replace(/\bCLI\b/g, 'C-L-I')
+  let out = String(text || '');
+  const { spokenReplacements } = loadPronunciationLexicon();
+  for (const rule of spokenReplacements) {
+    out = out.replace(rule.re, rule.replace);
+  }
+  return out
     .replace(/—/g, ', ')
     .replace(/\s+/g, ' ')
     .trim();

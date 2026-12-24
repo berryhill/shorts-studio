@@ -190,6 +190,7 @@ function main() {
       Boolean(spec.prompt) &&
       specFormat !== 'layers-xray-showcase' &&
       specFormat !== 'motion-study' &&
+      specFormat !== 'architectural-showcase' &&
       (spec.prompt_hook?.mode === 'native-app' ||
         spec.prompt_hook?.enabled === false ||
         (productConfig.prompt_mode === 'native-app' && spec.prompt_hook?.enabled !== true));
@@ -239,6 +240,17 @@ function main() {
       }
       if (!sceneIds.has('m_outro')) {
         errors.push('motion-study scenes.json must end with canonical scene "m_outro"');
+      }
+    }
+    if (specFormat === 'architectural-showcase') {
+      if (!/(?:manageAssemblyLayers|setAssemblyVisibility|setExplodedView)/.test(demoSrc)) {
+        errors.push('architectural-showcase demo.ts must showcase CAD Layers, visibility, or exploded view on a real multi-part architectural assembly');
+      }
+      if (!demoSrc.includes('api/workspace')) {
+        errors.push('architectural-showcase demo.ts on an existing user project must install a read-only page.route guard on **/api/workspace** so user data is never mutated');
+      }
+      if (!sceneIds.has('m_outro')) {
+        errors.push('architectural-showcase scenes.json must end with canonical scene "m_outro"');
       }
     }
     const mentionsExplode = scenes.some((s) =>

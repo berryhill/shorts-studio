@@ -1,0 +1,48 @@
+{
+  "schema_version": "shorts.spec.v1",
+  "product": "piton",
+  "video_id": "studio-v2-1",
+  "format": "architectural-showcase",
+  "title": "585 Parts Inside One Modular Tiny Studio — Piton Studio",
+  "hook": "585 PARTS. ONE TINY STUDIO.",
+  "vertical_mode": "cinema-desktop-1080x1920",
+  "capture_width": 1440,
+  "capture_height": 810,
+  "prompt_hook": {
+    "enabled": false,
+    "mode": "native-app"
+  },
+  "audience": "Tiny-home builders, architects, fabricators, and makers who want to see a complete 585-part modular house—structure, furnished loft/kitchen/bath, and full plumbing/electrical/gas—inside one live 3D workspace",
+  "target_duration_sec": 29,
+  "aspect_ratio": "9:16",
+  "capture_plan": {
+    "url": "https://silas-workstation.taild7c550.ts.net:8445",
+    "steps": [
+      { "id": "hero_studio", "action": "smooth_orbit_hero", "marker_start": "m_hero_studio" },
+      { "id": "peel_interior", "action": "layers_hide_shell", "marker_start": "m_peel_interior" },
+      { "id": "solo_living", "action": "layers_solo_interior", "marker_start": "m_solo_living" },
+      { "id": "mep_xray", "action": "layers_ghost_structure", "marker_start": "m_mep_xray" },
+      { "id": "explode_house", "action": "explode_ramp", "marker_start": "m_explode_house" },
+      { "id": "outro", "action": "workspace_outro", "marker_start": "m_outro" }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "Every single part of this modular studio lives in one 3D model. Hide the roof and walls to peel back the entire frame. Solo the interior to inspect the loft bed, ladder, kitchen, and bath. Ghost the steel frame to trace every water, power, and gas line. Explode the whole studio to verify how every wall and panel fits. Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "tts_voice": "am_michael",
+    "tts_speed": 1.14,
+    "music_bed": "synthesized-modern-tech-groove",
+    "sfx_cues": ["air_whoosh", "mech_tick", "confirm_chime"]
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 22,
+    "max_duration_sec": 36,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_non_empty_captions": true,
+    "min_pronunciation_match": 0.90,
+    "max_suspect_pronunciation_words": 1
+  }
+}

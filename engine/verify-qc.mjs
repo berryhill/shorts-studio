@@ -10,6 +10,7 @@ import {
   sha256File,
 } from './lib.mjs';
 import { decodeVideoProxy } from './sync.mjs';
+import { resolveWhisperBin, verifyPronunciation } from './verify-pronunciation.mjs';
 
 function ffprobeInfo(mp4Path) {
   const raw = execFileSync(
@@ -277,6 +278,29 @@ function main() {
     );
   }
 
+  // 6. Automated Whisper TTS pronunciation verification gate (round-trip check on final.mp4)
+  let pronunciationResult = null;
+  const skipPronunciation = Boolean(args['skip-pronunciation']) || qc.skip_pronunciation_check === true;
+  const hasVoText = Array.isArray(scenes) && scenes.some((s) => Boolean((s.vo_text || s.text || '').trim()));
+  if (!skipPronunciation && hasVoText) {
+    const whisperBin = resolveWhisperBin();
+    if (whisperBin) {
+      pronunciationResult = verifyPronunciation({
+        mp4Path: finalMp4,
+        scenes,
+        model: qc.whisper_model || 'base.en',
+        minMatchRatio: qc.min_pronunciation_match ?? 0.90,
+        maxSuspectContentWords: qc.max_suspect_pronunciation_words ?? 1,
+        whisperBin,
+      });
+      if (!pronunciationResult.verified) {
+        errors.push(`pronunciation_check_failed: ${pronunciationResult.failure_reason || pronunciationResult.error}`);
+      }
+    } else {
+      pronunciationResult = { verified: false, skipped: true, reason: 'whisper_binary_not_installed' };
+    }
+  }
+
   if (errors.length > 0) {
     console.error('verify-qc FAILED:\n- ' + errors.join('\n- '));
     process.exit(1);
@@ -296,6 +320,7 @@ function main() {
         black_frame_ratio: blackRatio,
         viewport_signal: signal,
         ...(explodeMotion ? { explode_motion: explodeMotion } : {}),
+        ...(pronunciationResult ? { pronunciation: pronunciationResult } : {}),
         demo_sha256: actualDemoSha,
         final_mp4_sha256: actualMp4Sha,
       },
