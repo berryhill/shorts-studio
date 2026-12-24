@@ -224,6 +224,8 @@ export function normalizeSpeechText(text) {
   return String(text || '')
     .replace(/\bpitonstudio\.com\b/gi, 'Pee-tahn studio dot com')
     .replace(/\bPiton\b/gi, 'Pee-tahn')
+    .replace(/\bvise\b/gi, 'vice')
+    .replace(/\bvises\b/gi, 'vices')
     .replace(/\bB-rep\b/gi, 'solid CAD')
     .replace(/\bCAD\b/g, 'cad')
     .replace(/\bOCCT\b/g, 'OpenCASCADE')
