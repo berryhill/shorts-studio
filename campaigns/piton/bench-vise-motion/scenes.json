@@ -1,0 +1,82 @@
+[
+  {
+    "scene": "m_motion_hook",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.2,
+    "caption": "CAD THAT ACTUALLY MOVES.",
+    "text": "This bench vise isn't a static model—it runs real 3D motion.",
+    "vo_text": "This bench vise isn't a static model—it runs real 3D motion.",
+    "sfx": "air_whoosh",
+    "camera": [
+      { "t": 0.0, "zoom": 1.26, "cx": 0.50, "cy": 0.54 },
+      { "t": 1.0, "zoom": 1.36, "cx": 0.50, "cy": 0.54 }
+    ]
+  },
+  {
+    "scene": "m_contact_stop",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.8,
+    "caption": "REAL 3D CONTACT. AUTO-STOP.",
+    "text": "The moment steel meets aluminum, real 3D contact stops the jaw flush.",
+    "vo_text": "The moment steel meets aluminum, real 3D contact stops the jaw flush.",
+    "sfx": "mech_tick",
+    "camera": [
+      { "t": 0.0, "zoom": 1.38, "cx": 0.50, "cy": 0.55 },
+      { "t": 1.0, "zoom": 1.38, "cx": 0.50, "cy": 0.55 }
+    ]
+  },
+  {
+    "scene": "m_timeline_scrub",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.4,
+    "caption": "SCRUB EVERY MILLISECOND LIVE.",
+    "text": "Scrub the timeline to inspect clearances, contacts, and smooth release.",
+    "vo_text": "Scrub the timeline to inspect clearances, contacts, and smooth release.",
+    "sfx": "air_whoosh",
+    "camera": [
+      { "t": 0.0, "zoom": 1.32, "cx": 0.50, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.32, "cx": 0.50, "cy": 0.56 }
+    ]
+  },
+  {
+    "scene": "m_section_inside",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.5,
+    "caption": "CUT INSIDE THE MECHANISM.",
+    "text": "Slice right down the centerline to inspect the lead screw and bores.",
+    "vo_text": "Slice right down the centerline to inspect the lead screw and bores.",
+    "sfx": "air_slice",
+    "camera": [
+      { "t": 0.0, "zoom": 1.38, "cx": 0.50, "cy": 0.50 },
+      { "t": 1.0, "zoom": 1.38, "cx": 0.50, "cy": 0.50 }
+    ]
+  },
+  {
+    "scene": "m_3d_print_plates",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.4,
+    "caption": "AUTO-PACKED 3D PRINT PLATES.",
+    "text": "One click auto-orients every part onto ready-to-slice 3D print plates.",
+    "vo_text": "One click auto-orients every part onto ready-to-slice 3D print plates.",
+    "sfx": "mech_tick",
+    "camera": [
+      { "t": 0.0, "zoom": 1.03, "cx": 0.50, "cy": 0.50 },
+      { "t": 1.0, "zoom": 1.03, "cx": 0.50, "cy": 0.50 }
+    ]
+  },
+  {
+    "scene": "m_outro",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "camera_override": true,
+    "target_sec": 5.0,
+    "caption": "JOIN THE BETA: PITONSTUDIO.COM",
+    "text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "vo_text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "sfx": "confirm_chime",
+    "camera": [
+      { "t": 0.0, "zoom": 1.04, "cx": 0.50, "cy": 0.50 },
+      { "t": 0.65, "zoom": 1.02, "cx": 0.50, "cy": 0.50 },
+      { "t": 1.0, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }
+    ]
+  }
+]

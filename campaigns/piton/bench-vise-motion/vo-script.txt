@@ -1,0 +1,6 @@
+This bench vise isn't a static model—it runs real 3D motion.
+The moment steel meets aluminum, real 3D contact stops the jaw flush.
+Scrub the timeline to inspect clearances, contacts, and smooth release.
+Slice right down the centerline to inspect the lead screw and bores.
+One click auto-orients every part onto ready-to-slice 3D print plates.
+Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.
