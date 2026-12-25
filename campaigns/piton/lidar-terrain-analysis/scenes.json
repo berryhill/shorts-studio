@@ -1,0 +1,88 @@
+[
+  {
+    "scene": "m_hero_lidar",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "raw_window": [0.0, 12.1],
+    "target_sec": 4.4,
+    "caption": "REAL LIDAR LAND IN 3D.",
+    "text": "Drop real LiDAR topography and parcel lines into 3D.",
+    "vo_text": "Drop real LiDAR topography and parcel lines into 3D.",
+    "sfx": "air_whoosh",
+    "camera": [
+      { "t": 0.0, "zoom": 1.24, "cx": 0.50, "cy": 0.52 },
+      { "t": 1.0, "zoom": 1.16, "cx": 0.50, "cy": 0.52 }
+    ]
+  },
+  {
+    "scene": "m_slope_heatmap",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "raw_window": [12.2, 25.1],
+    "target_sec": 4.5,
+    "caption": "INSTANT SLOPE BUILDABILITY MAP.",
+    "text": "Switch to slope mode to spot flat building benches and steep cliffs.",
+    "vo_text": "Switch to slope mode to spot flat building benches and steep cliffs.",
+    "sfx": "mech_tick",
+    "camera": [
+      { "t": 0.0, "zoom": 1.16, "cx": 0.50, "cy": 0.52 },
+      { "t": 1.0, "zoom": 1.16, "cx": 0.50, "cy": 0.52 }
+    ]
+  },
+  {
+    "scene": "m_elevation_relief",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "raw_window": [25.2, 32.1],
+    "target_sec": 4.2,
+    "caption": "EVERY RIDGE AND VALLEY.",
+    "text": "Color by elevation to map every ridge and valley.",
+    "vo_text": "Color by elevation to map every ridge and valley.",
+    "sfx": "mech_tick",
+    "camera": [
+      { "t": 0.0, "zoom": 1.16, "cx": 0.50, "cy": 0.52 },
+      { "t": 1.0, "zoom": 1.16, "cx": 0.50, "cy": 0.52 }
+    ]
+  },
+  {
+    "scene": "m_rain_drainage",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "raw_window": [37.0, 49.2],
+    "target_sec": 4.4,
+    "caption": "TRACE RAINWATER RUNOFF PATHS.",
+    "text": "Click any ridge to trace rainwater runoff downhill.",
+    "vo_text": "Click any ridge to trace rainwater runoff downhill.",
+    "sfx": "air_whoosh",
+    "camera": [
+      { "t": 0.0, "zoom": 1.24, "cx": 0.50, "cy": 0.52 },
+      { "t": 1.0, "zoom": 1.24, "cx": 0.50, "cy": 0.52 }
+    ]
+  },
+  {
+    "scene": "m_section_profile",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "raw_window": [49.3, 60.0],
+    "target_sec": 4.8,
+    "caption": "LIVE GRADE & SECTION PROFILE.",
+    "text": "Cut a section across the ridge for instant distance and grade stats.",
+    "vo_text": "Cut a section across the ridge for instant distance and grade stats.",
+    "sfx": "air_slice",
+    "camera": [
+      { "t": 0.0, "zoom": 1.08, "cx": 0.50, "cy": 0.55 },
+      { "t": 1.0, "zoom": 1.08, "cx": 0.50, "cy": 0.55 }
+    ]
+  },
+  {
+    "scene": "m_outro",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "camera_override": true,
+    "raw_window": [61.6, 72.4],
+    "target_sec": 5.5,
+    "caption": "JOIN THE BETA: PITONSTUDIO.COM",
+    "text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "vo_text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "sfx": "confirm_chime",
+    "camera": [
+      { "t": 0.0, "zoom": 1.06, "cx": 0.50, "cy": 0.50 },
+      { "t": 0.65, "zoom": 1.02, "cx": 0.50, "cy": 0.50 },
+      { "t": 1.0, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }
+    ]
+  }
+]

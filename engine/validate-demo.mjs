@@ -203,6 +203,7 @@ function main() {
       specFormat !== 'layers-xray-showcase' &&
       specFormat !== 'motion-study' &&
       specFormat !== 'architectural-showcase' &&
+      specFormat !== 'terrain-showcase' &&
       (spec.prompt_hook?.mode === 'native-app' ||
         spec.prompt_hook?.enabled === false ||
         (productConfig.prompt_mode === 'native-app' && spec.prompt_hook?.enabled !== true));
@@ -263,6 +264,14 @@ function main() {
       }
       if (!sceneIds.has('m_outro')) {
         errors.push('architectural-showcase scenes.json must end with canonical scene "m_outro"');
+      }
+    }
+    if (specFormat === 'terrain-showcase') {
+      if (!demoSrc.includes('createTerrain') || !demoSrc.includes('analyzeTerrain')) {
+        errors.push('terrain-showcase demo.ts must load a 3D Terrain via pitonBridge.createTerrain(...) and run live analysis via pitonBridge.analyzeTerrain(...)');
+      }
+      if (!sceneIds.has('m_outro')) {
+        errors.push('terrain-showcase scenes.json must end with canonical scene "m_outro"');
       }
     }
     const mentionsExplode = scenes.some((s) =>

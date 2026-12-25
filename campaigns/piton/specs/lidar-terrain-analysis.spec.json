@@ -1,0 +1,48 @@
+{
+  "schema_version": "shorts.spec.v1",
+  "product": "piton",
+  "video_id": "lidar-terrain-analysis",
+  "format": "terrain-showcase",
+  "title": "Real LiDAR Land, Slope Heatmap & Rainwater Drainage in 3D — Piton Studio",
+  "hook": "REAL LIDAR LAND IN 3D.",
+  "vertical_mode": "cinema-desktop-1080x1920",
+  "capture_width": 1440,
+  "capture_height": 810,
+  "prompt_hook": {
+    "enabled": false,
+    "mode": "native-app"
+  },
+  "audience": "Land developers, homestead builders, architects, civil engineers, and makers who want to inspect real LiDAR topography, slope buildability, rainwater drainage, and elevation cross-sections inside one 3D CAD studio",
+  "target_duration_sec": 30,
+  "aspect_ratio": "9:16",
+  "capture_plan": {
+    "url": "https://silas-workstation.taild7c550.ts.net:8445",
+    "steps": [
+      { "id": "hero_lidar", "action": "terrain_ortho_orbit", "marker_start": "m_hero_lidar" },
+      { "id": "slope_heatmap", "action": "terrain_slope_mode", "marker_start": "m_slope_heatmap" },
+      { "id": "elevation_relief", "action": "terrain_elevation_mode", "marker_start": "m_elevation_relief" },
+      { "id": "rain_drainage", "action": "terrain_drainage_traces", "marker_start": "m_rain_drainage" },
+      { "id": "section_profile", "action": "terrain_section_profile", "marker_start": "m_section_profile" },
+      { "id": "outro", "action": "terrain_workspace_outro", "marker_start": "m_outro" }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "Drop real LiDAR topography and parcel lines into 3D. Switch to slope mode to spot flat building benches and steep cliffs. Color by elevation to map every ridge and valley. Click any ridge to trace rainwater runoff downhill. Cut a section across the ridge for instant distance and grade stats. Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "tts_voice": "am_michael",
+    "tts_speed": 1.14,
+    "music_bed": "synthesized-modern-tech-groove",
+    "sfx_cues": ["air_whoosh", "mech_tick", "air_slice", "confirm_chime"]
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 22,
+    "max_duration_sec": 36,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_non_empty_captions": true,
+    "min_pronunciation_match": 0.90,
+    "max_suspect_pronunciation_words": 1
+  }
+}
