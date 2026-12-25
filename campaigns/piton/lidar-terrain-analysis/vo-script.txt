@@ -1,0 +1,6 @@
+Drop real LiDAR topography and parcel lines into 3D.
+Switch to slope mode to spot flat building benches and steep cliffs.
+Color by elevation to map every ridge and valley.
+Click any ridge to trace rainwater runoff downhill.
+Cut a section across the ridge for instant distance and grade stats.
+Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.
