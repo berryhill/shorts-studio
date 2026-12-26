@@ -1,0 +1,6 @@
+Drag public USGS LiDAR straight into Piton Studio AI.
+Ask the agent to check slope buildability, drainage, and elevation grades.
+The agent inspects the terrain and lights up every buildable bench.
+Next it traces rainwater runoff straight off the coastal ridges.
+Then it cuts a section profile and reports the safest pad.
+Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.

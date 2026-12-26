@@ -267,8 +267,10 @@ function main() {
       }
     }
     if (specFormat === 'terrain-showcase') {
-      if (!demoSrc.includes('createTerrain') || !demoSrc.includes('analyzeTerrain')) {
-        errors.push('terrain-showcase demo.ts must load a 3D Terrain via pitonBridge.createTerrain(...) and run live analysis via pitonBridge.analyzeTerrain(...)');
+      const hasDirectTerrain = demoSrc.includes('createTerrain') && demoSrc.includes('analyzeTerrain');
+      const hasAgentTerrain = demoSrc.includes('inspectTerrain') && demoSrc.includes('Message Piton');
+      if (!hasDirectTerrain && !hasAgentTerrain) {
+        errors.push('terrain-showcase demo.ts must either call pitonBridge.createTerrain/analyzeTerrain or drop LiDAR files into Piton AI (Message Piton + inspectTerrain)');
       }
       if (!sceneIds.has('m_outro')) {
         errors.push('terrain-showcase scenes.json must end with canonical scene "m_outro"');
