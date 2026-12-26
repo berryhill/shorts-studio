@@ -1,0 +1,48 @@
+{
+  "schema_version": "shorts.spec.v1",
+  "product": "piton",
+  "video_id": "usgs-lidar-agent",
+  "format": "terrain-showcase",
+  "title": "Drop Public USGS LiDAR Into Piton Studio AI — Live Terrain Analysis",
+  "hook": "DROP PUBLIC LIDAR INTO AI.",
+  "vertical_mode": "cinema-desktop-1080x1920",
+  "capture_width": 1440,
+  "capture_height": 810,
+  "prompt_hook": {
+    "enabled": false,
+    "mode": "native-app"
+  },
+  "audience": "Land developers, homestead builders, civil engineers, architects, and makers who want to drop public USGS LiDAR files directly into an AI CAD agent and watch live slope, rainwater drainage, and cross-section analysis happen in 3D",
+  "target_duration_sec": 30,
+  "aspect_ratio": "9:16",
+  "capture_plan": {
+    "url": "https://silas-workstation.taild7c550.ts.net:8445",
+    "steps": [
+      { "id": "drag_drop_agent", "action": "drag_drop_usgs_lidar_to_chat", "marker_start": "m_drag_drop_agent" },
+      { "id": "prompt_agent", "action": "type_prompt_to_piton_ai", "marker_start": "m_prompt_agent" },
+      { "id": "agent_slope", "action": "piton_ai_slope_heatmap", "marker_start": "m_agent_slope" },
+      { "id": "agent_drainage", "action": "piton_ai_drainage_traces", "marker_start": "m_agent_drainage" },
+      { "id": "agent_section", "action": "piton_ai_section_report", "marker_start": "m_agent_section" },
+      { "id": "outro", "action": "terrain_workspace_outro", "marker_start": "m_outro" }
+    ]
+  },
+  "audio_plan": {
+    "vo_script": "Drag public USGS LiDAR straight into Piton Studio AI. Ask the agent to check slope buildability, drainage, and elevation grades. The agent inspects the terrain and lights up every buildable bench. Next it traces rainwater runoff straight off the coastal ridges. Then it cuts a section profile and reports the safest pad. Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "tts_voice": "am_michael",
+    "tts_speed": 1.14,
+    "music_bed": "synthesized-modern-tech-groove",
+    "sfx_cues": ["air_whoosh", "typing_send", "mech_tick", "air_slice", "confirm_chime"]
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 22,
+    "max_duration_sec": 36,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_non_empty_captions": true,
+    "min_pronunciation_match": 0.90,
+    "max_suspect_pronunciation_words": 1
+  }
+}

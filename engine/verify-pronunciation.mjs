@@ -50,8 +50,8 @@ function numberToWords(n) {
 function normalizeTextForTokens(text) {
   return String(text || '')
     .toLowerCase()
-    .replace(/\b(?:p[\s-]+tawn|p[\s-]+tahn|pee[\s-]+tahn|piton|peton|peeton|peyton|pitan|pton)[\s-]*studio(?:\s*dot\s*|\.)com\b/g, 'piton studio dot com')
-    .replace(/\b(?:p[\s-]+tawn|p[\s-]+tahn|pee[\s-]+tahn)[\s-]*studio\b/g, 'piton studio')
+    .replace(/\b(?:p[\s-]+tawn|p[\s-]+tahn|pee[\s-]+tahn|petaun|piton|peton|peeton|peyton|pitan|pton)[\s-]*studio(?:\s*dot\s*|\.)com\b/g, 'piton studio dot com')
+    .replace(/\b(?:p[\s-]+tawn|p[\s-]+tahn|pee[\s-]+tahn|petaun)[\s-]*studio\b/g, 'piton studio')
     .replace(/\bpitonstudio\.com\b/g, 'piton studio dot com')
     .replace(/\bv0\.2\.1\b/g, 'version 2 point 1')
     .replace(/\bv2\.1\b/g, 'version 2 point 1')
