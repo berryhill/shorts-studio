@@ -23,49 +23,49 @@
     "camera": [
       { "t": 0.0, "zoom": 1.38, "cx": 0.78, "cy": 0.68 },
       { "t": 0.85, "zoom": 1.40, "cx": 0.78, "cy": 0.68 },
-      { "t": 1.0, "zoom": 1.30, "cx": 0.64, "cy": 0.50 }
+      { "t": 1.0, "zoom": 1.24, "cx": 0.56, "cy": 0.52 }
     ]
   },
   {
     "scene": "m_agent_slope",
     "vertical_mode": "cinema-desktop-1080x1920",
+    "raw_window": [38.8, 43.4],
     "target_sec": 4.6,
-    "tail_realtime_sec": 2.2,
     "caption": "AGENT MAPS BUILDABLE SLOPES.",
     "text": "The agent inspects the terrain and lights up every buildable bench.",
     "vo_text": "The agent inspects the terrain and lights up every buildable bench.",
     "sfx": "mech_tick",
     "camera": [
-      { "t": 0.0, "zoom": 1.30, "cx": 0.64, "cy": 0.50 },
-      { "t": 1.0, "zoom": 1.30, "cx": 0.64, "cy": 0.50 }
+      { "t": 0.0, "zoom": 1.24, "cx": 0.56, "cy": 0.52 },
+      { "t": 1.0, "zoom": 1.24, "cx": 0.56, "cy": 0.52 }
     ]
   },
   {
     "scene": "m_agent_drainage",
     "vertical_mode": "cinema-desktop-1080x1920",
+    "raw_window": [172.4, 177.4],
     "target_sec": 4.5,
-    "tail_realtime_sec": 2.2,
     "caption": "AGENT TRACES RAINWATER RUNOFF.",
     "text": "Next it traces rainwater runoff straight off the coastal ridges.",
     "vo_text": "Next it traces rainwater runoff straight off the coastal ridges.",
     "sfx": "air_whoosh",
     "camera": [
-      { "t": 0.0, "zoom": 1.28, "cx": 0.62, "cy": 0.50 },
-      { "t": 1.0, "zoom": 1.28, "cx": 0.62, "cy": 0.50 }
+      { "t": 0.0, "zoom": 1.22, "cx": 0.56, "cy": 0.50 },
+      { "t": 1.0, "zoom": 1.26, "cx": 0.58, "cy": 0.50 }
     ]
   },
   {
     "scene": "m_agent_section",
     "vertical_mode": "cinema-desktop-1080x1920",
+    "raw_window": [216.6, 221.2],
     "target_sec": 4.6,
-    "tail_realtime_sec": 2.2,
     "caption": "LIVE GRADE PROFILE & REPORT.",
     "text": "Then it cuts a section profile and reports the safest pad.",
     "vo_text": "Then it cuts a section profile and reports the safest pad.",
     "sfx": "air_slice",
     "camera": [
-      { "t": 0.0, "zoom": 1.16, "cx": 0.58, "cy": 0.52 },
-      { "t": 1.0, "zoom": 1.16, "cx": 0.58, "cy": 0.52 }
+      { "t": 0.0, "zoom": 1.14, "cx": 0.56, "cy": 0.52 },
+      { "t": 1.0, "zoom": 1.14, "cx": 0.56, "cy": 0.52 }
     ]
   },
   {
