@@ -23,10 +23,21 @@ async function ensurePublicUsgsFiles(): Promise<Array<{ name: string; base64: st
   for (const item of USGS_FILES) {
     const filePath = path.join(cacheDir, item.name);
     if (!fs.existsSync(filePath) || fs.statSync(filePath).size < 10_000) {
-      const resp = await fetch(item.url, { headers: { 'User-Agent': 'PitonStudio/1.0' } });
-      if (!resp.ok) throw new Error(`Failed to fetch public USGS file ${item.name}: HTTP ${resp.status}`);
-      const buf = Buffer.from(await resp.arrayBuffer());
-      fs.writeFileSync(filePath, buf);
+      let lastErr: unknown;
+      for (let attempt = 1; attempt <= 4; attempt++) {
+        try {
+          const resp = await fetch(item.url, { headers: { 'User-Agent': 'PitonStudio/1.0' } });
+          if (!resp.ok) throw new Error(`Failed to fetch public USGS file ${item.name}: HTTP ${resp.status}`);
+          const buf = Buffer.from(await resp.arrayBuffer());
+          fs.writeFileSync(filePath, buf);
+          lastErr = null;
+          break;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 4) await new Promise((r) => setTimeout(r, 2000 * attempt));
+        }
+      }
+      if (lastErr) throw lastErr;
     }
     loaded.push({ name: item.name, base64: fs.readFileSync(filePath).toString('base64') });
   }
@@ -230,7 +241,7 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   narration.mark('m_prompt_agent');
 
   const promptText =
-    'Analyze this Marin Coast LiDAR right now in 3 steps: 1) set 10m contours and slope mode, 2) trace 3 rainwater drainage drops from the high ridges, 3) cut a ridge-to-valley cross-section and summarize the best flat building zone. Run all tools now.';
+    'Analyze this Marin Coast LiDAR right now in 3 steps (keep the 3D isometric view): 1) set 10m contours and slope mode, 2) trace 3 rainwater drainage drops from the high ridges, 3) cut a ridge-to-valley cross-section and summarize the best flat building zone. Run all tools now.';
   await composer.pressSequentially(promptText, { delay: 13 });
   await page.waitForTimeout(300);
   const sendBtn = page.locator('section.piton-chat button[type="submit"]').first();
@@ -274,8 +285,8 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
         console.log('Agent switched to slope mode');
       }
       if (snap.drainageCount >= 1 && !drainageMarked) {
-        if (slopeSeenAt > 0 && Date.now() - slopeSeenAt < 1400) {
-          await page.waitForTimeout(1400 - (Date.now() - slopeSeenAt));
+        if (slopeSeenAt > 0 && Date.now() - slopeSeenAt < 1800) {
+          await page.waitForTimeout(1800 - (Date.now() - slopeSeenAt));
         }
         await waitPainted(page);
         narration.mark('m_agent_drainage');
@@ -290,8 +301,8 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
           drainageMarked = true;
           drainageMarkedAt = Date.now();
         }
-        if (Date.now() - drainageMarkedAt < 1400) {
-          await page.waitForTimeout(1400 - (Date.now() - drainageMarkedAt));
+        if (Date.now() - drainageMarkedAt < 2400) {
+          await page.waitForTimeout(2400 - (Date.now() - drainageMarkedAt));
         }
         await waitPainted(page);
         narration.mark('m_agent_section');
