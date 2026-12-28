@@ -2,11 +2,11 @@
   {
     "scene": "m_drag_drop_agent",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [0.0, 4.7],
+    "raw_window": [0.0, 5.8],
     "target_sec": 4.6,
     "caption": "DROP ANY LIDAR INTO AI.",
-    "text": "Drag any LiDAR file straight into Piton Studio AI.",
-    "vo_text": "Drag any LiDAR file straight into Piton Studio AI.",
+    "text": "Drag any LiDAR files straight into Piton Studio AI.",
+    "vo_text": "Drag any LiDAR files straight into Piton Studio AI.",
     "sfx": "air_whoosh",
     "camera": [
       { "t": 0.0, "zoom": 1.06, "cx": 0.54, "cy": 0.50 },
@@ -16,65 +16,51 @@
   {
     "scene": "m_prompt_agent",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [4.8, 11.2],
+    "raw_window": [5.9, 12.6],
     "target_sec": 4.5,
     "caption": "TELL THE AGENT TO ANALYZE.",
-    "text": "Ask the agent to check slope buildability, drainage, and elevation grades.",
-    "vo_text": "Ask the agent to check slope buildability, drainage, and elevation grades.",
+    "text": "Ask the agent to map buildable slopes and cut an elevation profile.",
+    "vo_text": "Ask the agent to map buildable slopes and cut an elevation profile.",
     "sfx": "typing_send",
     "camera": [
       { "t": 0.0, "zoom": 1.38, "cx": 0.78, "cy": 0.68 },
       { "t": 0.85, "zoom": 1.40, "cx": 0.78, "cy": 0.68 },
-      { "t": 1.0, "zoom": 2.10, "cx": 0.47, "cy": 0.62 }
+      { "t": 1.0, "zoom": 2.15, "cx": 0.47, "cy": 0.62 }
     ]
   },
   {
     "scene": "m_agent_slope",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [32.3, 37.3],
+    "raw_window": [36.1, 41.2],
     "target_sec": 4.6,
     "caption": "AGENT MAPS BUILDABLE SLOPES.",
     "text": "The agent inspects the terrain and lights up every buildable bench.",
     "vo_text": "The agent inspects the terrain and lights up every buildable bench.",
     "sfx": "mech_tick",
     "camera": [
-      { "t": 0.0, "zoom": 2.10, "cx": 0.47, "cy": 0.62 },
-      { "t": 1.0, "zoom": 2.35, "cx": 0.47, "cy": 0.62 }
-    ]
-  },
-  {
-    "scene": "m_agent_drainage",
-    "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [118.1, 121.0],
-    "target_sec": 4.5,
-    "caption": "AGENT TRACES RAINWATER RUNOFF.",
-    "text": "Next it traces rainwater runoff straight off the coastal ridges.",
-    "vo_text": "Next it traces rainwater runoff straight off the coastal ridges.",
-    "sfx": "air_whoosh",
-    "camera": [
-      { "t": 0.0, "zoom": 2.55, "cx": 0.47, "cy": 0.62 },
-      { "t": 1.0, "zoom": 2.85, "cx": 0.47, "cy": 0.62 }
+      { "t": 0.0, "zoom": 2.15, "cx": 0.47, "cy": 0.62 },
+      { "t": 1.0, "zoom": 2.40, "cx": 0.47, "cy": 0.62 }
     ]
   },
   {
     "scene": "m_agent_section",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [132.4, 137.4],
-    "target_sec": 4.6,
+    "raw_window": [203.9, 209.0],
+    "target_sec": 4.8,
     "caption": "LIVE GRADE PROFILE & REPORT.",
-    "text": "Then it cuts a section profile and reports the safest pad.",
-    "vo_text": "Then it cuts a section profile and reports the safest pad.",
+    "text": "Then it cuts a section profile and reports the safest building pad.",
+    "vo_text": "Then it cuts a section profile and reports the safest building pad.",
     "sfx": "air_slice",
     "camera": [
-      { "t": 0.0, "zoom": 1.68, "cx": 0.48, "cy": 0.67 },
-      { "t": 1.0, "zoom": 1.68, "cx": 0.48, "cy": 0.67 }
+      { "t": 0.0, "zoom": 1.72, "cx": 0.48, "cy": 0.67 },
+      { "t": 1.0, "zoom": 1.72, "cx": 0.48, "cy": 0.67 }
     ]
   },
   {
     "scene": "m_outro",
     "vertical_mode": "cinema-desktop-1080x1920",
     "camera_override": true,
-    "raw_window": [189.0, 209.5],
+    "raw_window": [294.0, 318.8],
     "target_sec": 5.5,
     "caption": "JOIN THE BETA: PITONSTUDIO.COM",
     "text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
