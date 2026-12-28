@@ -4,9 +4,9 @@
     "vertical_mode": "cinema-desktop-1080x1920",
     "raw_window": [0.0, 4.7],
     "target_sec": 4.6,
-    "caption": "DROP PUBLIC LIDAR INTO AI.",
-    "text": "Drag public USGS LiDAR straight into Piton Studio AI.",
-    "vo_text": "Drag public USGS LiDAR straight into Piton Studio AI.",
+    "caption": "DROP ANY LIDAR INTO AI.",
+    "text": "Drag any LiDAR file straight into Piton Studio AI.",
+    "vo_text": "Drag any LiDAR file straight into Piton Studio AI.",
     "sfx": "air_whoosh",
     "camera": [
       { "t": 0.0, "zoom": 1.06, "cx": 0.54, "cy": 0.50 },
@@ -25,7 +25,7 @@
     "camera": [
       { "t": 0.0, "zoom": 1.38, "cx": 0.78, "cy": 0.68 },
       { "t": 0.85, "zoom": 1.40, "cx": 0.78, "cy": 0.68 },
-      { "t": 1.0, "zoom": 1.32, "cx": 0.52, "cy": 0.56 }
+      { "t": 1.0, "zoom": 2.10, "cx": 0.47, "cy": 0.62 }
     ]
   },
   {
@@ -38,22 +38,22 @@
     "vo_text": "The agent inspects the terrain and lights up every buildable bench.",
     "sfx": "mech_tick",
     "camera": [
-      { "t": 0.0, "zoom": 1.32, "cx": 0.52, "cy": 0.56 },
-      { "t": 1.0, "zoom": 1.38, "cx": 0.52, "cy": 0.56 }
+      { "t": 0.0, "zoom": 2.10, "cx": 0.47, "cy": 0.62 },
+      { "t": 1.0, "zoom": 2.35, "cx": 0.47, "cy": 0.62 }
     ]
   },
   {
     "scene": "m_agent_drainage",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [116.7, 122.4],
+    "raw_window": [118.1, 121.0],
     "target_sec": 4.5,
     "caption": "AGENT TRACES RAINWATER RUNOFF.",
     "text": "Next it traces rainwater runoff straight off the coastal ridges.",
     "vo_text": "Next it traces rainwater runoff straight off the coastal ridges.",
     "sfx": "air_whoosh",
     "camera": [
-      { "t": 0.0, "zoom": 1.44, "cx": 0.51, "cy": 0.58 },
-      { "t": 1.0, "zoom": 1.54, "cx": 0.51, "cy": 0.58 }
+      { "t": 0.0, "zoom": 2.55, "cx": 0.47, "cy": 0.62 },
+      { "t": 1.0, "zoom": 2.85, "cx": 0.47, "cy": 0.62 }
     ]
   },
   {
@@ -66,8 +66,8 @@
     "vo_text": "Then it cuts a section profile and reports the safest pad.",
     "sfx": "air_slice",
     "camera": [
-      { "t": 0.0, "zoom": 1.22, "cx": 0.52, "cy": 0.56 },
-      { "t": 1.0, "zoom": 1.22, "cx": 0.52, "cy": 0.56 }
+      { "t": 0.0, "zoom": 1.68, "cx": 0.48, "cy": 0.67 },
+      { "t": 1.0, "zoom": 1.68, "cx": 0.48, "cy": 0.67 }
     ]
   },
   {
@@ -81,7 +81,7 @@
     "vo_text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
     "sfx": "confirm_chime",
     "camera": [
-      { "t": 0.0, "zoom": 1.12, "cx": 0.50, "cy": 0.50 },
+      { "t": 0.0, "zoom": 1.24, "cx": 0.50, "cy": 0.52 },
       { "t": 0.65, "zoom": 1.02, "cx": 0.50, "cy": 0.50 },
       { "t": 1.0, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }
     ]

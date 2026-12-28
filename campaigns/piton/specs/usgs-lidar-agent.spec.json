@@ -3,8 +3,8 @@
   "product": "piton",
   "video_id": "usgs-lidar-agent",
   "format": "terrain-showcase",
-  "title": "Drop Public USGS LiDAR Into Piton Studio AI — Live Terrain Analysis",
-  "hook": "DROP PUBLIC LIDAR INTO AI.",
+  "title": "Drop Any LiDAR Into Piton Studio AI — Live Terrain Analysis",
+  "hook": "DROP ANY LIDAR INTO AI.",
   "vertical_mode": "cinema-desktop-1080x1920",
   "capture_width": 1440,
   "capture_height": 810,
@@ -12,7 +12,7 @@
     "enabled": false,
     "mode": "native-app"
   },
-  "audience": "Land developers, homestead builders, civil engineers, architects, and makers who want to drop public USGS LiDAR files directly into an AI CAD agent and watch live slope, rainwater drainage, and cross-section analysis happen in 3D",
+  "audience": "Land developers, homestead builders, civil engineers, architects, and makers who want to drop any LiDAR terrain files directly into an AI CAD agent and watch live slope, rainwater drainage, and cross-section analysis happen in 3D",
   "target_duration_sec": 30,
   "aspect_ratio": "9:16",
   "capture_plan": {
@@ -27,7 +27,7 @@
     ]
   },
   "audio_plan": {
-    "vo_script": "Drag public USGS LiDAR straight into Piton Studio AI. Ask the agent to check slope buildability, drainage, and elevation grades. The agent inspects the terrain and lights up every buildable bench. Next it traces rainwater runoff straight off the coastal ridges. Then it cuts a section profile and reports the safest pad. Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "vo_script": "Drag any LiDAR file straight into Piton Studio AI. Ask the agent to check slope buildability, drainage, and elevation grades. The agent inspects the terrain and lights up every buildable bench. Next it traces rainwater runoff straight off the coastal ridges. Then it cuts a section profile and reports the safest pad. Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
     "tts_voice": "am_michael",
     "tts_speed": 1.14,
     "music_bed": "synthesized-modern-tech-groove",
