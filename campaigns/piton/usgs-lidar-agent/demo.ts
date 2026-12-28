@@ -152,8 +152,8 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
       ghost.innerHTML =
         '<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;' +
         'border-radius:6px;background:#0ea5e9;color:#082f49;font-weight:800;font-size:11px;">TIF</span>' +
-        '<span><span>usgs_marin_coast_dtm.tif</span>' +
-        '<span style="display:block;font-size:11px;font-weight:500;color:#94a3b8;">+ usgs_marin_coast_ortho.tif · Public USGS 1m LiDAR</span></span>';
+        '<span><span>site_lidar_dtm.tif</span>' +
+        '<span style="display:block;font-size:11px;font-weight:500;color:#94a3b8;">+ site_aerial_ortho.tif · 1m LiDAR GeoTIFF</span></span>';
       ghost.style.left = `${x}px`;
       ghost.style.top = `${y}px`;
       document.body.appendChild(ghost);
