@@ -3,31 +3,33 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from '@argo-video/cli';
 
-// Public-domain USGS 3DEP 1m LiDAR + USGS NAIP Aerial Orthophoto for Marin Headlands, California
+// Real 1m coastal ridge LiDAR DTM + aerial orthophoto GeoTIFFs (cached locally in tmp)
 const MARIN_BBOX = '-122.5260,37.8290,-122.5190,37.8345';
-const USGS_FILES = [
+const LIDAR_FILES = [
   {
-    name: 'usgs_marin_coast_dtm.tif',
+    cacheName: 'usgs_marin_coast_dtm.tif',
+    dropName: 'site_lidar_dtm.tif',
     url: `https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=${encodeURIComponent(MARIN_BBOX)}&bboxSR=4326&imageSR=4326&size=512,480&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&noDataInterpretation=esriNoDataMatchAny&f=image`,
   },
   {
-    name: 'usgs_marin_coast_ortho.tif',
+    cacheName: 'usgs_marin_coast_ortho.tif',
+    dropName: 'site_aerial_ortho.tif',
     url: `https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=${encodeURIComponent(MARIN_BBOX)}&bboxSR=4326&imageSR=4326&size=512,480&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&f=image`,
   },
 ];
 
-async function ensurePublicUsgsFiles(): Promise<Array<{ name: string; base64: string }>> {
+async function ensureSiteLidarFiles(): Promise<Array<{ name: string; base64: string }>> {
   const cacheDir = path.join(os.tmpdir(), 'usgs-marin-coast');
   fs.mkdirSync(cacheDir, { recursive: true });
   const loaded: Array<{ name: string; base64: string }> = [];
-  for (const item of USGS_FILES) {
-    const filePath = path.join(cacheDir, item.name);
+  for (const item of LIDAR_FILES) {
+    const filePath = path.join(cacheDir, item.cacheName);
     if (!fs.existsSync(filePath) || fs.statSync(filePath).size < 10_000) {
       let lastErr: unknown;
       for (let attempt = 1; attempt <= 4; attempt++) {
         try {
           const resp = await fetch(item.url, { headers: { 'User-Agent': 'PitonStudio/1.0' } });
-          if (!resp.ok) throw new Error(`Failed to fetch public USGS file ${item.name}: HTTP ${resp.status}`);
+          if (!resp.ok) throw new Error(`Failed to fetch LiDAR file ${item.cacheName}: HTTP ${resp.status}`);
           const buf = Buffer.from(await resp.arrayBuffer());
           fs.writeFileSync(filePath, buf);
           lastErr = null;
@@ -39,7 +41,7 @@ async function ensurePublicUsgsFiles(): Promise<Array<{ name: string; base64: st
       }
       if (lastErr) throw lastErr;
     }
-    loaded.push({ name: item.name, base64: fs.readFileSync(filePath).toString('base64') });
+    loaded.push({ name: item.dropName, base64: fs.readFileSync(filePath).toString('base64') });
   }
   return loaded;
 }
@@ -90,15 +92,15 @@ async function smoothTerrainOrbit(
 test('usgs-lidar-agent', async ({ page, narration }) => {
   test.setTimeout(600_000);
 
-  // 1. Ensure public-domain USGS 3DEP 1m LiDAR + NAIP Aerial Orthophoto files are cached locally
-  const usgsFiles = await ensurePublicUsgsFiles();
+  // 1. Load cached 1m LiDAR DTM + aerial orthophoto GeoTIFFs
+  const lidarFiles = await ensureSiteLidarFiles();
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean((window as any).pitonBridge), null, { timeout: 30_000 });
 
   // 2. Create a fresh isolated project (never touch existing user projects)
   const suffix = String(Date.now()).slice(-4);
-  const projectName = `Marin Coast LiDAR ${suffix}`;
+  const projectName = `Coastal Ridge Site ${suffix}`;
   const createBtn = page.getByRole('button', { name: /Create project/i }).first();
   await createBtn.waitFor({ state: 'visible', timeout: 20_000 });
   await createBtn.click();
@@ -117,7 +119,6 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   }
   const composer = page.locator('textarea[placeholder*="Message Piton"]').first();
   await composer.waitFor({ state: 'visible', timeout: 20_000 });
-  // Wait for MCP badge so Piton AI agent is live & connected before recording starts
   await page.locator('.chat-badge-mcp').first().waitFor({ state: 'visible', timeout: 30_000 }).catch(() => {});
   await page.waitForTimeout(400);
   await waitPainted(page);
@@ -128,18 +129,17 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   if (!chatBox) throw new Error('Piton AI chat panel not visible');
 
   // =========================================================================
-  // START RECORDING — Live drag-and-drop of public USGS LiDAR into Piton AI!
+  // START RECORDING — Live drag-and-drop of LiDAR GeoTIFFs into Piton AI!
   // =========================================================================
   await narration.startRecording(page);
 
-  // SCENE 1 — m_drag_drop_agent: Drag public USGS LiDAR files straight onto Piton AI Agent!
+  // SCENE 1 — m_drag_drop_agent: Drag LiDAR GeoTIFFs straight onto Piton AI Agent!
   narration.mark('m_drag_drop_agent');
   const startX = 140;
   const startY = 230;
   const dropX = chatBox.x + chatBox.width * 0.5;
   const dropY = chatBox.y + chatBox.height * 0.52;
 
-  // Render an authentic floating OS file-drag badge synced to the real mouse cursor while firing real DragEvents
   await page.evaluate(
     ({ x, y }) => {
       const ghost = document.createElement('div');
@@ -182,7 +182,7 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
         const panel = document.querySelector('section.piton-chat');
         if (panel && shouldEnter) {
           const dt = new DataTransfer();
-          dt.items.add(new File([''], 'usgs_marin_coast_dtm.tif', { type: 'image/tiff' }));
+          dt.items.add(new File([''], 'site_lidar_dtm.tif', { type: 'image/tiff' }));
           panel.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: dt }));
           panel.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
         }
@@ -196,11 +196,10 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
     await waitPainted(page);
   }
 
-  // Hold briefly over the lit-up Piton AI dropzone overlay ("Drop files, screenshots, or LiDAR terrain")
   await page.waitForTimeout(480);
   await waitPainted(page);
 
-  // DROP the real public USGS 3DEP DTM + NAIP Ortho GeoTIFFs directly onto section.piton-chat!
+  // DROP the real LiDAR DTM + Aerial Ortho GeoTIFFs directly onto section.piton-chat!
   await page.evaluate(
     ({ files }) => {
       document.getElementById('__piton_drag_ghost')?.remove();
@@ -215,7 +214,7 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
       if (!panel) throw new Error('section.piton-chat missing on drop');
       panel.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
     },
-    { files: usgsFiles }
+    { files: lidarFiles }
   );
 
   // Wait for Piton Studio to auto-create the Terrain doc, navigate to /documents/, and render DTM + Ortho!
@@ -230,18 +229,18 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
     }
     await page.waitForTimeout(250);
   }
-  if (!terrainLoaded) throw new Error('Public USGS Marin Coast LiDAR failed to load after chat drop');
+  if (!terrainLoaded) throw new Error('Site LiDAR failed to load after chat drop');
   await waitPainted(page);
   await page.waitForTimeout(950);
   await waitPainted(page);
 
-  // SCENE 2 — m_prompt_agent: Type prompt live into Piton AI ("BRO") and hit Send!
+  // SCENE 2 — m_prompt_agent: Type prompt live into Piton AI and hit Send!
   await composer.click();
   await waitPainted(page);
   narration.mark('m_prompt_agent');
 
   const promptText =
-    'Analyze this Marin Coast LiDAR right now in 3 steps (keep the 3D isometric view): 1) set 10m contours and slope mode, 2) trace 3 rainwater drainage drops from the high ridges, 3) cut a ridge-to-valley cross-section and summarize the best flat building zone. Run all tools now.';
+    'Analyze this site LiDAR right now (keep the 3D isometric view): 1) enable 10m contours and switch to slope buildability mode, 2) cut a ridge-to-valley cross-section and summarize the safest flat building pad. Run all tools now.';
   await composer.pressSequentially(promptText, { delay: 13 });
   await page.waitForTimeout(300);
   const sendBtn = page.locator('section.piton-chat button[type="submit"]').first();
@@ -253,8 +252,6 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   narration.mark('m_agent_slope');
 
   let slopeSeenAt = 0;
-  let drainageMarked = false;
-  let drainageMarkedAt = 0;
   let sectionMarked = false;
   let idleSince = 0;
   const pollStart = Date.now();
@@ -272,7 +269,6 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
         return t
           ? {
               mode: t.display?.mode,
-              drainageCount: t.drainageTraces?.length ?? 0,
               hasSection: Boolean(t.section),
             }
           : null;
@@ -284,25 +280,9 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
         slopeSeenAt = Date.now();
         console.log('Agent switched to slope mode');
       }
-      if (snap.drainageCount >= 1 && !drainageMarked) {
+      if (snap.hasSection && !sectionMarked) {
         if (slopeSeenAt > 0 && Date.now() - slopeSeenAt < 1800) {
           await page.waitForTimeout(1800 - (Date.now() - slopeSeenAt));
-        }
-        await waitPainted(page);
-        narration.mark('m_agent_drainage');
-        drainageMarked = true;
-        drainageMarkedAt = Date.now();
-        console.log('Agent traced rainwater drainage:', snap.drainageCount);
-      }
-      if (snap.hasSection && !sectionMarked) {
-        if (!drainageMarked) {
-          await waitPainted(page);
-          narration.mark('m_agent_drainage');
-          drainageMarked = true;
-          drainageMarkedAt = Date.now();
-        }
-        if (Date.now() - drainageMarkedAt < 2400) {
-          await page.waitForTimeout(2400 - (Date.now() - drainageMarkedAt));
         }
         await waitPainted(page);
         narration.mark('m_agent_section');
@@ -324,12 +304,6 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
     await page.waitForTimeout(250);
   }
 
-  // Ordered fallback marks only if agent skipped any single step
-  if (!drainageMarked) {
-    await waitPainted(page);
-    narration.mark('m_agent_drainage');
-    await page.waitForTimeout(1500);
-  }
   if (!sectionMarked) {
     await waitPainted(page);
     narration.mark('m_agent_section');
@@ -341,7 +315,7 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   await page.waitForTimeout(400);
   await waitPainted(page);
 
-  // SCENE 6 — m_outro: Full 3-pane Piton Studio workspace (USGS LiDAR + Piton AI summary + STL export)
+  // SCENE 5 — m_outro: Full 3-pane Piton Studio workspace (3D LiDAR + Section Profile + Piton AI summary)
   narration.mark('m_outro');
   await smoothTerrainOrbit(page, -76, 6, 36, 30);
   await page.waitForTimeout(450);
