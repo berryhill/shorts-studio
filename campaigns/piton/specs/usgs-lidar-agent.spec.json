@@ -3,7 +3,7 @@
   "product": "piton",
   "video_id": "usgs-lidar-agent",
   "format": "terrain-showcase",
-  "title": "Drop Any LiDAR Into Piton Studio AI — Input-Driven Site Analysis",
+  "title": "Drop Any LiDAR Into Piton Studio AI — Live 3D Section Cutaway",
   "hook": "DROP ANY LIDAR INTO AI.",
   "vertical_mode": "cinema-desktop-1080x1920",
   "capture_width": 1440,
@@ -12,7 +12,7 @@
     "enabled": false,
     "mode": "native-app"
   },
-  "audience": "Land developers, homestead builders, civil engineers, architects, and makers who want to drop any LiDAR terrain files into Piton Studio AI and drive live 3D slope buildability and elevation section analysis directly through chat prompts",
+  "audience": "Land developers, homestead builders, civil engineers, architects, and makers who want to drop any LiDAR terrain files into Piton Studio AI and drive live 3D slope buildability and physical 3D terrain section cutaways directly through chat prompts",
   "target_duration_sec": 30,
   "aspect_ratio": "9:16",
   "capture_plan": {
@@ -22,12 +22,12 @@
       { "id": "prompt_slope", "action": "type_slope_prompt_to_piton_ai", "marker_start": "m_prompt_slope" },
       { "id": "show_slope", "action": "piton_ai_slope_heatmap", "marker_start": "m_show_slope" },
       { "id": "prompt_section", "action": "type_section_prompt_to_piton_ai", "marker_start": "m_prompt_section" },
-      { "id": "show_section", "action": "piton_ai_section_and_verdict", "marker_start": "m_show_section" },
+      { "id": "show_section", "action": "piton_ai_3d_section_cutaway", "marker_start": "m_show_section" },
       { "id": "outro", "action": "terrain_workspace_outro", "marker_start": "m_outro" }
     ]
   },
   "audio_plan": {
-    "vo_script": "Drag any LiDAR files straight into Piton Studio AI. Ask the agent to map buildable slopes and contours. It lights up every flat bench and steep grade live. Now tell the agent to cut a section profile. Piton AI cuts the ridge and plots live elevation grades. Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
+    "vo_script": "Drag any LiDAR files straight into Piton Studio AI. Ask the agent to map buildable slopes and contours. It lights up every flat bench and steep grade live. Now tell the agent to cut a section profile. Piton AI slices the ridge open and plots live elevation grades. Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
     "tts_voice": "am_michael",
     "tts_speed": 1.14,
     "music_bed": "synthesized-modern-tech-groove",

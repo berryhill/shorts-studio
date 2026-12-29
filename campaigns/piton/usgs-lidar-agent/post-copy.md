@@ -1,7 +1,7 @@
-Drag any LiDAR terrain files straight into Piton Studio AI and drive real 3D site engineering directly from chat.
+Drag any LiDAR terrain files straight into Piton Studio AI and drive live 3D site engineering straight from chat.
 
-Prompt 1: "Map buildable slopes with 10m contours" — instant Slope % buildability heatmap live in 3D.
-Prompt 2: "Cut a ridge-to-valley section profile and find the safest flat pad" — live elevation cross-section chart and site verdict right inside chat.
+1. Ask Piton AI to map buildable slopes + 10m contours — the 3D terrain flips live beside your prompt.
+2. Tell it to cut a ridge-to-valley section profile — Piton AI physically slices the 3D ridge open to expose the stratified cross-section wall, plots live elevation grades, and reports the safest flat building pad.
 
 Piton Studio goes open-source January 2027.
 Join the beta: https://pitonstudio.com
