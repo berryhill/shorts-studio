@@ -2,15 +2,15 @@
   {
     "scene": "m_drag_drop_agent",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [0.0, 12.2],
+    "raw_window": [1.0, 12.2],
     "target_sec": 4.4,
     "caption": "DROP ANY LIDAR INTO AI.",
     "text": "Drag any LiDAR files straight into Piton Studio AI.",
     "vo_text": "Drag any LiDAR files straight into Piton Studio AI.",
     "sfx": "air_whoosh",
     "camera": [
-      { "t": 0.0, "zoom": 1.06, "cx": 0.54, "cy": 0.50 },
-      { "t": 1.0, "zoom": 1.12, "cx": 0.58, "cy": 0.50 }
+      { "t": 0.0, "zoom": 1.18, "cx": 0.58, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 }
     ]
   },
   {
@@ -23,8 +23,8 @@
     "vo_text": "Ask the agent to map buildable slopes and contours.",
     "sfx": "typing_send",
     "camera": [
-      { "t": 0.0, "zoom": 1.30, "cx": 0.65, "cy": 0.54 },
-      { "t": 1.0, "zoom": 1.30, "cx": 0.65, "cy": 0.54 }
+      { "t": 0.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 }
     ]
   },
   {
@@ -37,8 +37,8 @@
     "vo_text": "It lights up every flat bench and steep grade live.",
     "sfx": "mech_tick",
     "camera": [
-      { "t": 0.0, "zoom": 1.30, "cx": 0.65, "cy": 0.54 },
-      { "t": 1.0, "zoom": 1.30, "cx": 0.65, "cy": 0.54 }
+      { "t": 0.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 }
     ]
   },
   {
@@ -51,8 +51,8 @@
     "vo_text": "Now tell the agent to cut a section profile.",
     "sfx": "typing_send",
     "camera": [
-      { "t": 0.0, "zoom": 1.28, "cx": 0.64, "cy": 0.55 },
-      { "t": 1.0, "zoom": 1.28, "cx": 0.64, "cy": 0.55 }
+      { "t": 0.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 }
     ]
   },
   {
@@ -65,8 +65,9 @@
     "vo_text": "Piton AI slices the ridge open and plots live elevation grades.",
     "sfx": "air_slice",
     "camera": [
-      { "t": 0.0, "zoom": 1.28, "cx": 0.60, "cy": 0.56 },
-      { "t": 1.0, "zoom": 1.28, "cx": 0.60, "cy": 0.56 }
+      { "t": 0.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 },
+      { "t": 0.16, "zoom": 1.68, "cx": 0.475, "cy": 0.74 },
+      { "t": 1.0, "zoom": 1.68, "cx": 0.475, "cy": 0.74 }
     ]
   },
   {
@@ -80,9 +81,9 @@
     "vo_text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
     "sfx": "confirm_chime",
     "camera": [
-      { "t": 0.0, "zoom": 1.24, "cx": 0.58, "cy": 0.54 },
-      { "t": 0.45, "zoom": 1.02, "cx": 0.50, "cy": 0.50 },
-      { "t": 1.0, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }
+      { "t": 0.0, "zoom": 1.66, "cx": 0.48, "cy": 0.74 },
+      { "t": 0.45, "zoom": 1.20, "cx": 0.58, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.20, "cx": 0.58, "cy": 0.56 }
     ]
   }
 ]
