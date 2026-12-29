@@ -111,6 +111,18 @@ async function smoothTerrainOrbit(
   await waitPainted(page);
 }
 
+async function smoothTerrainZoomIn(page: any, ticks: number, deltaPerTick = -110): Promise<void> {
+  const canvas = page.locator('[data-testid="terrain-viewport"] canvas').first();
+  const box = await canvas.boundingBox();
+  if (!box) return;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  for (let i = 0; i < ticks; i++) {
+    await page.mouse.wheel(0, deltaPerTick);
+    await page.waitForTimeout(35);
+    await waitPainted(page);
+  }
+}
+
 test('usgs-lidar-agent', async ({ page, narration }) => {
   test.setTimeout(600_000);
 
@@ -147,7 +159,7 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   if (!chatBox) throw new Error('Piton AI chat panel not visible');
 
   // =========================================================================
-  // START RECORDING — 100% Input-Driven LiDAR Analysis inside Piton AI!
+  // START RECORDING — 100% Input-Driven LiDAR Analysis + 3D Section Cutaway!
   // =========================================================================
   await narration.startRecording(page);
 
@@ -212,7 +224,7 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
     await waitPainted(page);
   }
 
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(400);
   await waitPainted(page);
 
   await page.evaluate(
@@ -245,7 +257,12 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   }
   if (!terrainLoaded) throw new Error('Site LiDAR failed to load after chat drop');
   await waitPainted(page);
-  await page.waitForTimeout(850);
+
+  // Push Three.js camera closer and tilt slightly toward eye-level so the 3D ridge
+  // fills the viewport heroically and exposes the full vertical cross-section cliff wall!
+  await smoothTerrainZoomIn(page, 7, -110);
+  await smoothTerrainOrbit(page, 12, -34, 12, 24);
+  await page.waitForTimeout(450);
   await waitPainted(page);
 
   // =========================================================================
@@ -271,7 +288,7 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   await waitPainted(page);
 
   // =========================================================================
-  // TURN 2 — User explicitly prompts Piton AI for Section Profile + Safest Pad!
+  // TURN 2 — User explicitly prompts Piton AI to Slice a 3D Section Profile!
   // =========================================================================
   await composer.click();
   await waitPainted(page);
@@ -284,18 +301,18 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   await waitPainted(page);
 
   narration.mark('m_show_section');
-  await waitForChatIdle(page, 220_000, 2400, async () => {
+  await waitForChatIdle(page, 220_000, 2600, async () => {
     const res = await page.evaluate(async () => (window as any).pitonBridge.inspectTerrain());
     return Boolean(res?.data?.terrain?.section);
   });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(750);
   await waitPainted(page);
 
   // =========================================================================
-  // SCENE 6 — m_outro: Clean full 3-pane workspace + smooth 3D hero orbit
+  // SCENE 6 — m_outro: Clean full 3-pane workspace + smooth 3D hero orbit of sliced ridge
   // =========================================================================
   narration.mark('m_outro');
-  await smoothTerrainOrbit(page, -76, 6, 36, 30);
+  await smoothTerrainOrbit(page, -68, 8, 36, 30);
   await page.waitForTimeout(450);
   await waitPainted(page);
 });
