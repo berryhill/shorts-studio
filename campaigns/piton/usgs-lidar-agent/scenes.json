@@ -2,7 +2,7 @@
   {
     "scene": "m_drag_drop_agent",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [1.0, 12.2],
+    "raw_window": [0.6, 6.5],
     "target_sec": 4.4,
     "caption": "DROP ANY LIDAR INTO AI.",
     "text": "Drag any LiDAR files straight into Piton Studio AI.",
@@ -10,63 +10,63 @@
     "sfx": "air_whoosh",
     "camera": [
       { "t": 0.0, "zoom": 1.18, "cx": 0.58, "cy": 0.56 },
-      { "t": 1.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 }
+      { "t": 1.0, "zoom": 1.24, "cx": 0.59, "cy": 0.56 }
     ]
   },
   {
     "scene": "m_prompt_slope",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [12.8, 16.0],
+    "raw_window": [6.6, 9.2],
     "target_sec": 4.0,
     "caption": "PROMPT: MAP BUILDABLE SLOPES.",
     "text": "Ask the agent to map buildable slopes and contours.",
     "vo_text": "Ask the agent to map buildable slopes and contours.",
     "sfx": "typing_send",
     "camera": [
-      { "t": 0.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 },
-      { "t": 1.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 }
+      { "t": 0.0, "zoom": 1.24, "cx": 0.59, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.24, "cx": 0.59, "cy": 0.56 }
     ]
   },
   {
     "scene": "m_show_slope",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [44.6, 48.8],
+    "raw_window": [36.6, 40.8],
     "target_sec": 4.0,
     "caption": "LIVE SLOPE BUILDABILITY MAP.",
     "text": "It lights up every flat bench and steep grade live.",
     "vo_text": "It lights up every flat bench and steep grade live.",
     "sfx": "mech_tick",
     "camera": [
-      { "t": 0.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 },
-      { "t": 1.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 }
+      { "t": 0.0, "zoom": 1.24, "cx": 0.59, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.24, "cx": 0.59, "cy": 0.56 }
     ]
   },
   {
     "scene": "m_prompt_section",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [85.8, 89.0],
+    "raw_window": [60.6, 64.2],
     "target_sec": 4.0,
     "caption": "PROMPT: CUT ELEVATION PROFILE.",
     "text": "Now tell the agent to cut a section profile.",
     "vo_text": "Now tell the agent to cut a section profile.",
     "sfx": "typing_send",
     "camera": [
-      { "t": 0.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 },
-      { "t": 1.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 }
+      { "t": 0.0, "zoom": 1.24, "cx": 0.59, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.24, "cx": 0.59, "cy": 0.56 }
     ]
   },
   {
     "scene": "m_show_section",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [175.0, 179.4],
+    "raw_window": [183.7, 188.1],
     "target_sec": 4.8,
     "caption": "LIVE 3D SECTION CUTAWAY.",
     "text": "Piton AI slices the ridge open and plots live elevation grades.",
     "vo_text": "Piton AI slices the ridge open and plots live elevation grades.",
     "sfx": "air_slice",
     "camera": [
-      { "t": 0.0, "zoom": 1.22, "cx": 0.58, "cy": 0.56 },
-      { "t": 0.16, "zoom": 1.68, "cx": 0.475, "cy": 0.74 },
+      { "t": 0.0, "zoom": 1.24, "cx": 0.59, "cy": 0.56 },
+      { "t": 0.14, "zoom": 1.68, "cx": 0.475, "cy": 0.74 },
       { "t": 1.0, "zoom": 1.68, "cx": 0.475, "cy": 0.74 }
     ]
   },
@@ -74,7 +74,7 @@
     "scene": "m_outro",
     "vertical_mode": "cinema-desktop-1080x1920",
     "camera_override": true,
-    "raw_window": [221.2, 236.6],
+    "raw_window": [220.2, 240.4],
     "target_sec": 5.5,
     "caption": "JOIN THE BETA: PITONSTUDIO.COM",
     "text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
@@ -82,8 +82,8 @@
     "sfx": "confirm_chime",
     "camera": [
       { "t": 0.0, "zoom": 1.66, "cx": 0.48, "cy": 0.74 },
-      { "t": 0.45, "zoom": 1.20, "cx": 0.58, "cy": 0.56 },
-      { "t": 1.0, "zoom": 1.20, "cx": 0.58, "cy": 0.56 }
+      { "t": 0.45, "zoom": 1.22, "cx": 0.59, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.22, "cx": 0.59, "cy": 0.56 }
     ]
   }
 ]
