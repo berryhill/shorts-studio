@@ -2,8 +2,8 @@
   {
     "scene": "m_drag_drop_agent",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [0.0, 5.8],
-    "target_sec": 4.6,
+    "raw_window": [0.0, 5.5],
+    "target_sec": 4.4,
     "caption": "DROP ANY LIDAR INTO AI.",
     "text": "Drag any LiDAR files straight into Piton Studio AI.",
     "vo_text": "Drag any LiDAR files straight into Piton Studio AI.",
@@ -14,61 +14,74 @@
     ]
   },
   {
-    "scene": "m_prompt_agent",
+    "scene": "m_prompt_slope",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [5.9, 12.6],
-    "target_sec": 4.5,
-    "caption": "TELL THE AGENT TO ANALYZE.",
-    "text": "Ask the agent to map buildable slopes and cut an elevation profile.",
-    "vo_text": "Ask the agent to map buildable slopes and cut an elevation profile.",
+    "raw_window": [5.6, 8.4],
+    "target_sec": 4.0,
+    "caption": "PROMPT: MAP BUILDABLE SLOPES.",
+    "text": "Ask the agent to map buildable slopes and contours.",
+    "vo_text": "Ask the agent to map buildable slopes and contours.",
     "sfx": "typing_send",
     "camera": [
-      { "t": 0.0, "zoom": 1.38, "cx": 0.78, "cy": 0.68 },
-      { "t": 0.85, "zoom": 1.40, "cx": 0.78, "cy": 0.68 },
-      { "t": 1.0, "zoom": 2.15, "cx": 0.47, "cy": 0.62 }
+      { "t": 0.0, "zoom": 1.32, "cx": 0.66, "cy": 0.54 },
+      { "t": 1.0, "zoom": 1.32, "cx": 0.66, "cy": 0.54 }
     ]
   },
   {
-    "scene": "m_agent_slope",
+    "scene": "m_show_slope",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [36.1, 41.2],
-    "target_sec": 4.6,
-    "caption": "AGENT MAPS BUILDABLE SLOPES.",
-    "text": "The agent inspects the terrain and lights up every buildable bench.",
-    "vo_text": "The agent inspects the terrain and lights up every buildable bench.",
+    "raw_window": [50.6, 55.2],
+    "target_sec": 4.0,
+    "caption": "LIVE SLOPE BUILDABILITY MAP.",
+    "text": "It lights up every flat bench and steep grade live.",
+    "vo_text": "It lights up every flat bench and steep grade live.",
     "sfx": "mech_tick",
     "camera": [
-      { "t": 0.0, "zoom": 2.15, "cx": 0.47, "cy": 0.62 },
-      { "t": 1.0, "zoom": 2.40, "cx": 0.47, "cy": 0.62 }
+      { "t": 0.0, "zoom": 1.32, "cx": 0.66, "cy": 0.54 },
+      { "t": 1.0, "zoom": 1.32, "cx": 0.66, "cy": 0.54 }
     ]
   },
   {
-    "scene": "m_agent_section",
+    "scene": "m_prompt_section",
     "vertical_mode": "cinema-desktop-1080x1920",
-    "raw_window": [203.9, 209.0],
-    "target_sec": 4.8,
-    "caption": "LIVE GRADE PROFILE & REPORT.",
-    "text": "Then it cuts a section profile and reports the safest building pad.",
-    "vo_text": "Then it cuts a section profile and reports the safest building pad.",
+    "raw_window": [79.8, 83.4],
+    "target_sec": 4.0,
+    "caption": "PROMPT: CUT ELEVATION PROFILE.",
+    "text": "Now tell the agent to cut a section profile.",
+    "vo_text": "Now tell the agent to cut a section profile.",
+    "sfx": "typing_send",
+    "camera": [
+      { "t": 0.0, "zoom": 1.30, "cx": 0.66, "cy": 0.54 },
+      { "t": 1.0, "zoom": 1.30, "cx": 0.66, "cy": 0.54 }
+    ]
+  },
+  {
+    "scene": "m_show_section",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "raw_window": [171.0, 175.6],
+    "target_sec": 4.6,
+    "caption": "LIVE SECTION & GRADE CHART.",
+    "text": "Piton AI cuts the ridge and plots live elevation grades.",
+    "vo_text": "Piton AI cuts the ridge and plots live elevation grades.",
     "sfx": "air_slice",
     "camera": [
-      { "t": 0.0, "zoom": 1.72, "cx": 0.48, "cy": 0.67 },
-      { "t": 1.0, "zoom": 1.72, "cx": 0.48, "cy": 0.67 }
+      { "t": 0.0, "zoom": 1.26, "cx": 0.64, "cy": 0.56 },
+      { "t": 1.0, "zoom": 1.26, "cx": 0.64, "cy": 0.56 }
     ]
   },
   {
     "scene": "m_outro",
     "vertical_mode": "cinema-desktop-1080x1920",
     "camera_override": true,
-    "raw_window": [294.0, 318.8],
+    "raw_window": [239.8, 265.8],
     "target_sec": 5.5,
     "caption": "JOIN THE BETA: PITONSTUDIO.COM",
     "text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
     "vo_text": "Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.",
     "sfx": "confirm_chime",
     "camera": [
-      { "t": 0.0, "zoom": 1.24, "cx": 0.50, "cy": 0.52 },
-      { "t": 0.65, "zoom": 1.02, "cx": 0.50, "cy": 0.50 },
+      { "t": 0.0, "zoom": 1.24, "cx": 0.62, "cy": 0.54 },
+      { "t": 0.45, "zoom": 1.02, "cx": 0.50, "cy": 0.50 },
       { "t": 1.0, "zoom": 1.02, "cx": 0.50, "cy": 0.50 }
     ]
   }
