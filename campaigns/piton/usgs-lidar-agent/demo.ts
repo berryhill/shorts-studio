@@ -258,10 +258,10 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   if (!terrainLoaded) throw new Error('Site LiDAR failed to load after chat drop');
   await waitPainted(page);
 
-  // Push Three.js camera closer and tilt slightly toward eye-level so the 3D ridge
-  // fills the viewport heroically and exposes the full vertical cross-section cliff wall!
-  await smoothTerrainZoomIn(page, 7, -110);
-  await smoothTerrainOrbit(page, 12, -34, 12, 24);
+  // Gently push Three.js camera slightly closer while KEEPING the elevated 3D isometric angle
+  // so 100% of the terrain surface, contours, ridges, and valleys stay clearly visible from above
+  // (never tilt down toward the horizon where the front ridge/skirt blocks the terrain!).
+  await smoothTerrainZoomIn(page, 3, -100);
   await page.waitForTimeout(450);
   await waitPainted(page);
 
@@ -309,10 +309,10 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   await waitPainted(page);
 
   // =========================================================================
-  // SCENE 6 — m_outro: Clean full 3-pane workspace + smooth 3D hero orbit of sliced ridge
+  // SCENE 6 — m_outro: Clean full 3-pane workspace + smooth elevated 3D hero orbit of sliced ridge
   // =========================================================================
   narration.mark('m_outro');
-  await smoothTerrainOrbit(page, -68, 8, 36, 30);
+  await smoothTerrainOrbit(page, -68, 4, 36, 30);
   await page.waitForTimeout(450);
   await waitPainted(page);
 });
