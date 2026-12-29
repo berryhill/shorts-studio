@@ -3,7 +3,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from '@argo-video/cli';
 
-// Real 1m coastal ridge LiDAR DTM + aerial orthophoto GeoTIFFs (cached locally in tmp)
 const MARIN_BBOX = '-122.5260,37.8290,-122.5190,37.8345';
 const LIDAR_FILES = [
   {
@@ -61,6 +60,29 @@ async function waitPainted(page: any): Promise<void> {
   );
 }
 
+async function waitForChatIdle(page: any, timeoutMs: number, minIdleMs = 2000, predicate?: () => Promise<boolean>): Promise<void> {
+  const start = Date.now();
+  let idleSince = 0;
+  let predMet = !predicate;
+  while (Date.now() - start < timeoutMs) {
+    const clarifyBtn = page.locator('[data-testid="chat-clarification-accept"]').first();
+    if (await clarifyBtn.isVisible().catch(() => false)) {
+      await clarifyBtn.click().catch(() => {});
+    }
+    if (!predMet && predicate) {
+      predMet = await predicate().catch(() => false);
+    }
+    const stopVisible = await page.locator('[data-testid="chat-stop-button"]').first().isVisible().catch(() => false);
+    if (!stopVisible && (predMet || Date.now() - start > 35_000)) {
+      if (idleSince === 0) idleSince = Date.now();
+      if (Date.now() - idleSince >= minIdleMs) break;
+    } else {
+      idleSince = 0;
+    }
+    await page.waitForTimeout(250);
+  }
+}
+
 async function smoothTerrainOrbit(
   page: any,
   deltaX: number,
@@ -92,13 +114,11 @@ async function smoothTerrainOrbit(
 test('usgs-lidar-agent', async ({ page, narration }) => {
   test.setTimeout(600_000);
 
-  // 1. Load cached 1m LiDAR DTM + aerial orthophoto GeoTIFFs
   const lidarFiles = await ensureSiteLidarFiles();
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean((window as any).pitonBridge), null, { timeout: 30_000 });
 
-  // 2. Create a fresh isolated project (never touch existing user projects)
   const suffix = String(Date.now()).slice(-4);
   const projectName = `Coastal Ridge Site ${suffix}`;
   const createBtn = page.getByRole('button', { name: /Create project/i }).first();
@@ -112,7 +132,6 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   await dialog.waitFor({ state: 'hidden', timeout: 15_000 });
   await page.waitForURL(/\/projects\/[^/]+/, { timeout: 20_000 });
 
-  // Ensure Right Piton AI Agent tab is open & MCP relay is connected before recording!
   const aiTab = page.getByRole('button', { name: /^Piton AI$/i }).first();
   if (await aiTab.isVisible().catch(() => false)) {
     await aiTab.click();
@@ -123,17 +142,16 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   await page.waitForTimeout(400);
   await waitPainted(page);
 
-  // Locate Piton AI chat panel for authentic drag-and-drop target
   const chatPanel = page.locator('section.piton-chat').first();
   const chatBox = await chatPanel.boundingBox();
   if (!chatBox) throw new Error('Piton AI chat panel not visible');
 
   // =========================================================================
-  // START RECORDING — Live drag-and-drop of LiDAR GeoTIFFs into Piton AI!
+  // START RECORDING — 100% Input-Driven LiDAR Analysis inside Piton AI!
   // =========================================================================
   await narration.startRecording(page);
 
-  // SCENE 1 — m_drag_drop_agent: Drag LiDAR GeoTIFFs straight onto Piton AI Agent!
+  // SCENE 1 — m_drag_drop_agent: Drag LiDAR GeoTIFFs straight onto Piton AI!
   narration.mark('m_drag_drop_agent');
   const startX = 140;
   const startY = 230;
@@ -189,17 +207,14 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
       },
       { x: cx, y: cy, shouldEnter: !enteredDropzone && cx >= chatBox.x - 10 }
     );
-    if (!enteredDropzone && cx >= chatBox.x - 10) {
-      enteredDropzone = true;
-    }
+    if (!enteredDropzone && cx >= chatBox.x - 10) enteredDropzone = true;
     await page.waitForTimeout(45);
     await waitPainted(page);
   }
 
-  await page.waitForTimeout(480);
+  await page.waitForTimeout(450);
   await waitPainted(page);
 
-  // DROP the real LiDAR DTM + Aerial Ortho GeoTIFFs directly onto section.piton-chat!
   await page.evaluate(
     ({ files }) => {
       document.getElementById('__piton_drag_ghost')?.remove();
@@ -217,7 +232,6 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
     { files: lidarFiles }
   );
 
-  // Wait for Piton Studio to auto-create the Terrain doc, navigate to /documents/, and render DTM + Ortho!
   await page.waitForURL(/\/projects\/[^/]+\/documents\/[^/?#]+/, { timeout: 30_000 });
   await page.locator('[data-testid="terrain-viewport"] canvas').first().waitFor({ state: 'visible', timeout: 25_000 });
   let terrainLoaded = false;
@@ -231,91 +245,55 @@ test('usgs-lidar-agent', async ({ page, narration }) => {
   }
   if (!terrainLoaded) throw new Error('Site LiDAR failed to load after chat drop');
   await waitPainted(page);
-  await page.waitForTimeout(950);
-  await waitPainted(page);
-
-  // SCENE 2 — m_prompt_agent: Type prompt live into Piton AI and hit Send!
-  await composer.click();
-  await waitPainted(page);
-  narration.mark('m_prompt_agent');
-
-  const promptText =
-    'Analyze this site LiDAR right now (keep the 3D isometric view): 1) enable 10m contours and switch to slope buildability mode, 2) cut a ridge-to-valley cross-section and summarize the safest flat building pad. Run all tools now.';
-  await composer.pressSequentially(promptText, { delay: 13 });
-  await page.waitForTimeout(300);
-  const sendBtn = page.locator('section.piton-chat button[type="submit"]').first();
-  await sendBtn.click();
   await page.waitForTimeout(850);
   await waitPainted(page);
 
-  // SCENE 3 — m_agent_slope: Watch Piton AI live tool execution -> Slope % Buildability Heatmap!
-  narration.mark('m_agent_slope');
+  // =========================================================================
+  // TURN 1 — User explicitly prompts Piton AI for Slope % + 10m contours!
+  // =========================================================================
+  await composer.click();
+  await waitPainted(page);
+  narration.mark('m_prompt_slope');
 
-  let slopeSeenAt = 0;
-  let sectionMarked = false;
-  let idleSince = 0;
-  const pollStart = Date.now();
-
-  while (Date.now() - pollStart < 360_000) {
-    const clarifyBtn = page.locator('[data-testid="chat-clarification-accept"]').first();
-    if (await clarifyBtn.isVisible().catch(() => false)) {
-      await clarifyBtn.click().catch(() => {});
-    }
-
-    const snap = await page
-      .evaluate(async () => {
-        const res = await (window as any).pitonBridge.inspectTerrain();
-        const t = res?.data?.terrain;
-        return t
-          ? {
-              mode: t.display?.mode,
-              hasSection: Boolean(t.section),
-            }
-          : null;
-      })
-      .catch(() => null);
-
-    if (snap) {
-      if (snap.mode === 'slope' && slopeSeenAt === 0) {
-        slopeSeenAt = Date.now();
-        console.log('Agent switched to slope mode');
-      }
-      if (snap.hasSection && !sectionMarked) {
-        if (slopeSeenAt > 0 && Date.now() - slopeSeenAt < 1800) {
-          await page.waitForTimeout(1800 - (Date.now() - slopeSeenAt));
-        }
-        await waitPainted(page);
-        narration.mark('m_agent_section');
-        sectionMarked = true;
-        console.log('Agent cut cross-section profile');
-      }
-    }
-
-    const stopVisible = await page.locator('[data-testid="chat-stop-button"]').first().isVisible().catch(() => false);
-    if (!stopVisible && (sectionMarked || Date.now() - pollStart > 35_000)) {
-      if (idleSince === 0) idleSince = Date.now();
-      const needIdle = sectionMarked ? 2600 : 10_000;
-      if (Date.now() - idleSince >= needIdle) {
-        break;
-      }
-    } else {
-      idleSince = 0;
-    }
-    await page.waitForTimeout(250);
-  }
-
-  if (!sectionMarked) {
-    await waitPainted(page);
-    narration.mark('m_agent_section');
-    await page.waitForTimeout(1500);
-  }
-
-  // Smooth slow showcase orbit inside m_agent_section with section profile + agent report visible!
-  await smoothTerrainOrbit(page, 68, -6, 24, 30);
-  await page.waitForTimeout(400);
+  await composer.pressSequentially('Map buildable slopes with 10m contours (keep 3D view).', { delay: 24 });
+  await page.waitForTimeout(350);
+  const sendBtn = page.locator('section.piton-chat button[type="submit"]').first();
+  await sendBtn.click();
+  await page.waitForTimeout(700);
   await waitPainted(page);
 
-  // SCENE 5 — m_outro: Full 3-pane Piton Studio workspace (3D LiDAR + Section Profile + Piton AI summary)
+  narration.mark('m_show_slope');
+  await waitForChatIdle(page, 180_000, 1800, async () => {
+    const res = await page.evaluate(async () => (window as any).pitonBridge.inspectTerrain());
+    return res?.data?.terrain?.display?.mode === 'slope';
+  });
+  await page.waitForTimeout(500);
+  await waitPainted(page);
+
+  // =========================================================================
+  // TURN 2 — User explicitly prompts Piton AI for Section Profile + Safest Pad!
+  // =========================================================================
+  await composer.click();
+  await waitPainted(page);
+  narration.mark('m_prompt_section');
+
+  await composer.pressSequentially('Cut a ridge-to-valley section profile and report the safest flat building pad in 2 short bullets.', { delay: 18 });
+  await page.waitForTimeout(350);
+  await sendBtn.click();
+  await page.waitForTimeout(700);
+  await waitPainted(page);
+
+  narration.mark('m_show_section');
+  await waitForChatIdle(page, 220_000, 2400, async () => {
+    const res = await page.evaluate(async () => (window as any).pitonBridge.inspectTerrain());
+    return Boolean(res?.data?.terrain?.section);
+  });
+  await page.waitForTimeout(600);
+  await waitPainted(page);
+
+  // =========================================================================
+  // SCENE 6 — m_outro: Clean full 3-pane workspace + smooth 3D hero orbit
+  // =========================================================================
   narration.mark('m_outro');
   await smoothTerrainOrbit(page, -76, 6, 36, 30);
   await page.waitForTimeout(450);

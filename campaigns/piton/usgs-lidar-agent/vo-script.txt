@@ -1,5 +1,6 @@
 Drag any LiDAR files straight into Piton Studio AI.
-Ask the agent to map buildable slopes and cut an elevation profile.
-The agent inspects the terrain and lights up every buildable bench.
-Then it cuts a section profile and reports the safest building pad.
+Ask the agent to map buildable slopes and contours.
+It lights up every flat bench and steep grade live.
+Now tell the agent to cut a section profile.
+Piton AI cuts the ridge and plots live elevation grades.
 Welcome to Piton Studio, to be open-sourced January 2027. Join the beta at pitonstudio.com.
