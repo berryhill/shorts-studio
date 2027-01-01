@@ -2,8 +2,8 @@
   "schema_version": "shorts.spec.v1",
   "product": "aegis",
   "video_id": "control-plane-demo",
-  "title": "Prompts Aren't Agent Authority — Meet Aegis",
-  "hook": "PROMPTS AREN'T AGENT AUTHORITY.",
+  "title": "Prompts Aren't Security — Meet Aegis",
+  "hook": "PROMPTS AREN'T SECURITY.",
   "sandbox": "aegis-ephemeral",
   "execution_mode": "fully_autonomous",
   "vertical_mode": "cinema-desktop-1080x1920",
@@ -12,13 +12,13 @@
   "prompt_hook": {
     "enabled": false
   },
-  "audience": "AI engineers, platform builders, and security-minded developers who run coding and workflow agents and want identity, trust stanzas, encrypted credentials, and verifier-gated completion enforced strictly outside the model",
+  "audience": "AI engineers, platform builders, and security-minded developers running coding and workflow agents who want identity, trust stanzas, encrypted credentials, and verifier-gated completion enforced outside the model",
   "target_duration_sec": 30,
   "aspect_ratio": "9:16",
   "audio_plan": {
-    "vo_script": "Prompts aren't agent authority. Aegis establishes identity and permissions strictly outside the model. Every node in a workflow graph binds its own immutable charter, trust stanza, and explicit runtime. Click any node to inspect its pinned loop, with bounded repair retries and strict writable paths. Charters lock allowed tools and runtimes, while credentials stay encrypted at rest, never shown to the model. Every run streams in the execution queue, and only independent verifier receipts and artifact digests mark a job succeeded. One identity. One trust stanza. Even this short was built and verified by Aegis.",
+    "vo_script": "Prompts aren't security. Aegis enforces identity and authority outside the model. Each workflow node binds its own charter, trust stanza, and runtime. Click any node for its pinned loop, retry budget, and writable paths. Charters lock tools, while credentials stay encrypted, never shown to the model. Only independent verifier receipts and artifact digests mark a queue run succeeded. One identity. One stanza. Even this short was built and verified by Aegis.",
     "tts_voice": "am_michael",
-    "tts_speed": 1.12,
+    "tts_speed": 1.16,
     "music_bed": "synthesized-modern-tech-groove",
     "sfx_cues": ["air_whoosh", "mech_tick", "mech_tick", "air_slice", "mech_tick", "confirm_chime"]
   },

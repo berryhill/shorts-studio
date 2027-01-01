@@ -45,11 +45,21 @@ function waitHttpOk(urlStr, timeoutMs = 15000) {
   });
 }
 
+function realHomeDir() {
+  try {
+    const h = os.userInfo().homedir;
+    if (h && fs.existsSync(h)) return h;
+  } catch {}
+  return os.homedir();
+}
+
 function resolveAegisBin() {
+  const home = realHomeDir();
   const candidates = [
     process.env.AEGIS_SANDBOX_BIN,
+    path.join(home, ".local", "bin", "aegis"),
     path.join(os.homedir(), ".local", "bin", "aegis"),
-    path.join(os.homedir(), "go", "bin", "aegis"),
+    path.join(home, "go", "bin", "aegis"),
   ].filter(Boolean);
   for (const c of candidates) {
     if (fs.existsSync(c)) return c;
@@ -58,10 +68,12 @@ function resolveAegisBin() {
 }
 
 function resolveAegisRepo() {
+  const home = realHomeDir();
   const candidates = [
     process.env.AEGIS_SANDBOX_REPO,
+    path.join(home, ".hermes", "workspace", "codebases", "aegis"),
     path.join(os.homedir(), ".hermes", "workspace", "codebases", "aegis"),
-    path.join(os.homedir(), "code", "aegis"),
+    path.join(home, "code", "aegis"),
   ].filter(Boolean);
   for (const c of candidates) {
     if (fs.existsSync(path.join(c, "scripts", "demo-authority-init", "main.go"))) {
@@ -528,7 +540,9 @@ export async function startAegisSandbox() {
     cwd: root,
     env: cliEnv,
     stdio: ["ignore", logFd, logFd],
+    detached: true,
   });
+  server.unref();
 
   try {
     await waitHttpOk(`${origin}/console`, 15000);
@@ -539,7 +553,8 @@ export async function startAegisSandbox() {
   }
 
   const stop = () => {
-    try { server.kill("SIGTERM"); } catch {}
+    try { if (server.pid) process.kill(-server.pid, "SIGKILL"); } catch {}
+    try { server.kill("SIGKILL"); } catch {}
     try { fs.closeSync(logFd); } catch {}
     try { fs.rmSync(root, { recursive: true, force: true }); } catch {}
   };
