@@ -316,7 +316,20 @@ export function verifyPronunciation({
         '--output_format', 'json',
         '--output_dir', tmpDir,
       ],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+      {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: (() => {
+          let realHome = os.homedir();
+          try { realHome = os.userInfo().homedir || realHome; } catch {}
+          return {
+            ...process.env,
+            HOME: realHome,
+            PYTHONUSERBASE: path.join(realHome, '.local'),
+            XDG_CACHE_HOME: process.env.XDG_CACHE_HOME || path.join(realHome, '.cache'),
+          };
+        })(),
+      },
     );
     if (res.status !== 0) {
       throw new Error(`whisper failed (exit ${res.status}): ${(res.stderr || res.stdout || '').trim()}`);

@@ -99,21 +99,16 @@ test('control-plane-demo', async ({ page, narration, baseURL }) => {
   await page.waitForTimeout(1150);
 
   await page.goto('/console/credentials', { waitUntil: 'domcontentloaded' });
-  const credLink = page.locator('#surface-list tbody tr:first-child a').first();
-  await credLink.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
-  if (await credLink.isVisible().catch(() => false)) {
-    const href = await credLink.getAttribute('href');
-    await cursor.moveTo(credLink, { durationMs: 550 });
-    if (href) {
-      await page.goto(href.split('#')[0], { waitUntil: 'domcontentloaded' });
-    } else {
-      await cursor.click(credLink);
-    }
-    await page.waitForTimeout(350);
-    const credVersions = page.locator('#console-inspector .credential-versions').first();
-    if (await credVersions.isVisible().catch(() => false)) {
-      await cursor.moveTo(credVersions, { durationMs: 750 });
-    }
+  const credTable = page.locator('#surface-list').first();
+  await credTable.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
+  await credTable.scrollIntoViewIfNeeded().catch(() => {});
+  const credRow = page.locator('#surface-list tbody tr:first-child a').first();
+  if (await credRow.isVisible().catch(() => false)) {
+    await cursor.moveTo(credRow, { durationMs: 700 });
+  }
+  const credNotice = page.locator('#console-inspector').first();
+  if (await credNotice.isVisible().catch(() => false)) {
+    await cursor.moveTo(credNotice, { durationMs: 700 });
   }
   await page.waitForTimeout(1100);
 
