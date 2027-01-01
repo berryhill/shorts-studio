@@ -1,0 +1,46 @@
+{
+  "schema_version": "shorts.spec.v1",
+  "product": "aegis",
+  "video_id": "control-plane-demo",
+  "title": "Prompts Aren't Security \u2014 Meet Aegis",
+  "hook": "PROMPTS AREN'T SECURITY.",
+  "sandbox": "aegis-ephemeral",
+  "execution_mode": "fully_autonomous",
+  "vertical_mode": "cinema-desktop-1080x1920",
+  "capture_width": 1440,
+  "capture_height": 810,
+  "prompt_hook": {
+    "enabled": false
+  },
+  "audience": "AI engineers, platform builders, and security-minded developers running coding and workflow agents who want identity, trust stanzas, encrypted credentials, and verifier-gated completion enforced outside the model",
+  "target_duration_sec": 30,
+  "aspect_ratio": "9:16",
+  "audio_plan": {
+    "vo_script": "Prompts aren't security. Aegis enforces authority outside the model. Each node binds its own charter, stanza, and runtime. Click any node for its pinned loop and retry budget. Charters gate tools, while encrypted credentials stay outside the model. Only verifier receipts and digests mark a run succeeded. One identity. One stanza. Built and verified by Aegis.",
+    "tts_voice": "am_michael",
+    "tts_speed": 1.16,
+    "music_bed": "synthesized-modern-tech-groove",
+    "sfx_cues": [
+      "air_whoosh",
+      "mech_tick",
+      "mech_tick",
+      "air_slice",
+      "mech_tick",
+      "confirm_chime"
+    ]
+  },
+  "qc_gates": {
+    "width": 1080,
+    "height": 1920,
+    "min_fps": 30,
+    "min_duration_sec": 22,
+    "max_duration_sec": 36,
+    "max_file_size_mb": 30,
+    "max_black_frame_ratio": 0.02,
+    "require_contact_sheet": true,
+    "require_non_empty_captions": true,
+    "min_pronunciation_match": 0.9,
+    "max_suspect_pronunciation_words": 1,
+    "human_review_required_before_post": true
+  }
+}

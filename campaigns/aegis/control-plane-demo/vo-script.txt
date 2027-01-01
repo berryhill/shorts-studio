@@ -1,0 +1,1 @@
+Prompts aren't security. Aegis enforces authority outside the model. Each node binds its own charter, stanza, and runtime. Click any node for its pinned loop and retry budget. Charters gate tools, while encrypted credentials stay outside the model. Only verifier receipts and digests mark a run succeeded. One identity. One stanza. Built and verified by Aegis.

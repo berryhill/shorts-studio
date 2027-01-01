@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { startAegisSandbox } from './aegis-sandbox.mjs';
 import {
   buildMasterAudioTrack,
   generateSceneVoiceovers,
@@ -479,6 +480,7 @@ async function main() {
   // 1. Run @argo-video/cli in isolated temp stage directory (or reuse archived raw capture via --reuse-raw)
   const rawArchiveDir = path.join(outDir, 'raw-capture');
   const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), `shorts-render-${product}-${videoId}-`));
+  let aegisSandbox = null;
   try {
     let rawCapturedMp4 = null;
     let wallTimingMs = null;
@@ -514,8 +516,12 @@ async function main() {
       });
       fs.writeFileSync(path.join(stageDir, 'demos', `${videoId}.scenes.json`), JSON.stringify(argoScenes, null, 2));
 
+      if (spec.sandbox === 'aegis-ephemeral') {
+        aegisSandbox = await startAegisSandbox();
+      }
+      const captureBaseUrl = aegisSandbox ? aegisSandbox.baseUrl : productConfig.base_url;
       const argoConfig = `export default {
-  baseURL: ${JSON.stringify(productConfig.base_url)},
+  baseURL: ${JSON.stringify(captureBaseUrl)},
   demosDir: 'demos',
   outputDir: 'videos',
   video: {
@@ -562,6 +568,12 @@ async function main() {
         stdio: 'inherit',
         env: {
           ...process.env,
+          ...(aegisSandbox
+            ? {
+                AEGIS_SANDBOX_CANARY: aegisSandbox.canaryPassword,
+                AEGIS_SANDBOX_QUEUE_ITEM: aegisSandbox.queueItemId,
+              }
+            : {}),
           PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || '/home/silas/.cache/ms-playwright',
         },
       });
@@ -985,6 +997,11 @@ async function main() {
     fs.writeFileSync(path.join(outDir, 'qc-receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
     process.stdout.write(JSON.stringify(receipt, null, 2) + '\n');
   } finally {
+    if (aegisSandbox) {
+      try {
+        aegisSandbox.stop();
+      } catch {}
+    }
     fs.rmSync(stageDir, { recursive: true, force: true });
   }
 }

@@ -2,100 +2,507 @@
   "schema_version": "shorts.pronunciations.v1",
   "notes": "Canonical TTS pronunciation overrides (applied ONLY to spoken TTS input, never to on-screen captions) + Whisper ASR verification equivalents so Kokoro-82M pronounces CAD, woodworking, architectural, and brand words cleanly and verify-pronunciation.mjs catches real mispronunciations.",
   "spoken_replacements": [
-    { "pattern": "\\bpitonstudio\\.com\\b", "flags": "gi", "replace": "Pee-tahn studio dot com" },
-    { "pattern": "\\bPiton\\b", "flags": "gi", "replace": "Pee-tahn" },
-    { "pattern": "\\bvise\\b", "flags": "gi", "replace": "vice" },
-    { "pattern": "\\bvises\\b", "flags": "gi", "replace": "vices" },
-    { "pattern": "\\bB-rep\\b", "flags": "gi", "replace": "solid CAD" },
-    { "pattern": "\\bCAD\\b", "flags": "g", "replace": "cad" },
-    { "pattern": "\\bOCCT\\b", "flags": "g", "replace": "OpenCASCADE" },
-    { "pattern": "\\bSE\\(3\\)", "flags": "g", "replace": "3D" },
-    { "pattern": "\\bPBR\\b", "flags": "g", "replace": "physically based" },
-    { "pattern": "\\bSTEP\\b", "flags": "g", "replace": "step" },
-    { "pattern": "\\bSTL\\b", "flags": "g", "replace": "S-T-L" },
-    { "pattern": "\\b3MF\\b", "flags": "gi", "replace": "3-M-F" },
-    { "pattern": "\\bCLI\\b", "flags": "g", "replace": "C-L-I" },
-    { "pattern": "\\bMEP\\b", "flags": "g", "replace": "M-E-P" },
-    { "pattern": "\\bDWV\\b", "flags": "g", "replace": "D-W-V" },
-    { "pattern": "\\bNEC\\b", "flags": "g", "replace": "N-E-C" },
-    { "pattern": "\\bPVC\\b", "flags": "g", "replace": "P-V-C" },
-    { "pattern": "\\bCSST\\b", "flags": "g", "replace": "C-S-S-T" },
-    { "pattern": "\\bPEX-A\\b", "flags": "gi", "replace": "pecks A" },
-    { "pattern": "\\bPEX\\b", "flags": "g", "replace": "pecks" },
-    { "pattern": "\\bLP\\b", "flags": "g", "replace": "L-P" },
-    { "pattern": "\\bHVAC\\b", "flags": "g", "replace": "H-vac" },
-    { "pattern": "\\bLiDAR\\b", "flags": "gi", "replace": "lie-dar" },
-    { "pattern": "\\bUSGS\\b", "flags": "g", "replace": "U-S-G-S" },
-    { "pattern": "\\baluzinc\\b", "flags": "gi", "replace": "ah-loo-zink" },
-    { "pattern": "\\bclerestory\\b", "flags": "gi", "replace": "clear-story" },
-    { "pattern": "\\bmonopitch\\b", "flags": "gi", "replace": "mono-pitch" },
-    { "pattern": "\\brockwool\\b", "flags": "gi", "replace": "rock-wool" },
-    { "pattern": "\\bchamfer\\b", "flags": "gi", "replace": "cham-fer" },
-    { "pattern": "\\bfillet\\b", "flags": "gi", "replace": "fill-it" },
-    { "pattern": "\\bclevis\\b", "flags": "gi", "replace": "clev-iss" },
-    { "pattern": "\\bjamb\\b", "flags": "gi", "replace": "jam" },
-    { "pattern": "\\bjambs\\b", "flags": "gi", "replace": "jams" },
-    { "pattern": "\\blouver\\b", "flags": "gi", "replace": "loo-ver" },
-    { "pattern": "\\blouvers\\b", "flags": "gi", "replace": "loo-vers" },
-    { "pattern": "\\brebar\\b", "flags": "gi", "replace": "ree-bar" },
-    { "pattern": "\\bauto-orients\\b", "flags": "gi", "replace": "automatically orients" },
-    { "pattern": "\\bauto-orient\\b", "flags": "gi", "replace": "automatically orient" },
-    { "pattern": "\\bv0\\.2\\.1\\b", "flags": "gi", "replace": "version 2 point 1" },
-    { "pattern": "\\bv2\\.1\\b", "flags": "gi", "replace": "version 2 point 1" },
-    { "pattern": "\\b2x6\\b", "flags": "gi", "replace": "2 by 6" },
-    { "pattern": "\\b2x4\\b", "flags": "gi", "replace": "2 by 4" },
-    { "pattern": "\\b100A\\b", "flags": "g", "replace": "100 amp" },
-    { "pattern": "\\b26ga\\b", "flags": "gi", "replace": "26 gauge" },
-    { "pattern": "\\b9ft\\b", "flags": "gi", "replace": "9 foot" }
+    {
+      "pattern": "\\bpitonstudio\\.com\\b",
+      "flags": "gi",
+      "replace": "Pee-tahn studio dot com"
+    },
+    {
+      "pattern": "\\bPiton\\b",
+      "flags": "gi",
+      "replace": "Pee-tahn"
+    },
+    {
+      "pattern": "\\bvise\\b",
+      "flags": "gi",
+      "replace": "vice"
+    },
+    {
+      "pattern": "\\bvises\\b",
+      "flags": "gi",
+      "replace": "vices"
+    },
+    {
+      "pattern": "\\bB-rep\\b",
+      "flags": "gi",
+      "replace": "solid CAD"
+    },
+    {
+      "pattern": "\\bCAD\\b",
+      "flags": "g",
+      "replace": "cad"
+    },
+    {
+      "pattern": "\\bOCCT\\b",
+      "flags": "g",
+      "replace": "OpenCASCADE"
+    },
+    {
+      "pattern": "\\bSE\\(3\\)",
+      "flags": "g",
+      "replace": "3D"
+    },
+    {
+      "pattern": "\\bPBR\\b",
+      "flags": "g",
+      "replace": "physically based"
+    },
+    {
+      "pattern": "\\bSTEP\\b",
+      "flags": "g",
+      "replace": "step"
+    },
+    {
+      "pattern": "\\bSTL\\b",
+      "flags": "g",
+      "replace": "S-T-L"
+    },
+    {
+      "pattern": "\\b3MF\\b",
+      "flags": "gi",
+      "replace": "3-M-F"
+    },
+    {
+      "pattern": "\\bCLI\\b",
+      "flags": "g",
+      "replace": "C-L-I"
+    },
+    {
+      "pattern": "\\bMEP\\b",
+      "flags": "g",
+      "replace": "M-E-P"
+    },
+    {
+      "pattern": "\\bDWV\\b",
+      "flags": "g",
+      "replace": "D-W-V"
+    },
+    {
+      "pattern": "\\bNEC\\b",
+      "flags": "g",
+      "replace": "N-E-C"
+    },
+    {
+      "pattern": "\\bPVC\\b",
+      "flags": "g",
+      "replace": "P-V-C"
+    },
+    {
+      "pattern": "\\bCSST\\b",
+      "flags": "g",
+      "replace": "C-S-S-T"
+    },
+    {
+      "pattern": "\\bPEX-A\\b",
+      "flags": "gi",
+      "replace": "pecks A"
+    },
+    {
+      "pattern": "\\bPEX\\b",
+      "flags": "g",
+      "replace": "pecks"
+    },
+    {
+      "pattern": "\\bLP\\b",
+      "flags": "g",
+      "replace": "L-P"
+    },
+    {
+      "pattern": "\\bHVAC\\b",
+      "flags": "g",
+      "replace": "H-vac"
+    },
+    {
+      "pattern": "\\bLiDAR\\b",
+      "flags": "gi",
+      "replace": "lie-dar"
+    },
+    {
+      "pattern": "\\bUSGS\\b",
+      "flags": "g",
+      "replace": "U-S-G-S"
+    },
+    {
+      "pattern": "\\baluzinc\\b",
+      "flags": "gi",
+      "replace": "ah-loo-zink"
+    },
+    {
+      "pattern": "\\bclerestory\\b",
+      "flags": "gi",
+      "replace": "clear-story"
+    },
+    {
+      "pattern": "\\bmonopitch\\b",
+      "flags": "gi",
+      "replace": "mono-pitch"
+    },
+    {
+      "pattern": "\\brockwool\\b",
+      "flags": "gi",
+      "replace": "rock-wool"
+    },
+    {
+      "pattern": "\\bchamfer\\b",
+      "flags": "gi",
+      "replace": "cham-fer"
+    },
+    {
+      "pattern": "\\bfillet\\b",
+      "flags": "gi",
+      "replace": "fill-it"
+    },
+    {
+      "pattern": "\\bclevis\\b",
+      "flags": "gi",
+      "replace": "clev-iss"
+    },
+    {
+      "pattern": "\\bjamb\\b",
+      "flags": "gi",
+      "replace": "jam"
+    },
+    {
+      "pattern": "\\bjambs\\b",
+      "flags": "gi",
+      "replace": "jams"
+    },
+    {
+      "pattern": "\\blouver\\b",
+      "flags": "gi",
+      "replace": "loo-ver"
+    },
+    {
+      "pattern": "\\blouvers\\b",
+      "flags": "gi",
+      "replace": "loo-vers"
+    },
+    {
+      "pattern": "\\brebar\\b",
+      "flags": "gi",
+      "replace": "ree-bar"
+    },
+    {
+      "pattern": "\\bauto-orients\\b",
+      "flags": "gi",
+      "replace": "automatically orients"
+    },
+    {
+      "pattern": "\\bauto-orient\\b",
+      "flags": "gi",
+      "replace": "automatically orient"
+    },
+    {
+      "pattern": "\\bv0\\.2\\.1\\b",
+      "flags": "gi",
+      "replace": "version 2 point 1"
+    },
+    {
+      "pattern": "\\bv2\\.1\\b",
+      "flags": "gi",
+      "replace": "version 2 point 1"
+    },
+    {
+      "pattern": "\\b2x6\\b",
+      "flags": "gi",
+      "replace": "2 by 6"
+    },
+    {
+      "pattern": "\\b2x4\\b",
+      "flags": "gi",
+      "replace": "2 by 4"
+    },
+    {
+      "pattern": "\\b100A\\b",
+      "flags": "g",
+      "replace": "100 amp"
+    },
+    {
+      "pattern": "\\b26ga\\b",
+      "flags": "gi",
+      "replace": "26 gauge"
+    },
+    {
+      "pattern": "\\b9ft\\b",
+      "flags": "gi",
+      "replace": "9 foot"
+    }
   ],
   "asr_equivalents": [
-    ["piton", "pton", "peeton", "pitan", "peyton", "peton", "pyton", "peetahn", "ptawn", "ptahn", "petahn", "petaun", "pita", "python", "peetan", "pitonstudio", "ptonstudio", "peetonstudio", "peetahnstudio", "pitanstudio", "petonstudio", "peytonstudio", "ptawnstudio", "tawnstudio", "petaunstudio"],
-    ["vise", "vice"],
-    ["vises", "vices"],
-    ["aluzinc", "aluzink", "alozinc", "aluzin", "aloo", "zink", "zinc"],
-    ["clerestory", "clearstory", "clear", "story"],
-    ["monopitch", "mono", "pitch"],
-    ["rockwool", "rock", "wool"],
-    ["clevis", "clevice", "cleviss"],
-    ["rebar", "reebar", "re"],
-    ["lidar", "liedar", "lighter"],
-    ["usgs", "us", "gs"],
-    ["jamb", "jam"],
-    ["jambs", "jams"],
-    ["fillet", "fill", "filet"],
-    ["3d", "3"],
-    ["2d", "2"],
-    ["xray", "x", "ray"],
-    ["centerline", "center", "line"],
-    ["opensource", "open", "source"],
-    ["opensourced", "open", "sourced"],
-    ["kitchenette", "kitchen", "net"],
-    ["guardrail", "guard", "rail"],
-    ["workpiece", "work", "piece"],
-    ["cutlist", "cut", "list"],
-    ["offgrid", "off", "grid"],
-    ["one", "1"],
-    ["two", "2"],
-    ["three", "3"],
-    ["four", "4"],
-    ["five", "5"],
-    ["six", "6"],
-    ["nine", "9"],
-    ["ten", "10"],
-    ["twenty", "20"]
+    [
+      "piton",
+      "pton",
+      "peeton",
+      "pitan",
+      "peyton",
+      "peton",
+      "pyton",
+      "peetahn",
+      "ptawn",
+      "ptahn",
+      "petahn",
+      "petaun",
+      "pita",
+      "python",
+      "peetan",
+      "pitonstudio",
+      "ptonstudio",
+      "peetonstudio",
+      "peetahnstudio",
+      "pitanstudio",
+      "petonstudio",
+      "peytonstudio",
+      "ptawnstudio",
+      "tawnstudio",
+      "petaunstudio"
+    ],
+    [
+      "vise",
+      "vice"
+    ],
+    [
+      "vises",
+      "vices"
+    ],
+    [
+      "aluzinc",
+      "aluzink",
+      "alozinc",
+      "aluzin",
+      "aloo",
+      "zink",
+      "zinc"
+    ],
+    [
+      "clerestory",
+      "clearstory",
+      "clear",
+      "story"
+    ],
+    [
+      "monopitch",
+      "mono",
+      "pitch"
+    ],
+    [
+      "rockwool",
+      "rock",
+      "wool"
+    ],
+    [
+      "clevis",
+      "clevice",
+      "cleviss"
+    ],
+    [
+      "rebar",
+      "reebar",
+      "re"
+    ],
+    [
+      "lidar",
+      "liedar",
+      "lighter"
+    ],
+    [
+      "usgs",
+      "us",
+      "gs"
+    ],
+    [
+      "jamb",
+      "jam"
+    ],
+    [
+      "jambs",
+      "jams"
+    ],
+    [
+      "fillet",
+      "fill",
+      "filet"
+    ],
+    [
+      "3d",
+      "3"
+    ],
+    [
+      "2d",
+      "2"
+    ],
+    [
+      "xray",
+      "x",
+      "ray"
+    ],
+    [
+      "centerline",
+      "center",
+      "line"
+    ],
+    [
+      "opensource",
+      "open",
+      "source"
+    ],
+    [
+      "opensourced",
+      "open",
+      "sourced"
+    ],
+    [
+      "kitchenette",
+      "kitchen",
+      "net"
+    ],
+    [
+      "guardrail",
+      "guard",
+      "rail"
+    ],
+    [
+      "workpiece",
+      "work",
+      "piece"
+    ],
+    [
+      "cutlist",
+      "cut",
+      "list"
+    ],
+    [
+      "offgrid",
+      "off",
+      "grid"
+    ],
+    [
+      "one",
+      "1"
+    ],
+    [
+      "two",
+      "2"
+    ],
+    [
+      "three",
+      "3"
+    ],
+    [
+      "four",
+      "4"
+    ],
+    [
+      "five",
+      "5"
+    ],
+    [
+      "six",
+      "6"
+    ],
+    [
+      "nine",
+      "9"
+    ],
+    [
+      "ten",
+      "10"
+    ],
+    [
+      "twenty",
+      "20"
+    ],
+    [
+      "aegis",
+      "egis",
+      "eejis",
+      "eejiss",
+      "ages",
+      "agis",
+      "eegis",
+      "aegus",
+      "edges",
+      "ejis",
+      "eejus",
+      "ejus",
+      "egeis",
+      "ajis"
+    ],
+    [
+      "stanza",
+      "stanzas",
+      "stand"
+    ],
+    [
+      "hermes",
+      "hermez"
+    ],
+    [
+      "laya",
+      "laia",
+      "leia",
+      "lia"
+    ]
   ],
   "homograph_guard": [
-    { "word": "lives", "reason": "espeak-ng/Kokoro often reads verb 'lives' (/lɪvz/) as plural noun 'lives' (/laɪvz/, rhymes with hives) and Whisper still spells both 'lives'", "use_instead": "sits, runs, stays, or fits" },
-    { "word": "wind", "reason": "ambiguous between air /wɪnd/ and coil /waɪnd/", "use_instead": "breeze, airflow, coil, or turn" },
-    { "word": "wound", "reason": "ambiguous between coiled /waʊnd/ and injury /wuːnd/", "use_instead": "coiled or wrapped" },
-    { "word": "tear", "reason": "ambiguous between rip /tɛər/ and drop /tɪər/", "use_instead": "rip or split" },
-    { "word": "tears", "reason": "ambiguous between rips /tɛərz/ and drops /tɪərz/", "use_instead": "rips or splits" },
-    { "word": "bow", "reason": "ambiguous between bend /baʊ/ and arch /boʊ/", "use_instead": "bend, flex, or arch" },
-    { "word": "bass", "reason": "ambiguous between low audio /beɪs/ and fish /bæs/", "use_instead": "low-end or sub" },
-    { "word": "minute", "reason": "ambiguous between 60 seconds /ˈmɪnɪt/ and tiny /maɪˈnjuːt/", "use_instead": "tiny or 60 seconds" },
-    { "word": "read", "reason": "ambiguous between present /riːd/ and past /rɛd/", "use_instead": "check, inspect, or scan" },
-    { "word": "lead", "reason": "ambiguous between guide /liːd/ and metal /lɛd/", "use_instead": "drive, guide, or threaded (for lead screw, use threaded screw)" },
-    { "word": "resume", "reason": "ambiguous between continue /rɪˈzuːm/ and CV /ˈrɛzəmeɪ/", "use_instead": "continue or restart" },
-    { "word": "invalid", "reason": "ambiguous between bad input /ɪnˈvælɪd/ and sick person /ˈɪnvəlɪd/", "use_instead": "broken or rejected" }
+    {
+      "word": "lives",
+      "reason": "espeak-ng/Kokoro often reads verb 'lives' (/l\u026avz/) as plural noun 'lives' (/la\u026avz/, rhymes with hives) and Whisper still spells both 'lives'",
+      "use_instead": "sits, runs, stays, or fits"
+    },
+    {
+      "word": "wind",
+      "reason": "ambiguous between air /w\u026and/ and coil /wa\u026and/",
+      "use_instead": "breeze, airflow, coil, or turn"
+    },
+    {
+      "word": "wound",
+      "reason": "ambiguous between coiled /wa\u028and/ and injury /wu\u02d0nd/",
+      "use_instead": "coiled or wrapped"
+    },
+    {
+      "word": "tear",
+      "reason": "ambiguous between rip /t\u025b\u0259r/ and drop /t\u026a\u0259r/",
+      "use_instead": "rip or split"
+    },
+    {
+      "word": "tears",
+      "reason": "ambiguous between rips /t\u025b\u0259rz/ and drops /t\u026a\u0259rz/",
+      "use_instead": "rips or splits"
+    },
+    {
+      "word": "bow",
+      "reason": "ambiguous between bend /ba\u028a/ and arch /bo\u028a/",
+      "use_instead": "bend, flex, or arch"
+    },
+    {
+      "word": "bass",
+      "reason": "ambiguous between low audio /be\u026as/ and fish /b\u00e6s/",
+      "use_instead": "low-end or sub"
+    },
+    {
+      "word": "minute",
+      "reason": "ambiguous between 60 seconds /\u02c8m\u026an\u026at/ and tiny /ma\u026a\u02c8nju\u02d0t/",
+      "use_instead": "tiny or 60 seconds"
+    },
+    {
+      "word": "read",
+      "reason": "ambiguous between present /ri\u02d0d/ and past /r\u025bd/",
+      "use_instead": "check, inspect, or scan"
+    },
+    {
+      "word": "lead",
+      "reason": "ambiguous between guide /li\u02d0d/ and metal /l\u025bd/",
+      "use_instead": "drive, guide, or threaded (for lead screw, use threaded screw)"
+    },
+    {
+      "word": "resume",
+      "reason": "ambiguous between continue /r\u026a\u02c8zu\u02d0m/ and CV /\u02c8r\u025bz\u0259me\u026a/",
+      "use_instead": "continue or restart"
+    },
+    {
+      "word": "invalid",
+      "reason": "ambiguous between bad input /\u026an\u02c8v\u00e6l\u026ad/ and sick person /\u02c8\u026anv\u0259l\u026ad/",
+      "use_instead": "broken or rejected"
+    }
   ]
 }
