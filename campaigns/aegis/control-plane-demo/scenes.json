@@ -1,0 +1,81 @@
+[
+  {
+    "scene": "m_gate",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 4.8,
+    "caption": "PROMPTS AREN'T AGENT AUTHORITY.",
+    "text": "Prompts aren't agent authority. Aegis establishes identity and permissions strictly outside the model.",
+    "vo_text": "Prompts aren't agent authority. Aegis establishes identity and permissions strictly outside the model.",
+    "sfx": "air_whoosh",
+    "camera": [
+      { "t": 0.0, "zoom": 1.12, "cx": 0.50, "cy": 0.44 },
+      { "t": 1.0, "zoom": 1.20, "cx": 0.50, "cy": 0.46 }
+    ]
+  },
+  {
+    "scene": "m_graph",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 5.2,
+    "caption": "ONE GRAPH. FOUR CHARTERS.",
+    "text": "Every node in a workflow graph binds its own immutable charter, trust stanza, and explicit runtime.",
+    "vo_text": "Every node in a workflow graph binds its own immutable charter, trust stanza, and explicit runtime.",
+    "sfx": "mech_tick",
+    "camera": [
+      { "t": 0.0, "zoom": 1.10, "cx": 0.52, "cy": 0.52 },
+      { "t": 1.0, "zoom": 1.18, "cx": 0.53, "cy": 0.54 }
+    ]
+  },
+  {
+    "scene": "m_loop",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 5.6,
+    "caption": "BOUNDED LOOPS. ZERO DRIFT.",
+    "text": "Click any node to inspect its pinned loop, with bounded repair retries and strict writable paths.",
+    "vo_text": "Click any node to inspect its pinned loop, with bounded repair retries and strict writable paths.",
+    "sfx": "mech_tick",
+    "camera": [
+      { "t": 0.0, "zoom": 1.14, "cx": 0.52, "cy": 0.54 },
+      { "t": 1.0, "zoom": 1.20, "cx": 0.54, "cy": 0.56 }
+    ]
+  },
+  {
+    "scene": "m_charter_vault",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 5.8,
+    "caption": "ZERO SECRETS IN THE MODEL.",
+    "text": "Charters lock allowed tools and runtimes, while credentials stay encrypted at rest, never shown to the model.",
+    "vo_text": "Charters lock allowed tools and runtimes, while credentials stay encrypted at rest, never shown to the model.",
+    "sfx": "air_slice",
+    "camera": [
+      { "t": 0.0, "zoom": 1.12, "cx": 0.53, "cy": 0.50 },
+      { "t": 1.0, "zoom": 1.18, "cx": 0.56, "cy": 0.52 }
+    ]
+  },
+  {
+    "scene": "m_queue_receipts",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "target_sec": 6.0,
+    "caption": "VERIFIED BY RECEIPTS.",
+    "text": "Every run streams in the execution queue, and only independent verifier receipts and artifact digests mark a job succeeded.",
+    "vo_text": "Every run streams in the execution queue, and only independent verifier receipts and artifact digests mark a job succeeded.",
+    "sfx": "mech_tick",
+    "camera": [
+      { "t": 0.0, "zoom": 1.12, "cx": 0.52, "cy": 0.52 },
+      { "t": 1.0, "zoom": 1.18, "cx": 0.52, "cy": 0.56 }
+    ]
+  },
+  {
+    "scene": "m_outro",
+    "vertical_mode": "cinema-desktop-1080x1920",
+    "camera_override": true,
+    "target_sec": 4.8,
+    "caption": "BUILT AND VERIFIED BY AEGIS.",
+    "text": "One identity. One trust stanza. Even this short was built and verified by Aegis.",
+    "vo_text": "One identity. One trust stanza. Even this short was built and verified by Aegis.",
+    "sfx": "confirm_chime",
+    "camera": [
+      { "t": 0.0, "zoom": 1.18, "cx": 0.52, "cy": 0.52 },
+      { "t": 1.0, "zoom": 1.04, "cx": 0.50, "cy": 0.50 }
+    ]
+  }
+]
