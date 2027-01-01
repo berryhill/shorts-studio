@@ -105,7 +105,7 @@ test('control-plane-demo', async ({ page, narration, baseURL }) => {
     const href = await credLink.getAttribute('href');
     await cursor.moveTo(credLink, { durationMs: 550 });
     if (href) {
-      await page.goto(href, { waitUntil: 'domcontentloaded' });
+      await page.goto(href.split('#')[0], { waitUntil: 'domcontentloaded' });
     } else {
       await cursor.click(credLink);
     }
