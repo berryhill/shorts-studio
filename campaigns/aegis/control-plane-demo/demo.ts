@@ -6,25 +6,7 @@ test('control-plane-demo', async ({ page, narration, baseURL }) => {
   const canary = process.env.AEGIS_SANDBOX_CANARY || '';
   const queueItemId = process.env.AEGIS_SANDBOX_QUEUE_ITEM || 'q-aegis-verified-001';
 
-  // Scene 1 setup: real unauthenticated fail-closed Principal Gate
-  await page.goto('/console', { waitUntil: 'domcontentloaded' });
-  const authHeading = page.locator('#authentication-title').first();
-  await authHeading.waitFor({ state: 'visible', timeout: 20_000 });
-  await page.waitForTimeout(350);
-
-  await narration.startRecording(page);
-  const cursor = await createHumanCursor(page, { seed: 'aegis-cp-02', size: 28 });
-
-  // Scene 1: Fail-closed principal authentication gate
-  narration.mark('m_gate');
-  await cursor.moveTo(authHeading, { durationMs: 850 });
-  const signInBtn = page.getByRole('button', { name: /Sign in as the Aegis principal/i }).first();
-  if (await signInBtn.isVisible().catch(() => false)) {
-    await cursor.moveTo(signInBtn, { durationMs: 900 });
-  }
-  await page.waitForTimeout(900);
-
-  // Authenticate sandbox browser session via background POST (zero password ever filmed)
+  // Authenticate the isolated sandbox browser session BEFORE recording starts (zero password ever filmed)
   if (canary) {
     await page.request.post(`${origin}/console/login`, {
       headers: { origin },
@@ -32,7 +14,7 @@ test('control-plane-demo', async ({ page, narration, baseURL }) => {
     });
   }
 
-  // Scene 2: Live Multi-Charter Graph Canvas (shorts-factory-v2)
+  // Open live Multi-Charter Graph Canvas at y=0 so the full left sidebar is visible from frame 0
   await page.goto('/console/graphs?record_key=shorts-factory-v2%3A1', { waitUntil: 'domcontentloaded' });
   const graphCanvas = page.locator('[data-graph-viewport]').first();
   await graphCanvas.waitFor({ state: 'visible', timeout: 20_000 });
@@ -40,106 +22,124 @@ test('control-plane-demo', async ({ page, narration, baseURL }) => {
   if (await graphFit.isVisible().catch(() => false)) {
     await graphFit.click();
   }
-  await graphCanvas.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(250);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(350);
 
-  narration.mark('m_graph');
+  await narration.startRecording(page);
+  const cursor = await createHumanCursor(page, { seed: 'aegis-v2-story', size: 28 });
+
+  // Scene 1: Full Console (left sidebar visible) + 4-node workflow graph
+  narration.mark('m_hook_graph');
   const nodeCount = await page.locator('[data-graph-node]').count();
   for (let i = 0; i < Math.min(nodeCount, 4); i++) {
     const nodeBtn = page.locator(`[data-graph-node="${i}"]`).first();
     if (await nodeBtn.isVisible().catch(() => false)) {
-      await cursor.moveTo(nodeBtn, { durationMs: 600 });
+      await cursor.moveTo(nodeBtn, { durationMs: 650 });
+      await page.waitForTimeout(180);
+    }
+  }
+  await page.waitForTimeout(550);
+
+  // Scene 2: Click Loops in left sidebar -> isolated step Loop Canvas with bounded retry limits at y=0
+  const loopsNav = page.locator('nav.nav-rail a[data-route="loops"]').first();
+  if (await loopsNav.isVisible().catch(() => false)) {
+    await cursor.moveTo(loopsNav, { durationMs: 450 });
+  }
+  await page.goto('/console/loops?record_key=shorts-author-driver%3A1', { waitUntil: 'domcontentloaded' });
+  const loopCanvas = page.locator('[data-loop-viewport], .loop-canvas-viewport, .loop-viewport').first();
+  await loopCanvas.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
+  const loopFit = page.locator('[data-loop-fit]').first();
+  if (await loopFit.isVisible().catch(() => false)) {
+    await loopFit.click();
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(250);
+
+  narration.mark('m_step_loop');
+  const loopNodes = page.locator('[data-loop-step], .loop-node, .loop-svg-node');
+  const lCount = await loopNodes.count();
+  for (const idx of [0, Math.min(2, lCount - 1), Math.max(0, lCount - 1)]) {
+    const el = loopNodes.nth(idx);
+    if (await el.isVisible().catch(() => false)) {
+      await cursor.moveTo(el, { durationMs: 650 });
       await page.waitForTimeout(200);
     }
   }
   await page.waitForTimeout(700);
 
-  // Scene 3: Click author_driver node live -> Inline Pinned Loop Canvas
-  const authorNode = page.locator('[data-graph-node]', { hasText: /author_driver/i }).first();
-  const targetNode = (await authorNode.isVisible().catch(() => false))
-    ? authorNode
-    : page.locator('[data-graph-node="1"]').first();
-  await cursor.click(targetNode);
-  await page.waitForTimeout(350);
-
-  const loopDrawer = page.locator('#graph-loop-drawer').first();
-  if (await loopDrawer.isVisible().catch(() => false)) {
-    await loopDrawer.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
-    const loopFit = loopDrawer.locator('[data-embedded-loop-fit]').first();
-    if (await loopFit.isVisible().catch(() => false)) {
-      await loopFit.click();
-      await page.waitForTimeout(200);
-    }
+  // Scene 3: Click Charters in left sidebar -> exact tools, files, and runtimes at y=0
+  const chartersNav = page.locator('nav.nav-rail a[data-route="charters"]').first();
+  if (await chartersNav.isVisible().catch(() => false)) {
+    await cursor.moveTo(chartersNav, { durationMs: 450 });
   }
-  narration.mark('m_loop');
-  if (await loopDrawer.isVisible().catch(() => false)) {
-    const loopSteps = loopDrawer.locator('[data-embedded-loop-step]');
-    const stepTotal = await loopSteps.count();
-    for (const idx of [0, Math.min(3, stepTotal - 1), Math.max(0, stepTotal - 1)]) {
-      const st = loopSteps.nth(idx);
-      if (await st.isVisible().catch(() => false)) {
-        await cursor.moveTo(st, { durationMs: 700 });
-        await page.waitForTimeout(280);
-      }
-    }
-  }
-  await page.waitForTimeout(1000);
-
-  // Scene 4: Standalone Charter v2 Trust Stanza -> Encrypted Credentials Vault (metadata-only)
   await page.goto('/console/charters?record_key=ch-shorts-author%3A1', { waitUntil: 'domcontentloaded' });
   const stanzaCard = page.locator('[data-stanza-id]').first();
   await stanzaCard.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
-  await stanzaCard.scrollIntoViewIfNeeded().catch(() => {});
-  await page.waitForTimeout(200);
-  narration.mark('m_charter_vault');
-  if (await stanzaCard.isVisible().catch(() => false)) {
-    await cursor.moveTo(stanzaCard, { durationMs: 850 });
-  }
-  await page.waitForTimeout(1150);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(250);
 
+  narration.mark('m_charter_rules');
+  if (await stanzaCard.isVisible().catch(() => false)) {
+    await cursor.moveTo(stanzaCard, { durationMs: 950 });
+  }
+  await page.waitForTimeout(1600);
+
+  // Scene 4: Click Credentials in left sidebar -> encrypted vault the model never sees at y=0
+  const credsNav = page.locator('nav.nav-rail a[data-route="credentials"]').first();
+  if (await credsNav.isVisible().catch(() => false)) {
+    await cursor.moveTo(credsNav, { durationMs: 450 });
+  }
   await page.goto('/console/credentials', { waitUntil: 'domcontentloaded' });
   const credTable = page.locator('#surface-list').first();
   await credTable.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
-  await credTable.scrollIntoViewIfNeeded().catch(() => {});
-  const credRow = page.locator('#surface-list tbody tr:first-child a').first();
-  if (await credRow.isVisible().catch(() => false)) {
-    await cursor.moveTo(credRow, { durationMs: 700 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(250);
+
+  narration.mark('m_secret_vault');
+  const firstCred = page.locator('#surface-list tbody tr:first-child a').first();
+  if (await firstCred.isVisible().catch(() => false)) {
+    await cursor.moveTo(firstCred, { durationMs: 750 });
+    await page.waitForTimeout(300);
   }
   const credNotice = page.locator('#console-inspector').first();
   if (await credNotice.isVisible().catch(() => false)) {
-    await cursor.moveTo(credNotice, { durationMs: 700 });
+    await cursor.moveTo(credNotice, { durationMs: 800 });
   }
-  await page.waitForTimeout(1100);
+  await page.waitForTimeout(1000);
 
-  // Scene 5: Execution Queue -> Verified SUCCEEDED detail & Independent Verifier Receipts
+  // Scene 5: Click Execution Queue in left sidebar -> green SUCCEEDED run & independent verified outcome card at y=0
+  const queueNav = page.locator('nav.nav-rail a[data-route="queue"]').first();
+  if (await queueNav.isVisible().catch(() => false)) {
+    await cursor.moveTo(queueNav, { durationMs: 450 });
+  }
   await page.goto('/console/queue', { waitUntil: 'domcontentloaded' });
-  const queueLink = page.locator(`#record-${queueItemId}`).first();
-  const fallbackQueueLink = page.locator('a.op-row').first();
-  await fallbackQueueLink.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
-  await page.waitForTimeout(200);
-  narration.mark('m_queue_receipts');
-  const qTarget = (await queueLink.isVisible().catch(() => false)) ? queueLink : fallbackQueueLink;
+  const qLink = page.locator(`#record-${queueItemId}`).first();
+  const fallbackQ = page.locator('a.op-row').first();
+  await fallbackQ.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(250);
+
+  narration.mark('m_queue_checks');
+  const qTarget = (await qLink.isVisible().catch(() => false)) ? qLink : fallbackQ;
   if (await qTarget.isVisible().catch(() => false)) {
-    await cursor.moveTo(qTarget, { durationMs: 700 });
+    await cursor.moveTo(qTarget, { durationMs: 750 });
     await page.waitForTimeout(550);
     await cursor.click(qTarget);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(550);
-    const evidenceTab = page.locator('[data-queue-tab="evidence"]').first();
-    if (await evidenceTab.isVisible().catch(() => false)) {
-      await evidenceTab.scrollIntoViewIfNeeded();
-      await cursor.click(evidenceTab);
-      await page.waitForTimeout(450);
-      const evidenceRegion = page.locator('#console-queue-evidence').first();
-      if (await evidenceRegion.isVisible().catch(() => false)) {
-        await cursor.moveTo(evidenceRegion, { durationMs: 850 });
-      }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(500);
+    const outcomeCard = page.locator('[data-queue-outcome]').first();
+    if (await outcomeCard.isVisible().catch(() => false)) {
+      await cursor.moveTo(outcomeCard, { durationMs: 850 });
     }
   }
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1100);
 
-  // Scene 6: Meta outro back on the Multi-Charter Graph Canvas (generous 4s live footage)
+  // Scene 6: Click Graphs in left sidebar -> clean hero outro on shorts-factory-v2 with full left sidebar visible
+  const graphsNav = page.locator('nav.nav-rail a[data-route="graphs"]').first();
+  if (await graphsNav.isVisible().catch(() => false)) {
+    await cursor.moveTo(graphsNav, { durationMs: 450 });
+  }
   await page.goto('/console/graphs?record_key=shorts-factory-v2%3A1', { waitUntil: 'domcontentloaded' });
   const outroCanvas = page.locator('[data-graph-viewport]').first();
   await outroCanvas.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
@@ -147,18 +147,21 @@ test('control-plane-demo', async ({ page, narration, baseURL }) => {
   if (await outroFit.isVisible().catch(() => false)) {
     await outroFit.click();
   }
-  await outroCanvas.scrollIntoViewIfNeeded().catch(() => {});
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(250);
 
   narration.mark('m_outro');
-  for (const idx of [1, 2, 3]) {
-    const n = page.locator(`[data-graph-node="${idx}"]`).first();
-    if (await n.isVisible().catch(() => false)) {
-      await cursor.moveTo(n, { durationMs: 750 });
-      await page.waitForTimeout(300);
-    }
+  const authorNode = page.locator('[data-graph-node]', { hasText: /author_driver/i }).first();
+  if (await authorNode.isVisible().catch(() => false)) {
+    await cursor.click(authorNode);
+    await page.waitForTimeout(450);
+    await page.evaluate(() => window.scrollTo(0, 0));
   }
-  await page.waitForTimeout(1600);
+  const verifyNode = page.locator('[data-graph-node="3"]').first();
+  if (await verifyNode.isVisible().catch(() => false)) {
+    await cursor.moveTo(verifyNode, { durationMs: 950 });
+  }
+  await page.waitForTimeout(1800);
 
   await cursor.dispose();
 });
