@@ -1,1 +1,6 @@
-Prompts aren't security. Aegis enforces authority outside the model. Each node binds its own charter, stanza, and runtime. Click any node for its pinned loop and retry budget. Charters gate tools, while encrypted credentials stay outside the model. Only verifier receipts and digests mark a run succeeded. One identity. One stanza. Built and verified by Aegis.
+Stop trusting system prompts. Control AI agent permissions outside the model.
+Break autonomous work into isolated steps with strict retry limits.
+Each step caps exact tools, files, and runtimes.
+Your secrets stay encrypted where the model never sees them.
+Model claims never count. Only independent checks prove success.
+The control plane for AI agents. Built and verified by Aegis.
